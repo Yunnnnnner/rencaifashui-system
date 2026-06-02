@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bills · Finance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <link rel="stylesheet" href="shared/app.css" />
+  <style>
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      margin-bottom: var(--s-5);
+    }
+    .stat-cell { padding: var(--s-5); border-right: 1px solid var(--border-1); }
+    .stat-cell:last-child { border-right: none; }
+    .stat-label {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-2);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .stat-value {
+      font-size: var(--fs-3xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.02em;
+      font-feature-settings: 'tnum';
+    }
+    .stat-sub { font-size: var(--fs-xs); color: var(--fg-2); margin-top: var(--s-1); }
+    .stat-sub.danger { color: var(--red); }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      margin-bottom: var(--s-5);
+      flex-wrap: wrap;
+    }
+    .toolbar-search {
+      flex: 1;
+      max-width: 320px;
+      position: relative;
+    }
+    .toolbar-search input { padding-left: 30px; }
+    .toolbar-search-icon {
+      position: absolute;
+      left: 9px; top: 50%; transform: translateY(-50%);
+      width: 14px; height: 14px;
+      color: var(--fg-3);
+    }
+    .vendor-cell {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .vendor-name { font-weight: var(--fw-medium); color: var(--fg-0); }
+    .vendor-id { color: var(--fg-2); font-size: var(--fs-xs); margin-top: 2px; }
+    .bill-num { font-family: var(--font-mono); font-feature-settings: 'tnum'; font-weight: var(--fw-medium); }
+
+    .approval-cell { display: flex; align-items: center; gap: 6px; }
+    .approval-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-medium);
+      border-radius: var(--r-sm);
+      background: var(--bg-3);
+      color: var(--fg-1);
+    }
+    .approval-pill.awaiting { background: var(--amber-bg); color: var(--amber); }
+    .approval-pill.approved { background: var(--green-bg); color: var(--green); }
+    .approval-pill.rejected { background: var(--red-bg); color: var(--red); }
+
+    .source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      background: var(--bg-2);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-sm);
+      font-size: 10px;
+      color: var(--fg-2);
+    }
+    .source-pill.ai {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Bills</h1>
+          <p class="page-subtitle">Vendor invoices and AP. Auto-imported from email · OCR scanned · approval-routed.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="download"></span>
+            <span>Export</span>
+          </button>
+          <button class="btn">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="external"></span>
+            <span>Forward to bills@northwind.studio</span>
+          </button>
+          <button class="btn btn-primary">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="plus"></span>
+            <span>New bill</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick tabs -->
+      <div class="tabs" style="margin-bottom:var(--s-5);">
+        <a class="tab" href="finance-invoices.html">Invoices (AR)</a>
+        <div class="tab active">Bills (AP)</div>
+        <a class="tab" href="finance-cashflow.html">Cash flow</a>
+      </div>
+
+      <!-- Summary -->
+      <div class="stat-row">
+        <div class="stat-cell">
+          <div class="stat-label"><span style="color:var(--fg-2);">●</span>Total payable</div>
+          <div class="stat-value mono"><span data-amount="58200">$58,200</span></div>
+          <div class="stat-sub">14 open bills</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label"><span style="color:var(--amber);">●</span>Due this week</div>
+          <div class="stat-value mono"><span data-amount="22400">$22,400</span></div>
+          <div class="stat-sub">4 bills · 3 need approval</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label"><span style="color:var(--red);">●</span>Overdue</div>
+          <div class="stat-value mono"><span data-amount="3800">$3,800</span></div>
+          <div class="stat-sub danger">1 bill · 8d past</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label"><span style="color:var(--green);">●</span>Paid this month</div>
+          <div class="stat-value mono"><span data-amount="184800">$184,800</span></div>
+          <div class="stat-sub">22 bills · auto-reconciled</div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="toolbar">
+        <div class="toolbar-search">
+          <span class="toolbar-search-icon" data-icon="search"></span>
+          <input class="input" type="text" placeholder="Search vendor, bill #, amount…" />
+        </div>
+        <div class="filters" style="margin:0;">
+          <button class="filter-chip active">All open</button>
+          <button class="filter-chip">Awaiting approval <span style="margin-left:4px;font-family:var(--font-mono);color:var(--amber);">3</span></button>
+          <button class="filter-chip">Approved</button>
+          <button class="filter-chip">Overdue</button>
+          <button class="filter-chip">Paid</button>
+        </div>
+      </div>
+
+      <!-- Bills table -->
+      <div class="card" style="padding:0;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Bill #</th>
+              <th>Vendor</th>
+              <th>Category</th>
+              <th>Source</th>
+              <th>Issued</th>
+              <th>Due</th>
+              <th>Approval</th>
+              <th class="numeric">Amount</th>
+              <th style="width:32px;"></th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <tr>
+              <td><span class="bill-num">BL-2026-0142</span></td>
+              <td>
+                <div class="vendor-cell">
+                  <div class="avatar avatar-c1" style="background:hsl(220,60%,45%);">AWS</div>
+                  <div>
+                    <div class="vendor-name">Amazon Web Services</div>
+                    <div class="vendor-id">Account ····8821 · Infrastructure</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">Cloud infrastructure</td>
+              <td><span class="source-pill ai">
+                <svg style="width:8px;height:8px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+                OCR · email
+              </span></td>
+              <td class="muted"><span data-date="2026-05-28">05/28</span></td>
+              <td class="muted"><span data-date="2026-06-03">06/03</span></td>
+              <td>
+                <div class="approval-cell">
+                  <span class="approval-pill awaiting">Awaiting Alex</span>
+                </div>
+              </td>
+              <td class="numeric"><span data-amount="3842">$3,842.00</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td><span class="bill-num">BL-2026-0141</span></td>
+              <td>
+                <div class="vendor-cell">
+                  <div class="avatar avatar-c5" style="background:hsl(280,50%,45%);">WW</div>
+                  <div>
+                    <div class="vendor-name">WeWork GmbH</div>
+                    <div class="vendor-id">Berlin HQ · Office lease</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">Office & rent</td>
+              <td><span class="source-pill">
+                <svg style="width:8px;height:8px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h10v8H3z M3 5l5 4 5-4"/></svg>
+                Recurring
+              </span></td>
+              <td class="muted"><span data-date="2026-05-15">05/15</span></td>
+              <td class="muted"><span data-date="2026-06-15">06/15</span></td>
+              <td>
+                <div class="approval-cell">
+                  <span class="approval-pill approved">
+                    <svg style="width:9px;height:9px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3L13 5"/></svg>
+                    Approved · Jordan
+                  </span>
+                </div>
+              </td>
+              <td class="numeric"><span data-amount="8200">$8,200.00</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td><span class="bill-num">BL-2026-0140</span></td>
+              <td>
+                <div class="vendor-cell">
+                  <div class="avatar avatar-c4" style="background:hsl(0,75%,45%);">G</div>
+                  <div>
+                    <div class="vendor-name">Gusto Inc.</div>
+                    <div class="vendor-id">Payroll service · May</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">Payroll & benefits</td>
+              <td><span class="source-pill">
+                <svg style="width:8px;height:8px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M5 8l2 2 4-4"/></svg>
+                API sync
+              </span></td>
+              <td class="muted"><span data-date="2026-05-25">05/25</span></td>
+              <td class="muted"><span data-date="2026-06-01">06/01</span></td>
+              <td>
+                <div class="approval-cell">
+                  <span class="approval-pill approved">
+                    <svg style="width:9px;height:9px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3L13 5"/></svg>
+                    Auto-approved
+                  </span>
+                </div>
+              </td>
+              <td class="numeric"><span data-amount="384">$384.00</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td><span class="bill-num">BL-2026-0139</span></td>
+              <td>
+                <div class="vendor-cell">
+                  <div class="avatar avatar-c3" style="background:hsl(280,50%,55%);">FG</div>
+                  <div>
+                    <div class="vendor-name">Figma Inc.</div>
+                    <div class="vendor-id">8 Editor seats · annual</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">SaaS subscription</td>
+              <td><span class="source-pill ai">
+                <svg style="width:8px;height:8px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+                OCR · email
+              </span></td>
+              <td class="muted"><span data-date="2026-05-22">05/22</span></td>
+              <td class="muted"><span data-date="2026-06-05">06/05</span></td>
+              <td>
+                <div class="approval-cell">
+                  <span class="approval-pill awaiting">Awaiting Alex</span>
+                </div>
+              </td>
+              <td class="numeric"><span data-amount="1440">$1,440.00</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td><span class="bill-num">BL-2026-0138</span></td>
+              <td>
+                <div class="vendor-cell">
+                  <div class="avatar avatar-c2" style="background:hsl(0,0%,15%);">L</div>
+                  <div>
+                    <div class="vendor-name">Linear Orbit Inc.</div>
+                    <div class="vendor-id">Eng team · 12 seats</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">SaaS subscription</td>
+              <td><span class="source-pill">
+                <svg style="width:8px;height:8px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h10v8H3z M3 5l5 4 5-4"/></svg>
+                Recurring
+              </span></td>
+              <td class="muted"><span data-date="2026-05-20">05/20</span></td>
+              <td class="muted"><span data-date="2026-05-30">05/30</span></td>
+              <td>
+                <div class="approval-cell">
+                  <span class="approval-pill approved">
+                    <svg style="width:9px;height:9px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3L13 5"/></svg>
+                    Approved · Sasha
+                  </span>
+                </div>
+              </td>
+              <td class="numeric"><span data-amount="1440">$1,440.00</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td><span class="bill-num">BL-2026-0137</span></td>
+              <td>
+                <div class="vendor-cell">
+                  <div class="avatar avatar-c5" style="background:hsl(195,80%,45%);">D</div>
+                  <div>
+                    <div class="vendor-name">Deel Inc.</div>
+                    <div class="vendor-id">Contractor management · 5 EORs</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">Payroll & benefits</td>
+              <td><span class="source-pill">
+                <svg style="width:8px;height:8px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M5 8l2 2 4-4"/></svg>
+                API sync
+              </span></td>
+              <td class="muted"><span data-date="2026-05-18">05/18</span></td>
+              <td class="muted" style="color:var(--red);"><span data-date="2026-05-22">05/22</span> · 8d late</td>
+              <td>
+                <div class="approval-cell">
+                  <span class="approval-pill approved">
+                    <svg style="width:9px;height:9px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3L13 5"/></svg>
+                    Approved · Jordan
+                  </span>
+                </div>
+              </td>
+              <td class="numeric"><span data-amount="3800">$3,800.00</span><div class="text-xs muted" style="color:var(--red);">Overdue · pay now</div></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td><span class="bill-num">BL-2026-0136</span></td>
+              <td>
+                <div class="vendor-cell">
+                  <div class="avatar avatar-c6" style="background:hsl(0,0%,25%);">GW</div>
+                  <div>
+                    <div class="vendor-name">Goodwin Procter LLP</div>
+                    <div class="vendor-id">Legal counsel · Q2 retainer</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">Professional services</td>
+              <td><span class="source-pill ai">
+                <svg style="width:8px;height:8px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+                OCR · email
+              </span></td>
+              <td class="muted"><span data-date="2026-05-15">05/15</span></td>
+              <td class="muted"><span data-date="2026-06-14">06/14</span></td>
+              <td>
+                <div class="approval-cell">
+                  <span class="approval-pill awaiting">Awaiting Alex</span>
+                </div>
+              </td>
+              <td class="numeric"><span data-amount="4800">$4,800.00</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td><span class="bill-num">BL-2026-0135</span></td>
+              <td>
+                <div class="vendor-cell">
+                  <div class="avatar avatar-c1" style="background:hsl(215,75%,50%);">SF</div>
+                  <div>
+                    <div class="vendor-name">Sentry.io</div>
+                    <div class="vendor-id">Error monitoring · Team plan</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">SaaS subscription</td>
+              <td><span class="source-pill">
+                <svg style="width:8px;height:8px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h10v8H3z M3 5l5 4 5-4"/></svg>
+                Recurring
+              </span></td>
+              <td class="muted"><span data-date="2026-05-12">05/12</span></td>
+              <td class="muted"><span data-date="2026-06-12">06/12</span></td>
+              <td>
+                <div class="approval-cell">
+                  <span class="approval-pill approved">
+                    <svg style="width:9px;height:9px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3L13 5"/></svg>
+                    Auto-approved
+                  </span>
+                </div>
+              </td>
+              <td class="numeric"><span data-amount="312">$312.00</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td><span class="bill-num">BL-2026-0134</span></td>
+              <td>
+                <div class="vendor-cell">
+                  <div class="avatar avatar-c2" style="background:hsl(40,90%,50%);color:black;">Q</div>
+                  <div>
+                    <div class="vendor-name">QuickBooks Online</div>
+                    <div class="vendor-id">Plus tier · transitioning out</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">SaaS subscription</td>
+              <td><span class="source-pill ai">
+                <svg style="width:8px;height:8px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+                OCR · email
+              </span></td>
+              <td class="muted"><span data-date="2026-05-08">05/08</span></td>
+              <td class="muted"><span data-date="2026-06-07">06/07</span></td>
+              <td>
+                <div class="approval-cell">
+                  <span class="approval-pill approved">
+                    <svg style="width:9px;height:9px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3L13 5"/></svg>
+                    Approved · Alex
+                  </span>
+                </div>
+              </td>
+              <td class="numeric"><span data-amount="180">$180.00</span><div class="text-xs muted">Last bill · canceling</div></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td><span class="bill-num">BL-2026-0133</span></td>
+              <td>
+                <div class="vendor-cell">
+                  <div class="avatar avatar-c3" style="background:hsl(330,75%,50%);">S</div>
+                  <div>
+                    <div class="vendor-name">Slack Technologies</div>
+                    <div class="vendor-id">Pro plan · 14 active users</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">SaaS subscription</td>
+              <td><span class="source-pill">
+                <svg style="width:8px;height:8px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h10v8H3z M3 5l5 4 5-4"/></svg>
+                Recurring
+              </span></td>
+              <td class="muted"><span data-date="2026-05-05">05/05</span></td>
+              <td class="muted"><span data-date="2026-06-04">06/04</span></td>
+              <td>
+                <div class="approval-cell">
+                  <span class="approval-pill approved">
+                    <svg style="width:9px;height:9px;" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3L13 5"/></svg>
+                    Auto-approved
+                  </span>
+                </div>
+              </td>
+              <td class="numeric"><span data-amount="1064">$1,064.00</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+      <div style="background:hsla(248,75%,68%,0.06);border:1px solid var(--accent-border);border-radius:var(--r-md);padding:var(--s-3) var(--s-4);margin-top:var(--s-5);display:flex;align-items:flex-start;gap:var(--s-3);">
+        <span style="width:18px;height:18px;color:var(--accent);flex-shrink:0;margin-top:1px;">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+        </span>
+        <div style="font-size:var(--fs-sm);color:var(--fg-1);line-height:1.55;">
+          <strong style="color:var(--fg-0);">Forward bills to</strong> <code style="font-family:var(--font-mono);color:var(--accent);">bills@northwind.studio</code> <strong style="color:var(--fg-0);">and Finance Reconciler will:</strong>
+          OCR the PDF → auto-categorize → match to vendor → route for approval based on amount thresholds (Alex approves anything > $1K, Jordan approves $250–$1K, auto-approve recurring < $250). 92% accuracy on first pass.
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="shared/i18n.js"></script>
+<script src="shared/region.js"></script>
+<script src="shared/shell.js"></script>
+<script>
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    const name = el.getAttribute('data-icon');
+    if (window.ICON[name]) el.innerHTML = window.ICON[name];
+  });
+  window.mountShell({
+    page: 'finance-invoices',
+    breadcrumb: [
+      { key: 'nav.finance' },
+      { key: '', text: 'Bills (AP)' }
+    ]
+  });
+</script>
+
+</body>
+</html>

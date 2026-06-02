@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Employees · HR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <link rel="stylesheet" href="shared/app.css" />
+  <style>
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      margin-bottom: var(--s-5);
+      flex-wrap: wrap;
+    }
+    .toolbar-search {
+      flex: 1;
+      max-width: 320px;
+      min-width: 200px;
+      position: relative;
+    }
+    .toolbar-search input { padding-left: 30px; }
+    .toolbar-search-icon {
+      position: absolute;
+      left: 9px; top: 50%; transform: translateY(-50%);
+      width: 14px; height: 14px;
+      color: var(--fg-3);
+      pointer-events: none;
+    }
+    .emp-name-cell {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .emp-name {
+      font-weight: var(--fw-medium);
+      color: var(--fg-0);
+    }
+    .emp-handle {
+      color: var(--fg-2);
+      font-size: var(--fs-xs);
+      margin-top: 1px;
+    }
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      margin-bottom: var(--s-5);
+    }
+    .summary-cell {
+      padding: var(--s-4) var(--s-5);
+      border-right: 1px solid var(--border-1);
+    }
+    .summary-cell:last-child { border-right: none; }
+    .summary-cell-label {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-2);
+    }
+    .summary-cell-value {
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.01em;
+      font-feature-settings: 'tnum';
+    }
+    .summary-cell-sub {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" data-i18n="hr.employees.title">Employees</h1>
+          <p class="page-subtitle" data-i18n="hr.employees.subtitle">Manage roster, roles, and compensation across your team.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="download"></span>
+            <span data-i18n="common.export">Export</span>
+          </button>
+          <button class="btn btn-primary">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="plus"></span>
+            <span data-i18n="hr.employees.action.add">Add employee</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="summary-bar">
+        <div class="summary-cell">
+          <div class="summary-cell-label" data-i18n="kpi.headcount">Headcount</div>
+          <div class="summary-cell-value mono">23</div>
+          <div class="summary-cell-sub">+2 this month</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-cell-label">Full-time</div>
+          <div class="summary-cell-value mono">18</div>
+          <div class="summary-cell-sub">78% of total</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-cell-label" data-i18n="hr.filter.contractors">Contractors</div>
+          <div class="summary-cell-value mono">5</div>
+          <div class="summary-cell-sub">3 in EU, 2 in US</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-cell-label">Avg. tenure</div>
+          <div class="summary-cell-value mono">2.4y</div>
+          <div class="summary-cell-sub">↑ 0.2y YoY</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-cell-label">Monthly payroll</div>
+          <div class="summary-cell-value mono"><span data-amount="184200">$184,200</span></div>
+          <div class="summary-cell-sub">
+            Next: <span data-region-text="payrollProvider">Gusto</span> · <span data-date="2026-06-15">06/15</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="toolbar">
+        <div class="toolbar-search">
+          <span class="toolbar-search-icon" data-icon="search"></span>
+          <input class="input" type="text" data-i18n-placeholder="common.search" placeholder="Search…" />
+        </div>
+        <div class="filters" style="margin:0;">
+          <button class="filter-chip active" data-i18n="hr.filter.all">All</button>
+          <button class="filter-chip" data-i18n="hr.filter.active">Active</button>
+          <button class="filter-chip" data-i18n="hr.filter.contractors">Contractors</button>
+          <button class="filter-chip" data-i18n="hr.status.onboarding">Onboarding</button>
+          <button class="filter-chip" data-i18n="hr.status.leave">On leave</button>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:var(--s-2);">
+          <button class="btn btn-sm">
+            <span style="width:12px;height:12px;display:inline-flex;" data-icon="filter"></span>
+            <span data-i18n="common.filter">Filter</span>
+          </button>
+          <button class="btn btn-sm" data-i18n="common.sort">Sort</button>
+        </div>
+      </div>
+
+      <!-- Employee table -->
+      <div class="card" style="padding:0;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th data-i18n="hr.employees.col.name">Name</th>
+              <th data-i18n="hr.employees.col.role">Role</th>
+              <th data-i18n="hr.employees.col.dept">Department</th>
+              <th data-i18n="hr.employees.col.location">Location</th>
+              <th data-i18n="hr.employees.col.status">Status</th>
+              <th class="numeric" data-i18n="hr.employees.col.salary">Compensation</th>
+              <th data-i18n="hr.employees.col.startDate">Start date</th>
+              <th style="width:32px;"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="emp-name-cell">
+                  <div class="avatar avatar-c1">AM</div>
+                  <div>
+                    <div class="emp-name">Alex Morgan</div>
+                    <div class="emp-handle">alex@northwind.studio</div>
+                  </div>
+                </div>
+              </td>
+              <td>Founder & CEO</td>
+              <td class="muted">Leadership</td>
+              <td class="muted">Berlin, DE</td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="hr.status.active">Active</span></span></td>
+              <td class="numeric"><span data-amount="180000">$180,000</span><span class="muted text-xs">/yr</span></td>
+              <td class="muted"><span data-date="2023-02-15">02/15/2023</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="emp-name-cell">
+                  <div class="avatar avatar-c2">JK</div>
+                  <div>
+                    <div class="emp-name">Jordan Kim</div>
+                    <div class="emp-handle">jordan@northwind.studio</div>
+                  </div>
+                </div>
+              </td>
+              <td>Head of Operations</td>
+              <td class="muted">Operations</td>
+              <td class="muted">London, UK</td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="hr.status.active">Active</span></span></td>
+              <td class="numeric"><span data-amount="142000">$142,000</span><span class="muted text-xs">/yr</span></td>
+              <td class="muted"><span data-date="2023-04-20">04/20/2023</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr style="cursor:pointer;" onclick="location.href='hr-employee-detail.html'">
+              <td>
+                <div class="emp-name-cell">
+                  <div class="avatar avatar-c3">MP</div>
+                  <div>
+                    <div class="emp-name">Maya Patel</div>
+                    <div class="emp-handle">maya@northwind.studio</div>
+                  </div>
+                </div>
+              </td>
+              <td>Senior Designer</td>
+              <td class="muted">Design</td>
+              <td class="muted">Amsterdam, NL</td>
+              <td><span class="badge accent"><span class="badge-dot"></span><span data-i18n="hr.status.onboarding">Onboarding</span></span></td>
+              <td class="numeric"><span data-amount="98000">$98,000</span><span class="muted text-xs">/yr</span></td>
+              <td class="muted"><span data-date="2026-06-03">06/03/2026</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="emp-name-cell">
+                  <div class="avatar avatar-c4">RT</div>
+                  <div>
+                    <div class="emp-name">Ramon Torres</div>
+                    <div class="emp-handle">ramon@northwind.studio</div>
+                  </div>
+                </div>
+              </td>
+              <td>Account Executive</td>
+              <td class="muted">Sales</td>
+              <td class="muted">New York, US</td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="hr.status.active">Active</span></span></td>
+              <td class="numeric"><span data-amount="110000">$110,000</span><span class="muted text-xs">/yr</span></td>
+              <td class="muted"><span data-date="2024-01-08">01/08/2024</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="emp-name-cell">
+                  <div class="avatar avatar-c5">SY</div>
+                  <div>
+                    <div class="emp-name">Sasha Yamamoto</div>
+                    <div class="emp-handle">sasha@northwind.studio</div>
+                  </div>
+                </div>
+              </td>
+              <td>Senior Engineer</td>
+              <td class="muted">Engineering</td>
+              <td class="muted">Lisbon, PT</td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="hr.status.active">Active</span></span></td>
+              <td class="numeric"><span data-amount="135000">$135,000</span><span class="muted text-xs">/yr</span></td>
+              <td class="muted"><span data-date="2023-09-12">09/12/2023</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="emp-name-cell">
+                  <div class="avatar avatar-c6">LW</div>
+                  <div>
+                    <div class="emp-name">Lena Wright</div>
+                    <div class="emp-handle">lena@northwind.studio · contractor</div>
+                  </div>
+                </div>
+              </td>
+              <td>Customer Support Lead</td>
+              <td class="muted">Support</td>
+              <td class="muted">Austin, US</td>
+              <td><span class="badge"><span class="badge-dot" style="color:var(--fg-2);"></span><span>Contract</span></span></td>
+              <td class="numeric"><span data-amount="78000">$78,000</span><span class="muted text-xs">/yr</span></td>
+              <td class="muted"><span data-date="2024-06-01">06/01/2024</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="emp-name-cell">
+                  <div class="avatar avatar-c1">SC</div>
+                  <div>
+                    <div class="emp-name">Simone Carter</div>
+                    <div class="emp-handle">simone@northwind.studio</div>
+                  </div>
+                </div>
+              </td>
+              <td>CFO</td>
+              <td class="muted">Finance</td>
+              <td class="muted">Berlin, DE</td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="hr.status.active">Active</span></span></td>
+              <td class="numeric"><span data-amount="165000">$165,000</span><span class="muted text-xs">/yr</span></td>
+              <td class="muted"><span data-date="2023-06-19">06/19/2023</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="emp-name-cell">
+                  <div class="avatar avatar-c2">NH</div>
+                  <div>
+                    <div class="emp-name">Naomi Hassan</div>
+                    <div class="emp-handle">naomi@northwind.studio</div>
+                  </div>
+                </div>
+              </td>
+              <td>Product Manager</td>
+              <td class="muted">Product</td>
+              <td class="muted">London, UK</td>
+              <td><span class="badge warning"><span class="badge-dot"></span><span data-i18n="hr.status.leave">On leave</span></span></td>
+              <td class="numeric"><span data-amount="125000">$125,000</span><span class="muted text-xs">/yr</span></td>
+              <td class="muted"><span data-date="2023-11-04">11/04/2023</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="emp-name-cell">
+                  <div class="avatar avatar-c3">DV</div>
+                  <div>
+                    <div class="emp-name">Diego Vargas</div>
+                    <div class="emp-handle">diego@northwind.studio</div>
+                  </div>
+                </div>
+              </td>
+              <td>Engineering Lead</td>
+              <td class="muted">Engineering</td>
+              <td class="muted">Mexico City, MX</td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="hr.status.active">Active</span></span></td>
+              <td class="numeric"><span data-amount="155000">$155,000</span><span class="muted text-xs">/yr</span></td>
+              <td class="muted"><span data-date="2023-08-15">08/15/2023</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="emp-name-cell">
+                  <div class="avatar avatar-c4">EM</div>
+                  <div>
+                    <div class="emp-name">Elena Markovic</div>
+                    <div class="emp-handle">elena@northwind.studio</div>
+                  </div>
+                </div>
+              </td>
+              <td>Marketing Manager</td>
+              <td class="muted">Marketing</td>
+              <td class="muted">Vienna, AT</td>
+              <td><span class="badge danger"><span class="badge-dot"></span><span data-i18n="hr.status.notice">Notice period</span></span></td>
+              <td class="numeric"><span data-amount="92000">$92,000</span><span class="muted text-xs">/yr</span></td>
+              <td class="muted"><span data-date="2024-03-22">03/22/2024</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="emp-name-cell">
+                  <div class="avatar avatar-c5">PS</div>
+                  <div>
+                    <div class="emp-name">Pierre Sandoval</div>
+                    <div class="emp-handle">pierre@northwind.studio</div>
+                  </div>
+                </div>
+              </td>
+              <td>Junior Designer</td>
+              <td class="muted">Design</td>
+              <td class="muted">Paris, FR</td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="hr.status.active">Active</span></span></td>
+              <td class="numeric"><span data-amount="64000">$64,000</span><span class="muted text-xs">/yr</span></td>
+              <td class="muted"><span data-date="2025-03-10">03/10/2025</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="emp-name-cell">
+                  <div class="avatar avatar-c6">RB</div>
+                  <div>
+                    <div class="emp-name">Riya Bose</div>
+                    <div class="emp-handle">riya@northwind.studio</div>
+                  </div>
+                </div>
+              </td>
+              <td>Engineer</td>
+              <td class="muted">Engineering</td>
+              <td class="muted">Bangalore, IN</td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="hr.status.active">Active</span></span></td>
+              <td class="numeric"><span data-amount="88000">$88,000</span><span class="muted text-xs">/yr</span></td>
+              <td class="muted"><span data-date="2024-09-30">09/30/2024</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="shared/i18n.js"></script>
+<script src="shared/region.js"></script>
+<script src="shared/shell.js"></script>
+<script>
+  // Inject icons into static SVG slots
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    const name = el.getAttribute('data-icon');
+    if (window.ICON[name]) el.innerHTML = window.ICON[name];
+  });
+
+  window.mountShell({
+    page: 'hr-employees',
+    breadcrumb: [
+      { key: 'nav.hr' },
+      { key: 'nav.hr.employees' }
+    ]
+  });
+</script>
+
+</body>
+</html>

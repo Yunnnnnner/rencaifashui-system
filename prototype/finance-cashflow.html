@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cash Flow · Finance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <link rel="stylesheet" href="shared/app.css" />
+  <style>
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      margin-bottom: var(--s-6);
+      overflow: hidden;
+    }
+    .stat-cell {
+      padding: var(--s-5);
+      border-right: 1px solid var(--border-1);
+    }
+    .stat-cell:last-child { border-right: none; }
+    .stat-label {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-2);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .stat-value {
+      font-size: var(--fs-3xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.02em;
+      font-feature-settings: 'tnum';
+    }
+    .stat-sub { font-size: var(--fs-xs); color: var(--fg-2); margin-top: var(--s-1); }
+    .stat-sub.up { color: var(--green); }
+    .stat-sub.down { color: var(--red); }
+
+    .chart-wrap {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      padding: var(--s-5);
+      margin-bottom: var(--s-6);
+    }
+    .chart-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: var(--s-4);
+    }
+    .chart-legend { display: flex; gap: var(--s-4); font-size: var(--fs-xs); }
+    .legend-item { display: flex; align-items: center; gap: 6px; color: var(--fg-1); }
+    .legend-swatch {
+      width: 10px; height: 10px; border-radius: 2px;
+    }
+    .legend-swatch.inflow { background: var(--green); }
+    .legend-swatch.outflow { background: hsl(0, 60%, 55%); }
+    .legend-swatch.net { background: var(--accent); border-radius: var(--r-full); }
+
+    .chart-area {
+      position: relative;
+      height: 280px;
+      padding-left: 56px;
+      padding-bottom: 28px;
+    }
+    .chart-y-axis {
+      position: absolute;
+      left: 0; top: 0; bottom: 28px;
+      width: 50px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      font-family: var(--font-mono);
+      text-align: right;
+      padding-right: var(--s-2);
+    }
+    .chart-grid {
+      position: absolute;
+      left: 56px; right: 0; top: 0; bottom: 28px;
+    }
+    .chart-grid-line {
+      position: absolute;
+      left: 0; right: 0;
+      border-top: 1px solid var(--border-1);
+    }
+    .chart-bars {
+      position: absolute;
+      left: 56px; right: 0; top: 0; bottom: 28px;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      align-items: end;
+      gap: 4px;
+    }
+    .chart-month {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 2px;
+    }
+    .chart-month-label {
+      position: absolute;
+      bottom: -22px;
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      font-family: var(--font-mono);
+    }
+    .chart-bar-group {
+      display: flex;
+      align-items: end;
+      gap: 2px;
+      width: 100%;
+      justify-content: center;
+      height: 100%;
+    }
+    .chart-bar {
+      width: 11px;
+      background: var(--green);
+      border-radius: 2px 2px 0 0;
+      transition: opacity var(--t-fast);
+    }
+    .chart-bar.out { background: hsl(0, 60%, 55%); }
+    .chart-bar:hover { opacity: 0.7; }
+
+    .chart-line {
+      position: absolute;
+      left: 56px; right: 0; top: 0; bottom: 28px;
+      pointer-events: none;
+    }
+
+    /* Accounts list */
+    .account-item {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      padding: var(--s-3) 0;
+      border-bottom: 1px solid var(--border-1);
+    }
+    .account-item:last-child { border-bottom: none; }
+    .account-icon {
+      width: 32px; height: 32px;
+      border-radius: var(--r-md);
+      background: var(--bg-3);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-weight: var(--fw-bold);
+      font-size: var(--fs-xs);
+      letter-spacing: 0;
+    }
+    .account-meta { flex: 1; min-width: 0; }
+    .account-name { font-size: var(--fs-md); font-weight: var(--fw-medium); }
+    .account-sub { font-size: var(--fs-xs); color: var(--fg-2); margin-top: 2px; font-family: var(--font-mono); }
+    .account-balance {
+      font-family: var(--font-mono);
+      font-weight: var(--fw-semibold);
+      font-size: var(--fs-md);
+      text-align: right;
+      font-feature-settings: 'tnum';
+    }
+    .account-balance-sub { font-size: var(--fs-xs); color: var(--fg-2); margin-top: 2px; }
+
+    .upcoming-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: var(--s-3);
+      padding: var(--s-3) 0;
+      border-bottom: 1px solid var(--border-1);
+      align-items: center;
+    }
+    .upcoming-item:last-child { border-bottom: none; }
+    .upcoming-date {
+      width: 44px;
+      text-align: center;
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+    }
+    .upcoming-day { font-size: var(--fs-lg); font-weight: var(--fw-semibold); }
+    .upcoming-mo { font-size: var(--fs-xs); color: var(--fg-2); text-transform: uppercase; }
+    .upcoming-title { font-size: var(--fs-md); font-weight: var(--fw-medium); }
+    .upcoming-meta { font-size: var(--fs-xs); color: var(--fg-2); margin-top: 2px; }
+    .upcoming-amount {
+      font-family: var(--font-mono);
+      font-weight: var(--fw-semibold);
+      text-align: right;
+      font-feature-settings: 'tnum';
+    }
+    .upcoming-amount.in { color: var(--green); }
+    .upcoming-amount.out { color: var(--red); }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" data-i18n="finance.cashflow.title">Cash Flow</h1>
+          <p class="page-subtitle" data-i18n="finance.cashflow.subtitle">Trailing 12 months, all accounts combined.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="download"></span>
+            <span data-i18n="common.export">Export</span>
+          </button>
+          <button class="btn">Last 12 months <span style="width:10px;height:10px;display:inline-flex;" data-icon="chevronDown"></span></button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stat-row">
+        <div class="stat-cell">
+          <div class="stat-label">
+            <span style="color:var(--green);">●</span>
+            <span data-i18n="finance.cashflow.inflow">Inflow</span>
+          </div>
+          <div class="stat-value mono"><span data-amount="2840000">$2.84M</span></div>
+          <div class="stat-sub up">↑ 18.2% YoY</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">
+            <span style="color:hsl(0,60%,55%);">●</span>
+            <span data-i18n="finance.cashflow.outflow">Outflow</span>
+          </div>
+          <div class="stat-value mono"><span data-amount="2105000">$2.10M</span></div>
+          <div class="stat-sub down">↑ 9.4% YoY</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">
+            <span style="color:var(--accent);">●</span>
+            <span data-i18n="finance.cashflow.net">Net</span>
+          </div>
+          <div class="stat-value mono" style="color:var(--green);">+ <span data-amount="735000">$735K</span></div>
+          <div class="stat-sub">25.9% margin</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">
+            <span>●</span>
+            <span data-i18n="finance.cashflow.balance">Ending balance</span>
+          </div>
+          <div class="stat-value mono"><span data-amount="1284000">$1.28M</span></div>
+          <div class="stat-sub up">↑ <span data-amount="142000">$142K</span> MoM</div>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="chart-wrap">
+        <div class="chart-header">
+          <div>
+            <div class="text-lg fw-semibold">Monthly inflow vs outflow</div>
+            <div class="text-xs muted mt-2">Jun 2025 → May 2026 · all accounts</div>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-swatch inflow"></div><span data-i18n="finance.cashflow.inflow">Inflow</span></div>
+            <div class="legend-item"><div class="legend-swatch outflow"></div><span data-i18n="finance.cashflow.outflow">Outflow</span></div>
+            <div class="legend-item"><div class="legend-swatch net"></div><span data-i18n="finance.cashflow.net">Net cumulative</span></div>
+          </div>
+        </div>
+
+        <div class="chart-area">
+          <div class="chart-y-axis">
+            <span>$320K</span>
+            <span>$240K</span>
+            <span>$160K</span>
+            <span>$80K</span>
+            <span>$0</span>
+          </div>
+          <div class="chart-grid">
+            <div class="chart-grid-line" style="top:0%;"></div>
+            <div class="chart-grid-line" style="top:25%;"></div>
+            <div class="chart-grid-line" style="top:50%;"></div>
+            <div class="chart-grid-line" style="top:75%;"></div>
+            <div class="chart-grid-line" style="top:100%;"></div>
+          </div>
+          <div class="chart-bars">
+            <div class="chart-month">
+              <div class="chart-bar-group">
+                <div class="chart-bar" style="height:48%;"></div>
+                <div class="chart-bar out" style="height:42%;"></div>
+              </div>
+              <div class="chart-month-label">Jun</div>
+            </div>
+            <div class="chart-month">
+              <div class="chart-bar-group">
+                <div class="chart-bar" style="height:52%;"></div>
+                <div class="chart-bar out" style="height:44%;"></div>
+              </div>
+              <div class="chart-month-label">Jul</div>
+            </div>
+            <div class="chart-month">
+              <div class="chart-bar-group">
+                <div class="chart-bar" style="height:46%;"></div>
+                <div class="chart-bar out" style="height:48%;"></div>
+              </div>
+              <div class="chart-month-label">Aug</div>
+            </div>
+            <div class="chart-month">
+              <div class="chart-bar-group">
+                <div class="chart-bar" style="height:58%;"></div>
+                <div class="chart-bar out" style="height:46%;"></div>
+              </div>
+              <div class="chart-month-label">Sep</div>
+            </div>
+            <div class="chart-month">
+              <div class="chart-bar-group">
+                <div class="chart-bar" style="height:64%;"></div>
+                <div class="chart-bar out" style="height:50%;"></div>
+              </div>
+              <div class="chart-month-label">Oct</div>
+            </div>
+            <div class="chart-month">
+              <div class="chart-bar-group">
+                <div class="chart-bar" style="height:68%;"></div>
+                <div class="chart-bar out" style="height:54%;"></div>
+              </div>
+              <div class="chart-month-label">Nov</div>
+            </div>
+            <div class="chart-month">
+              <div class="chart-bar-group">
+                <div class="chart-bar" style="height:72%;"></div>
+                <div class="chart-bar out" style="height:58%;"></div>
+              </div>
+              <div class="chart-month-label">Dec</div>
+            </div>
+            <div class="chart-month">
+              <div class="chart-bar-group">
+                <div class="chart-bar" style="height:62%;"></div>
+                <div class="chart-bar out" style="height:54%;"></div>
+              </div>
+              <div class="chart-month-label">Jan</div>
+            </div>
+            <div class="chart-month">
+              <div class="chart-bar-group">
+                <div class="chart-bar" style="height:74%;"></div>
+                <div class="chart-bar out" style="height:60%;"></div>
+              </div>
+              <div class="chart-month-label">Feb</div>
+            </div>
+            <div class="chart-month">
+              <div class="chart-bar-group">
+                <div class="chart-bar" style="height:82%;"></div>
+                <div class="chart-bar out" style="height:62%;"></div>
+              </div>
+              <div class="chart-month-label">Mar</div>
+            </div>
+            <div class="chart-month">
+              <div class="chart-bar-group">
+                <div class="chart-bar" style="height:78%;"></div>
+                <div class="chart-bar out" style="height:64%;"></div>
+              </div>
+              <div class="chart-month-label">Apr</div>
+            </div>
+            <div class="chart-month">
+              <div class="chart-bar-group">
+                <div class="chart-bar" style="height:90%;"></div>
+                <div class="chart-bar out" style="height:66%;"></div>
+              </div>
+              <div class="chart-month-label">May</div>
+            </div>
+          </div>
+          <svg class="chart-line" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <polyline points="4,55 12,52 20,53 28,48 36,42 44,38 52,35 60,40 68,33 76,28 84,30 92,22"
+              fill="none" stroke="var(--accent)" stroke-width="0.6" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Accounts + Upcoming two col -->
+      <div class="col-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" data-i18n="finance.cashflow.accounts">Accounts</div>
+              <div class="card-subtitle">Connected bank & payment accounts</div>
+            </div>
+            <a class="section-link">Reconcile</a>
+          </div>
+          <div class="card-body" style="padding-top:0;padding-bottom:0;">
+            <div class="account-item">
+              <div class="account-icon" style="background:hsl(220,60%,45%);color:white;">M</div>
+              <div class="account-meta">
+                <div class="account-name">Mercury · Business Checking</div>
+                <div class="account-sub">····7821 · <span data-region-text="bankFieldLabel">Routing + Account</span></div>
+              </div>
+              <div>
+                <div class="account-balance"><span data-amount="687400">$687,400</span></div>
+                <div class="account-balance-sub">Operating</div>
+              </div>
+            </div>
+            <div class="account-item">
+              <div class="account-icon" style="background:hsl(0,0%,15%);color:white;">S</div>
+              <div class="account-meta">
+                <div class="account-name">Stripe · Payments balance</div>
+                <div class="account-sub">acct_1Mn3X · 2 day rolling</div>
+              </div>
+              <div>
+                <div class="account-balance"><span data-amount="184200">$184,200</span></div>
+                <div class="account-balance-sub">Available next sweep</div>
+              </div>
+            </div>
+            <div class="account-item">
+              <div class="account-icon" style="background:hsl(150,50%,40%);color:white;">N</div>
+              <div class="account-meta">
+                <div class="account-name">N26 · EUR Operations</div>
+                <div class="account-sub">IBAN ··· 8842 · Berlin, DE</div>
+              </div>
+              <div>
+                <div class="account-balance"><span data-amount="312400">$312,400</span></div>
+                <div class="account-balance-sub">EUR 287,200</div>
+              </div>
+            </div>
+            <div class="account-item">
+              <div class="account-icon" style="background:hsl(280,50%,45%);color:white;">B</div>
+              <div class="account-meta">
+                <div class="account-name">Brex Cash · Reserve</div>
+                <div class="account-sub">····3340 · Money market</div>
+              </div>
+              <div>
+                <div class="account-balance"><span data-amount="100000">$100,000</span></div>
+                <div class="account-balance-sub success" style="color:var(--green);">4.6% APY</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" data-i18n="finance.cashflow.upcoming">Upcoming</div>
+              <div class="card-subtitle">Scheduled inflow / outflow · next 14 days</div>
+            </div>
+          </div>
+          <div class="card-body" style="padding-top:0;padding-bottom:0;">
+            <div class="upcoming-item">
+              <div class="upcoming-date">
+                <div class="upcoming-day">02</div>
+                <div class="upcoming-mo">JUN</div>
+              </div>
+              <div>
+                <div class="upcoming-title">Acme Corp invoice</div>
+                <div class="upcoming-meta">INV-2026-0437 · Stripe</div>
+              </div>
+              <div class="upcoming-amount in">+ <span data-amount="42800">$42,800</span></div>
+            </div>
+            <div class="upcoming-item">
+              <div class="upcoming-date">
+                <div class="upcoming-day">03</div>
+                <div class="upcoming-mo">JUN</div>
+              </div>
+              <div>
+                <div class="upcoming-title">AWS · monthly bill</div>
+                <div class="upcoming-meta">Auto-pay · Mercury</div>
+              </div>
+              <div class="upcoming-amount out">− <span data-amount="3800">$3,800</span></div>
+            </div>
+            <div class="upcoming-item">
+              <div class="upcoming-date">
+                <div class="upcoming-day">15</div>
+                <div class="upcoming-mo">JUN</div>
+              </div>
+              <div>
+                <div class="upcoming-title">Payroll · <span data-region-text="payrollProvider">Gusto</span></div>
+                <div class="upcoming-meta">18 full-time · 5 contractors</div>
+              </div>
+              <div class="upcoming-amount out">− <span data-amount="92100">$92,100</span></div>
+            </div>
+            <div class="upcoming-item">
+              <div class="upcoming-date">
+                <div class="upcoming-day">09</div>
+                <div class="upcoming-mo">JUN</div>
+              </div>
+              <div>
+                <div class="upcoming-title">Pied Piper invoice</div>
+                <div class="upcoming-meta">INV-2026-0433 · Wire</div>
+              </div>
+              <div class="upcoming-amount in">+ <span data-amount="24000">$24,000</span></div>
+            </div>
+            <div class="upcoming-item">
+              <div class="upcoming-date">
+                <div class="upcoming-day">15</div>
+                <div class="upcoming-mo">JUN</div>
+              </div>
+              <div>
+                <div class="upcoming-title">Office lease · WeWork</div>
+                <div class="upcoming-meta">Berlin HQ · monthly</div>
+              </div>
+              <div class="upcoming-amount out">− <span data-amount="8200">$8,200</span></div>
+            </div>
+            <div class="upcoming-item">
+              <div class="upcoming-date">
+                <div class="upcoming-day">14</div>
+                <div class="upcoming-mo">JUN</div>
+              </div>
+              <div>
+                <div class="upcoming-title">Umbrella Corp invoice</div>
+                <div class="upcoming-meta">INV-2026-0432 · ACH</div>
+              </div>
+              <div class="upcoming-amount in">+ <span data-amount="38100">$38,100</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="shared/i18n.js"></script>
+<script src="shared/region.js"></script>
+<script src="shared/shell.js"></script>
+<script>
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    const name = el.getAttribute('data-icon');
+    if (window.ICON[name]) el.innerHTML = window.ICON[name];
+  });
+  window.mountShell({
+    page: 'finance-cashflow',
+    breadcrumb: [
+      { key: 'nav.finance' },
+      { key: 'nav.finance.cashflow' }
+    ]
+  });
+</script>
+
+</body>
+</html>

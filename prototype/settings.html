@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <link rel="stylesheet" href="shared/app.css" />
+  <style>
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: var(--s-8);
+      align-items: start;
+    }
+
+    .settings-nav {
+      position: sticky;
+      top: var(--s-4);
+    }
+    .settings-nav-item {
+      display: block;
+      padding: 6px var(--s-3);
+      font-size: var(--fs-md);
+      color: var(--fg-1);
+      border-radius: var(--r-md);
+      cursor: pointer;
+      margin-bottom: 2px;
+      border-left: 2px solid transparent;
+    }
+    .settings-nav-item.active {
+      color: var(--fg-0);
+      background: var(--bg-2);
+      font-weight: var(--fw-medium);
+      border-left-color: var(--accent);
+    }
+    .settings-nav-item:hover { color: var(--fg-0); }
+
+    .settings-section {
+      margin-bottom: var(--s-12);
+    }
+    .settings-section-head {
+      padding-bottom: var(--s-4);
+      border-bottom: 1px solid var(--border-1);
+      margin-bottom: var(--s-5);
+    }
+    .settings-section-title {
+      font-size: var(--fs-xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+    .settings-section-sub {
+      font-size: var(--fs-sm);
+      color: var(--fg-2);
+      margin-top: var(--s-2);
+    }
+
+    /* Region preset selector */
+    .region-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s-3);
+      margin-bottom: var(--s-6);
+    }
+    .region-tile {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      padding: var(--s-5);
+      cursor: pointer;
+      transition: all var(--t-fast);
+      position: relative;
+    }
+    .region-tile:hover { border-color: var(--border-2); }
+    .region-tile.active {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, hsla(248, 75%, 68%, 0.06), transparent 60%);
+    }
+    .region-tile.active::after {
+      content: '✓';
+      position: absolute;
+      top: var(--s-3); right: var(--s-3);
+      width: 22px; height: 22px;
+      border-radius: var(--r-full);
+      background: var(--accent);
+      color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      font-weight: var(--fw-bold);
+    }
+    .region-tile-flag {
+      width: 38px; height: 28px;
+      border-radius: var(--r-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: var(--fw-bold);
+      font-size: var(--fs-md);
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-3);
+      color: white;
+    }
+    .flag-us { background: linear-gradient(135deg, hsl(220, 70%, 35%), hsl(0, 65%, 45%)); }
+    .flag-eu { background: linear-gradient(135deg, hsl(220, 80%, 30%), hsl(220, 80%, 50%)); }
+    .flag-uk { background: linear-gradient(135deg, hsl(220, 70%, 35%), hsl(0, 65%, 45%) 60%); }
+
+    .region-tile-name {
+      font-size: var(--fs-lg);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.01em;
+    }
+    .region-tile-meta {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-top: 4px;
+      font-family: var(--font-mono);
+    }
+    .region-tile-features {
+      margin-top: var(--s-3);
+      padding-top: var(--s-3);
+      border-top: 1px solid var(--border-1);
+      font-size: var(--fs-xs);
+      color: var(--fg-1);
+      line-height: 1.5;
+    }
+    .region-tile-features div { display: flex; justify-content: space-between; padding: 2px 0; }
+    .region-tile-features .label { color: var(--fg-2); }
+
+    /* Live preview */
+    .preview-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      padding: var(--s-5);
+      margin-bottom: var(--s-6);
+    }
+    .preview-header {
+      font-size: var(--fs-xs);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-3);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .preview-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: var(--s-4);
+      padding: var(--s-3) 0;
+      border-bottom: 1px solid var(--border-1);
+      align-items: center;
+    }
+    .preview-row:last-child { border-bottom: none; }
+    .preview-label {
+      font-size: var(--fs-sm);
+      color: var(--fg-2);
+    }
+    .preview-value {
+      font-size: var(--fs-md);
+      color: var(--fg-0);
+      font-weight: var(--fw-medium);
+    }
+    .preview-value.mono { font-family: var(--font-mono); }
+    .preview-meta {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-top: 2px;
+    }
+
+    /* Form rows */
+    .form-row {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: var(--s-5);
+      padding: var(--s-4) 0;
+      border-bottom: 1px solid var(--border-1);
+      align-items: center;
+    }
+    .form-row:last-child { border-bottom: none; }
+    .form-label {
+      font-size: var(--fs-md);
+      font-weight: var(--fw-medium);
+      color: var(--fg-0);
+    }
+    .form-hint {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-top: 2px;
+    }
+    .form-field { max-width: 380px; }
+
+    /* Toggle */
+    .toggle-group {
+      display: inline-flex;
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-md);
+      padding: 2px;
+    }
+    .toggle-group button {
+      background: transparent;
+      border: none;
+      color: var(--fg-1);
+      padding: 5px 12px;
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      font-size: var(--fs-sm);
+      font-family: inherit;
+      font-weight: var(--fw-medium);
+      transition: all var(--t-fast);
+    }
+    .toggle-group button.active {
+      background: var(--bg-3);
+      color: var(--fg-0);
+    }
+
+    /* Team member */
+    .member-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: var(--s-4);
+      padding: var(--s-3) 0;
+      border-bottom: 1px solid var(--border-1);
+      align-items: center;
+    }
+    .member-row:last-child { border-bottom: none; }
+    .member-info { display: flex; align-items: center; gap: var(--s-3); }
+    .member-name { font-weight: var(--fw-medium); }
+    .member-email { font-size: var(--fs-xs); color: var(--fg-2); margin-top: 2px; }
+
+    .billing-card {
+      background: linear-gradient(135deg, hsla(248,75%,68%,0.08), transparent 70%);
+      border: 1px solid var(--accent-border);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-header" style="border-bottom:none;padding-bottom:0;margin-bottom:var(--s-6);">
+        <div>
+          <h1 class="page-title" data-i18n="settings.title">Settings</h1>
+          <p class="page-subtitle" data-i18n="settings.subtitle">Workspace, regional defaults, and team configuration.</p>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+
+        <nav class="settings-nav">
+          <a class="settings-nav-item active" href="#region" data-i18n="settings.section.region">Region & localization</a>
+          <a class="settings-nav-item" href="#lang" data-i18n="settings.section.lang">Language & display</a>
+          <a class="settings-nav-item" href="#team" data-i18n="settings.section.team">Team & permissions</a>
+          <a class="settings-nav-item" href="#billing" data-i18n="settings.section.billing">Billing</a>
+          <a class="settings-nav-item" href="settings-integrations.html">Integrations</a>
+          <a class="settings-nav-item" href="#api">API & webhooks</a>
+        </nav>
+
+        <div>
+
+          <!-- Region section -->
+          <section class="settings-section" id="region">
+            <div class="settings-section-head">
+              <h2 class="settings-section-title" data-i18n="settings.section.region">Region & localization</h2>
+              <p class="settings-section-sub">Pick the region where your company operates. We use this to localize tax forms, contract templates, currency, and date formats. You can switch any time — it's purely a default, not a lock-in.</p>
+            </div>
+
+            <div class="region-grid">
+
+              <div class="region-tile" data-region-pick="US">
+                <div class="region-tile-flag flag-us">US</div>
+                <div class="region-tile-name">United States</div>
+                <div class="region-tile-meta">USD · MM/DD/YYYY · EIN</div>
+                <div class="region-tile-features">
+                  <div><span class="label">Payroll</span><span>W-2 / 1099</span></div>
+                  <div><span class="label">Sales tax</span><span>Multi-state</span></div>
+                  <div><span class="label">Corp tax</span><span>Form 1120</span></div>
+                  <div><span class="label">Bank</span><span>Routing + Account</span></div>
+                </div>
+              </div>
+
+              <div class="region-tile" data-region-pick="EU">
+                <div class="region-tile-flag flag-eu">EU</div>
+                <div class="region-tile-name">European Union</div>
+                <div class="region-tile-meta">EUR · DD/MM/YYYY · VAT ID</div>
+                <div class="region-tile-features">
+                  <div><span class="label">Payroll</span><span>Country payslip</span></div>
+                  <div><span class="label">Sales tax</span><span>VAT Return</span></div>
+                  <div><span class="label">Corp tax</span><span>Country corp tax</span></div>
+                  <div><span class="label">Bank</span><span>IBAN + BIC</span></div>
+                </div>
+              </div>
+
+              <div class="region-tile" data-region-pick="UK">
+                <div class="region-tile-flag flag-uk">UK</div>
+                <div class="region-tile-name">United Kingdom</div>
+                <div class="region-tile-meta">GBP · DD/MM/YYYY · Co. No.</div>
+                <div class="region-tile-features">
+                  <div><span class="label">Payroll</span><span>PAYE / P60</span></div>
+                  <div><span class="label">Sales tax</span><span>VAT MTD</span></div>
+                  <div><span class="label">Corp tax</span><span>CT600</span></div>
+                  <div><span class="label">Bank</span><span>Sort code + Acct</span></div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Live preview -->
+            <div class="preview-card">
+              <div class="preview-header">
+                <span style="width:6px;height:6px;background:var(--accent);border-radius:var(--r-full);"></span>
+                Live preview · changes apply across all modules
+              </div>
+              <div class="preview-row">
+                <div class="preview-label">Currency display</div>
+                <div>
+                  <div class="preview-value mono">
+                    Sample amount: <span data-amount="184250">$184,250</span>
+                  </div>
+                  <div class="preview-meta">Code <span data-currency-code>USD</span> · symbol <span data-currency-symbol>$</span></div>
+                </div>
+              </div>
+              <div class="preview-row">
+                <div class="preview-label">Date format</div>
+                <div>
+                  <div class="preview-value mono">
+                    Today: <span data-date="2026-05-30">05/30/2026</span>
+                  </div>
+                  <div class="preview-meta">Used in invoices, contracts, payroll</div>
+                </div>
+              </div>
+              <div class="preview-row">
+                <div class="preview-label">Tax ID label</div>
+                <div>
+                  <div class="preview-value">
+                    <span data-region-text="taxIdLabel">EIN</span>
+                    <span class="muted mono" style="margin-left:8px;">e.g. <span data-region-text="taxIdSample">88-1234567</span></span>
+                  </div>
+                  <div class="preview-meta">Shown on employee records and contracts</div>
+                </div>
+              </div>
+              <div class="preview-row">
+                <div class="preview-label">Payroll form</div>
+                <div>
+                  <div class="preview-value">
+                    <span class="badge accent"><span data-region-text="taxForms.payroll">W-2</span></span>
+                    <span class="muted" style="margin-left:8px;font-weight:normal;">for employees</span>
+                  </div>
+                  <div class="preview-meta">Used during onboarding</div>
+                </div>
+              </div>
+              <div class="preview-row">
+                <div class="preview-label">Sales tax form</div>
+                <div>
+                  <div class="preview-value">
+                    <span class="badge accent"><span data-region-text="taxForms.sales">Sales Tax</span></span>
+                  </div>
+                  <div class="preview-meta">Drives Tax module filings</div>
+                </div>
+              </div>
+              <div class="preview-row">
+                <div class="preview-label">Corporate tax form</div>
+                <div>
+                  <div class="preview-value">
+                    <span class="badge accent"><span data-region-text="taxForms.corp">Form 1120</span></span>
+                  </div>
+                  <div class="preview-meta">Annual filing</div>
+                </div>
+              </div>
+              <div class="preview-row">
+                <div class="preview-label">Bank field labels</div>
+                <div>
+                  <div class="preview-value mono"><span data-region-text="bankFieldLabel">Routing + Account</span></div>
+                  <div class="preview-meta">For direct deposit + payment receipts</div>
+                </div>
+              </div>
+              <div class="preview-row">
+                <div class="preview-label">Default payroll provider</div>
+                <div>
+                  <div class="preview-value"><span data-region-text="payrollProvider">Gusto</span></div>
+                  <div class="preview-meta">Used as suggested integration</div>
+                </div>
+              </div>
+              <div class="preview-row">
+                <div class="preview-label">Legal contract defaults</div>
+                <div>
+                  <div class="preview-value text-sm"><span data-region-text="legalClauses">At-will employment, Delaware LLC defaults</span></div>
+                  <div class="preview-meta">Pre-filled clauses in MSA / Employment templates</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Language -->
+          <section class="settings-section" id="lang">
+            <div class="settings-section-head">
+              <h2 class="settings-section-title" data-i18n="settings.section.lang">Language & display</h2>
+              <p class="settings-section-sub">Interface language affects all UI text. Each user can set their own preference.</p>
+            </div>
+
+            <div class="form-row">
+              <div>
+                <div class="form-label" data-i18n="settings.lang.label">Interface language</div>
+                <div class="form-hint">English and Simplified Chinese are fully supported. More languages coming.</div>
+              </div>
+              <div class="form-field">
+                <div class="toggle-group" id="lang-pick">
+                  <button data-lang="en">English</button>
+                  <button data-lang="zh">简体中文</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div>
+                <div class="form-label">Theme</div>
+                <div class="form-hint">Default to dark mode, optimized for long sessions.</div>
+              </div>
+              <div class="form-field">
+                <div class="toggle-group">
+                  <button>System</button>
+                  <button class="active">Dark</button>
+                  <button>Light</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div>
+                <div class="form-label">Density</div>
+                <div class="form-hint">Affects row height and padding in tables and lists.</div>
+              </div>
+              <div class="form-field">
+                <div class="toggle-group">
+                  <button>Comfortable</button>
+                  <button class="active">Compact</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div>
+                <div class="form-label">First day of week</div>
+                <div class="form-hint">Used in calendar views.</div>
+              </div>
+              <div class="form-field">
+                <div class="toggle-group">
+                  <button>Sunday</button>
+                  <button class="active">Monday</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Team -->
+          <section class="settings-section" id="team">
+            <div class="settings-section-head" style="display:flex;justify-content:space-between;align-items:flex-end;">
+              <div>
+                <h2 class="settings-section-title" data-i18n="settings.section.team">Team & permissions</h2>
+                <p class="settings-section-sub">8 of 8 seats used in your Team plan. Invite teammates and assign module-level roles.</p>
+              </div>
+              <button class="btn btn-primary">
+                <span style="width:14px;height:14px;display:inline-flex;" data-icon="plus"></span>
+                <span>Invite teammate</span>
+              </button>
+            </div>
+
+            <div class="card" style="padding:0;">
+              <div style="padding:var(--s-3) var(--s-5);border-bottom:1px solid var(--border-1);display:flex;justify-content:space-between;align-items:center;">
+                <div class="text-sm muted">8 members · 1 admin · 4 editors · 3 viewers</div>
+                <div class="text-xs muted">Sort by role <span style="margin-left:4px;" data-icon="chevronDown"></span></div>
+              </div>
+
+              <div style="padding: 0 var(--s-5);">
+                <div class="member-row">
+                  <div class="member-info">
+                    <div class="avatar avatar-c1 avatar-md">AM</div>
+                    <div>
+                      <div class="member-name">Alex Morgan</div>
+                      <div class="member-email">alex@northwind.studio</div>
+                    </div>
+                  </div>
+                  <span class="badge accent">Owner</span>
+                  <button class="btn btn-ghost btn-sm">Manage</button>
+                </div>
+                <div class="member-row">
+                  <div class="member-info">
+                    <div class="avatar avatar-c2 avatar-md">JK</div>
+                    <div>
+                      <div class="member-name">Jordan Kim</div>
+                      <div class="member-email">jordan@northwind.studio</div>
+                    </div>
+                  </div>
+                  <span class="badge">Admin</span>
+                  <button class="btn btn-ghost btn-sm">Manage</button>
+                </div>
+                <div class="member-row">
+                  <div class="member-info">
+                    <div class="avatar avatar-c1 avatar-md">SC</div>
+                    <div>
+                      <div class="member-name">Simone Carter</div>
+                      <div class="member-email">simone@northwind.studio · Finance, Tax</div>
+                    </div>
+                  </div>
+                  <span class="badge">Editor</span>
+                  <button class="btn btn-ghost btn-sm">Manage</button>
+                </div>
+                <div class="member-row">
+                  <div class="member-info">
+                    <div class="avatar avatar-c4 avatar-md">RT</div>
+                    <div>
+                      <div class="member-name">Ramon Torres</div>
+                      <div class="member-email">ramon@northwind.studio · Sales</div>
+                    </div>
+                  </div>
+                  <span class="badge">Editor</span>
+                  <button class="btn btn-ghost btn-sm">Manage</button>
+                </div>
+                <div class="member-row">
+                  <div class="member-info">
+                    <div class="avatar avatar-c5 avatar-md">LW</div>
+                    <div>
+                      <div class="member-name">Lena Wright</div>
+                      <div class="member-email">lena@northwind.studio · CS</div>
+                    </div>
+                  </div>
+                  <span class="badge">Editor</span>
+                  <button class="btn btn-ghost btn-sm">Manage</button>
+                </div>
+                <div class="member-row">
+                  <div class="member-info">
+                    <div class="avatar avatar-c3 avatar-md">MP</div>
+                    <div>
+                      <div class="member-name">Maya Patel</div>
+                      <div class="member-email">maya@northwind.studio · HR access pending</div>
+                    </div>
+                  </div>
+                  <span class="badge">Viewer</span>
+                  <button class="btn btn-ghost btn-sm">Manage</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Billing -->
+          <section class="settings-section" id="billing">
+            <div class="settings-section-head">
+              <h2 class="settings-section-title" data-i18n="settings.section.billing">Billing</h2>
+              <p class="settings-section-sub">Plan details, payment method, and invoice history.</p>
+            </div>
+
+            <div class="card billing-card mb-6">
+              <div class="card-body">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s-5);">
+                  <div>
+                    <div style="display:flex;align-items:center;gap:var(--s-2);margin-bottom:var(--s-2);">
+                      <span class="badge accent">Team plan</span>
+                      <span class="text-xs muted">Renews <span data-date="2027-02-15">02/15/2027</span></span>
+                    </div>
+                    <div style="font-size:var(--fs-3xl);font-weight:var(--fw-semibold);letter-spacing:-0.02em;">
+                      <span class="mono"><span data-amount="288">$288</span></span>
+                      <span style="font-size:var(--fs-md);color:var(--fg-2);font-weight:var(--fw-medium);">/mo · 8 seats × <span class="mono"><span data-amount="36">$36</span></span></span>
+                    </div>
+                    <div class="text-sm muted mt-2">Includes all 6 modules · unlimited records · API access · priority support</div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:var(--s-2);">
+                    <button class="btn">Change plan</button>
+                    <button class="btn btn-ghost btn-sm">Cancel</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div>
+                <div class="form-label">Payment method</div>
+                <div class="form-hint">Charged monthly on the 15th.</div>
+              </div>
+              <div class="form-field">
+                <div style="display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3);background:var(--bg-1);border:1px solid var(--border-1);border-radius:var(--r-md);">
+                  <span class="mono fw-semibold" style="background:var(--bg-3);padding:2px 8px;border-radius:var(--r-sm);">VISA</span>
+                  <span class="mono">···· 4242</span>
+                  <span class="muted text-sm">expires 08/28</span>
+                  <a class="section-link" style="margin-left:auto;">Update</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div>
+                <div class="form-label">Billing email</div>
+                <div class="form-hint">Invoices and receipts will be sent here.</div>
+              </div>
+              <div class="form-field">
+                <input class="input" type="email" value="billing@northwind.studio" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div>
+                <div class="form-label" data-i18n="settings.taxIdLabel">Tax registration</div>
+                <div class="form-hint">For invoice generation. Format auto-detected from region.</div>
+              </div>
+              <div class="form-field">
+                <div class="mb-2 text-xs muted">
+                  <span data-region-text="taxIdLabel">EIN</span>
+                </div>
+                <input class="input mono" type="text" value="88-1234567" data-tax-id />
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="shared/i18n.js"></script>
+<script src="shared/region.js"></script>
+<script src="shared/shell.js"></script>
+<script>
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    const name = el.getAttribute('data-icon');
+    if (window.ICON[name]) el.innerHTML = window.ICON[name];
+  });
+
+  window.mountShell({
+    page: 'settings',
+    breadcrumb: [{ key: 'nav.settings' }]
+  });
+
+  // Wire up Region tiles
+  function refreshRegionTiles() {
+    const r = window.getRegion();
+    document.querySelectorAll('.region-tile').forEach(t => {
+      t.classList.toggle('active', t.getAttribute('data-region-pick') === r);
+    });
+    // Update tax id field default sample
+    const taxIdField = document.querySelector('[data-tax-id]');
+    if (taxIdField) {
+      const region = window.REGION[r];
+      taxIdField.value = region.taxIdSample;
+    }
+  }
+  document.querySelectorAll('.region-tile').forEach(t => {
+    t.addEventListener('click', () => {
+      window.setRegion(t.getAttribute('data-region-pick'));
+      refreshRegionTiles();
+    });
+  });
+  refreshRegionTiles();
+
+  // Wire up Language tiles (in addition to topbar)
+  function refreshLangPick() {
+    const lang = window.getLang();
+    document.querySelectorAll('#lang-pick button').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+    });
+  }
+  document.querySelectorAll('#lang-pick button').forEach(b => {
+    b.addEventListener('click', () => {
+      window.setLang(b.getAttribute('data-lang'));
+      refreshLangPick();
+    });
+  });
+  refreshLangPick();
+
+  // Listen for region/lang changes to refresh
+  document.addEventListener('region-change', refreshRegionTiles);
+  document.addEventListener('lang-change', refreshLangPick);
+</script>
+
+</body>
+</html>

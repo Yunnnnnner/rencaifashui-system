@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Onboarding · HR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <link rel="stylesheet" href="shared/app.css" />
+  <style>
+    .onboard-hero {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: var(--s-6);
+      align-items: center;
+      padding: var(--s-6);
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      margin-bottom: var(--s-6);
+    }
+    .onboard-stats { display: flex; gap: var(--s-8); }
+    .onboard-stat-label {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .onboard-stat-value {
+      font-size: var(--fs-lg);
+      font-weight: var(--fw-semibold);
+    }
+    .progress-ring {
+      position: relative;
+      width: 64px; height: 64px;
+    }
+    .progress-ring svg { transform: rotate(-90deg); }
+    .progress-ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: var(--fw-semibold);
+      font-size: var(--fs-md);
+    }
+
+    .onboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: var(--s-6);
+    }
+
+    .checklist-section {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      margin-bottom: var(--s-4);
+    }
+    .checklist-header {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      padding: var(--s-4) var(--s-5);
+      border-bottom: 1px solid var(--border-1);
+    }
+    .checklist-header-title {
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+      flex: 1;
+    }
+    .checklist-progress {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+    }
+    .checklist-mini-bar {
+      width: 80px;
+      height: 4px;
+      background: var(--bg-3);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .checklist-mini-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .task-row {
+      display: grid;
+      grid-template-columns: 22px 1fr auto auto;
+      gap: var(--s-3);
+      padding: var(--s-3) var(--s-5);
+      border-bottom: 1px solid var(--border-1);
+      align-items: center;
+      transition: background var(--t-fast);
+    }
+    .task-row:last-child { border-bottom: none; }
+    .task-row:hover { background: var(--bg-2); }
+    .task-checkbox {
+      width: 16px; height: 16px;
+      border: 1.5px solid var(--border-3);
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .task-checkbox.done {
+      background: var(--accent);
+      border-color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+    .task-checkbox.done svg { width: 11px; height: 11px; }
+    .task-row.done .task-label {
+      color: var(--fg-3);
+      text-decoration: line-through;
+      text-decoration-color: var(--fg-4);
+    }
+    .task-label { font-size: var(--fs-md); color: var(--fg-0); }
+    .task-meta {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-top: 2px;
+    }
+    .task-owner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--fs-xs);
+      color: var(--fg-1);
+    }
+    .task-due {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+    }
+    .task-due.soon { color: var(--amber); }
+    .task-due.done { color: var(--green); }
+
+    .sidebar-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      padding: var(--s-5);
+      margin-bottom: var(--s-4);
+    }
+    .sidebar-card-title {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-3);
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--s-2) 0;
+      border-bottom: 1px solid var(--border-1);
+      font-size: var(--fs-md);
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row-label { color: var(--fg-2); }
+    .info-row-value { color: var(--fg-0); font-weight: var(--fw-medium); }
+
+    .form-callout {
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--r-md);
+      padding: var(--s-3) var(--s-4);
+      font-size: var(--fs-sm);
+      color: var(--fg-0);
+      margin-top: var(--s-3);
+    }
+    .form-callout strong { color: var(--accent); font-weight: var(--fw-semibold); }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" data-i18n="hr.onboarding.title">Onboarding · Maya Patel</h1>
+          <p class="page-subtitle" data-i18n="hr.onboarding.subtitle">Senior Designer · starts in 4 days</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" data-i18n="common.edit">Edit</button>
+          <button class="btn">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="external"></span>
+            <span>Open in calendar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero -->
+      <div class="onboard-hero">
+        <div class="avatar avatar-c3 avatar-xl">MP</div>
+        <div class="onboard-stats">
+          <div>
+            <div class="onboard-stat-label">Start date</div>
+            <div class="onboard-stat-value mono"><span data-date="2026-06-03">06/03/2026</span></div>
+          </div>
+          <div>
+            <div class="onboard-stat-label">Manager</div>
+            <div class="onboard-stat-value">Alex Morgan</div>
+          </div>
+          <div>
+            <div class="onboard-stat-label">Department</div>
+            <div class="onboard-stat-value">Design</div>
+          </div>
+          <div>
+            <div class="onboard-stat-label">Location</div>
+            <div class="onboard-stat-value">Amsterdam, NL</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:var(--s-4);">
+          <div>
+            <div class="onboard-stat-label" data-i18n="hr.onboarding.progress">Progress</div>
+            <div class="text-xs muted">14 of 23 tasks done</div>
+          </div>
+          <div class="progress-ring">
+            <svg width="64" height="64" viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="28" fill="none" stroke="var(--bg-3)" stroke-width="4"/>
+              <circle cx="32" cy="32" r="28" fill="none" stroke="var(--accent)" stroke-width="4"
+                stroke-dasharray="175.9" stroke-dashoffset="68.6" stroke-linecap="round"/>
+            </svg>
+            <div class="progress-ring-text">61%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="onboard-grid">
+
+        <!-- Checklist sections -->
+        <div>
+
+          <div class="checklist-section">
+            <div class="checklist-header">
+              <div class="checklist-header-title" data-i18n="hr.onboarding.section.paperwork">Paperwork</div>
+              <div class="checklist-mini-bar"><div class="checklist-mini-bar-fill" style="width: 100%;"></div></div>
+              <div class="checklist-progress">5 / 5</div>
+            </div>
+
+            <div class="task-row done">
+              <div class="task-checkbox done"><span data-icon="check"></span></div>
+              <div>
+                <div class="task-label">Sign offer letter</div>
+                <div class="task-meta">Acknowledged via DocuSign</div>
+              </div>
+              <span class="task-owner"><span class="avatar avatar-c3" style="width:18px;height:18px;font-size:9px;">MP</span> Maya</span>
+              <span class="task-due done"><span data-date="2026-05-22">05/22</span></span>
+            </div>
+
+            <div class="task-row done">
+              <div class="task-checkbox done"><span data-icon="check"></span></div>
+              <div>
+                <div class="task-label">
+                  Submit <span data-region-text="taxForms.payroll">W-2</span> tax form
+                </div>
+                <div class="task-meta">Region: <span data-region-text="label">United States</span> · withholding configured</div>
+              </div>
+              <span class="task-owner"><span class="avatar avatar-c3" style="width:18px;height:18px;font-size:9px;">MP</span> Maya</span>
+              <span class="task-due done"><span data-date="2026-05-24">05/24</span></span>
+            </div>
+
+            <div class="task-row done">
+              <div class="task-checkbox done"><span data-icon="check"></span></div>
+              <div>
+                <div class="task-label">Direct deposit (<span data-region-text="bankFieldLabel">Routing + Account</span>)</div>
+                <div class="task-meta">ABN AMRO · NL · verified</div>
+              </div>
+              <span class="task-owner"><span class="avatar avatar-c3" style="width:18px;height:18px;font-size:9px;">MP</span> Maya</span>
+              <span class="task-due done"><span data-date="2026-05-25">05/25</span></span>
+            </div>
+
+            <div class="task-row done">
+              <div class="task-checkbox done"><span data-icon="check"></span></div>
+              <div>
+                <div class="task-label">Sign NDA & IP Assignment</div>
+                <div class="task-meta">Counter-signed by Alex</div>
+              </div>
+              <span class="task-owner"><span class="avatar avatar-c3" style="width:18px;height:18px;font-size:9px;">MP</span> Maya</span>
+              <span class="task-due done"><span data-date="2026-05-26">05/26</span></span>
+            </div>
+
+            <div class="task-row done">
+              <div class="task-checkbox done"><span data-icon="check"></span></div>
+              <div>
+                <div class="task-label">Enroll in benefits</div>
+                <div class="task-meta">Provider: <span data-region-text="payrollProvider">Gusto</span> · health + dental + 401k</div>
+              </div>
+              <span class="task-owner"><span class="avatar avatar-c1" style="width:18px;height:18px;font-size:9px;">AM</span> Alex</span>
+              <span class="task-due done"><span data-date="2026-05-28">05/28</span></span>
+            </div>
+
+            <div class="form-callout">
+              <strong>Localized:</strong> Tax form set to <strong><span data-region-text="taxForms.payroll">W-2</span></strong> based on operating region (<span data-region-text="label">United States</span>). Switch region in the topbar to preview <span style="color:var(--accent);">EU Payslip</span> or <span style="color:var(--accent);">UK PAYE</span>.
+            </div>
+          </div>
+
+          <div class="checklist-section">
+            <div class="checklist-header">
+              <div class="checklist-header-title" data-i18n="hr.onboarding.section.access">Access & equipment</div>
+              <div class="checklist-mini-bar"><div class="checklist-mini-bar-fill" style="width: 66%;"></div></div>
+              <div class="checklist-progress">4 / 6</div>
+            </div>
+
+            <div class="task-row done">
+              <div class="task-checkbox done"><span data-icon="check"></span></div>
+              <div><div class="task-label">Create email account — maya@northwind.studio</div></div>
+              <span class="task-owner"><span class="avatar avatar-c5" style="width:18px;height:18px;font-size:9px;">SY</span> Sasha</span>
+              <span class="task-due done"><span data-date="2026-05-29">05/29</span></span>
+            </div>
+            <div class="task-row done">
+              <div class="task-checkbox done"><span data-icon="check"></span></div>
+              <div><div class="task-label">Invite to Slack, Linear, Figma, Notion</div></div>
+              <span class="task-owner"><span class="avatar avatar-c5" style="width:18px;height:18px;font-size:9px;">SY</span> Sasha</span>
+              <span class="task-due done"><span data-date="2026-05-30">05/30</span></span>
+            </div>
+            <div class="task-row done">
+              <div class="task-checkbox done"><span data-icon="check"></span></div>
+              <div><div class="task-label">Order MacBook Pro 16" M4 + monitor</div></div>
+              <span class="task-owner"><span class="avatar avatar-c2" style="width:18px;height:18px;font-size:9px;">JK</span> Jordan</span>
+              <span class="task-due done"><span data-date="2026-05-25">05/25</span></span>
+            </div>
+            <div class="task-row done">
+              <div class="task-checkbox done"><span data-icon="check"></span></div>
+              <div><div class="task-label">Configure 1Password vault access</div></div>
+              <span class="task-owner"><span class="avatar avatar-c5" style="width:18px;height:18px;font-size:9px;">SY</span> Sasha</span>
+              <span class="task-due done"><span data-date="2026-05-29">05/29</span></span>
+            </div>
+            <div class="task-row">
+              <div class="task-checkbox"></div>
+              <div><div class="task-label">Ship laptop to home address</div><div class="task-meta">FedEx tracking pending</div></div>
+              <span class="task-owner"><span class="avatar avatar-c2" style="width:18px;height:18px;font-size:9px;">JK</span> Jordan</span>
+              <span class="task-due soon">Tomorrow</span>
+            </div>
+            <div class="task-row">
+              <div class="task-checkbox"></div>
+              <div><div class="task-label">Provision Figma seat (Editor)</div></div>
+              <span class="task-owner"><span class="avatar avatar-c5" style="width:18px;height:18px;font-size:9px;">SY</span> Sasha</span>
+              <span class="task-due"><span data-date="2026-06-02">06/02</span></span>
+            </div>
+          </div>
+
+          <div class="checklist-section">
+            <div class="checklist-header">
+              <div class="checklist-header-title" data-i18n="hr.onboarding.section.intro">Introductions</div>
+              <div class="checklist-mini-bar"><div class="checklist-mini-bar-fill" style="width: 33%;"></div></div>
+              <div class="checklist-progress">2 / 6</div>
+            </div>
+            <div class="task-row done">
+              <div class="task-checkbox done"><span data-icon="check"></span></div>
+              <div><div class="task-label">Welcome announcement in #general</div></div>
+              <span class="task-owner"><span class="avatar avatar-c1" style="width:18px;height:18px;font-size:9px;">AM</span> Alex</span>
+              <span class="task-due done"><span data-date="2026-05-28">05/28</span></span>
+            </div>
+            <div class="task-row done">
+              <div class="task-checkbox done"><span data-icon="check"></span></div>
+              <div><div class="task-label">Buddy assignment — Pierre Sandoval</div></div>
+              <span class="task-owner"><span class="avatar avatar-c1" style="width:18px;height:18px;font-size:9px;">AM</span> Alex</span>
+              <span class="task-due done"><span data-date="2026-05-28">05/28</span></span>
+            </div>
+            <div class="task-row">
+              <div class="task-checkbox"></div>
+              <div><div class="task-label">1:1 with Alex (CEO) — 60 min</div><div class="task-meta">Calendar block pending acceptance</div></div>
+              <span class="task-owner"><span class="avatar avatar-c1" style="width:18px;height:18px;font-size:9px;">AM</span> Alex</span>
+              <span class="task-due"><span data-date="2026-06-03">06/03</span></span>
+            </div>
+            <div class="task-row">
+              <div class="task-checkbox"></div>
+              <div><div class="task-label">Design team weekly sync — first attendance</div></div>
+              <span class="task-owner"><span class="avatar avatar-c3" style="width:18px;height:18px;font-size:9px;">MP</span> Maya</span>
+              <span class="task-due"><span data-date="2026-06-04">06/04</span></span>
+            </div>
+            <div class="task-row">
+              <div class="task-checkbox"></div>
+              <div><div class="task-label">Coffee chat with each design teammate</div></div>
+              <span class="task-owner"><span class="avatar avatar-c3" style="width:18px;height:18px;font-size:9px;">MP</span> Maya</span>
+              <span class="task-due">Week 1</span>
+            </div>
+            <div class="task-row">
+              <div class="task-checkbox"></div>
+              <div><div class="task-label">Cross-functional intros — Sales, CS, Eng leads</div></div>
+              <span class="task-owner"><span class="avatar avatar-c1" style="width:18px;height:18px;font-size:9px;">AM</span> Alex</span>
+              <span class="task-due">Week 1</span>
+            </div>
+          </div>
+
+          <div class="checklist-section">
+            <div class="checklist-header">
+              <div class="checklist-header-title" data-i18n="hr.onboarding.section.firstWeek">First week plan</div>
+              <div class="checklist-mini-bar"><div class="checklist-mini-bar-fill" style="width: 50%;"></div></div>
+              <div class="checklist-progress">3 / 6</div>
+            </div>
+            <div class="task-row done">
+              <div class="task-checkbox done"><span data-icon="check"></span></div>
+              <div><div class="task-label">Read company handbook</div></div>
+              <span class="task-owner"><span class="avatar avatar-c3" style="width:18px;height:18px;font-size:9px;">MP</span> Maya</span>
+              <span class="task-due done">Pre-start</span>
+            </div>
+            <div class="task-row done">
+              <div class="task-checkbox done"><span data-icon="check"></span></div>
+              <div><div class="task-label">Review design system v3 documentation</div></div>
+              <span class="task-owner"><span class="avatar avatar-c3" style="width:18px;height:18px;font-size:9px;">MP</span> Maya</span>
+              <span class="task-due done">Pre-start</span>
+            </div>
+            <div class="task-row done">
+              <div class="task-checkbox done"><span data-icon="check"></span></div>
+              <div><div class="task-label">Shadow Pierre on current project</div></div>
+              <span class="task-owner"><span class="avatar avatar-c5" style="width:18px;height:18px;font-size:9px;">PS</span> Pierre</span>
+              <span class="task-due done">Day 1</span>
+            </div>
+            <div class="task-row">
+              <div class="task-checkbox"></div>
+              <div><div class="task-label">Take ownership of icon system refresh</div><div class="task-meta">First independent project</div></div>
+              <span class="task-owner"><span class="avatar avatar-c3" style="width:18px;height:18px;font-size:9px;">MP</span> Maya</span>
+              <span class="task-due">Day 3</span>
+            </div>
+            <div class="task-row">
+              <div class="task-checkbox"></div>
+              <div><div class="task-label">First design review presentation</div></div>
+              <span class="task-owner"><span class="avatar avatar-c3" style="width:18px;height:18px;font-size:9px;">MP</span> Maya</span>
+              <span class="task-due">Day 5</span>
+            </div>
+            <div class="task-row">
+              <div class="task-checkbox"></div>
+              <div><div class="task-label">End-of-week check-in with Alex</div></div>
+              <span class="task-owner"><span class="avatar avatar-c1" style="width:18px;height:18px;font-size:9px;">AM</span> Alex</span>
+              <span class="task-due">Day 5</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Sidebar info -->
+        <div>
+          <div class="sidebar-card">
+            <div class="sidebar-card-title">Employee details</div>
+            <div class="info-row">
+              <span class="info-row-label">Email</span>
+              <span class="info-row-value">maya@northwind.studio</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row-label">Phone</span>
+              <span class="info-row-value">+31 6 2401 ••••</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row-label">Address</span>
+              <span class="info-row-value" style="text-align:right;">Prinsengracht 421<br/>1016 HM Amsterdam</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row-label">Compensation</span>
+              <span class="info-row-value mono"><span data-amount="98000">$98,000</span> / yr</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row-label">Equity grant</span>
+              <span class="info-row-value mono">12,500 options</span>
+            </div>
+          </div>
+
+          <div class="sidebar-card">
+            <div class="sidebar-card-title">Compliance</div>
+            <div class="info-row">
+              <span class="info-row-label">
+                <span data-region-text="taxIdLabel">EIN</span>
+              </span>
+              <span class="info-row-value mono"><span data-region-text="taxIdSample">88-1234567</span></span>
+            </div>
+            <div class="info-row">
+              <span class="info-row-label">Employment type</span>
+              <span class="info-row-value">Full-time</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row-label">Probation</span>
+              <span class="info-row-value">90 days</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row-label">Region</span>
+              <span class="info-row-value"><span data-region-text="label">United States</span></span>
+            </div>
+          </div>
+
+          <div class="sidebar-card">
+            <div class="sidebar-card-title">Activity log</div>
+            <div class="activity-item" style="padding:var(--s-2) 0;">
+              <div class="avatar avatar-c1" style="width:22px;height:22px;font-size:9px;">AM</div>
+              <div class="activity-body">
+                <div class="activity-title text-sm"><strong>Alex</strong> sent offer letter</div>
+                <div class="activity-meta"><span data-date="2026-05-20">05/20</span></div>
+              </div>
+            </div>
+            <div class="activity-item" style="padding:var(--s-2) 0;">
+              <div class="avatar avatar-c3" style="width:22px;height:22px;font-size:9px;">MP</div>
+              <div class="activity-body">
+                <div class="activity-title text-sm"><strong>Maya</strong> accepted offer</div>
+                <div class="activity-meta"><span data-date="2026-05-22">05/22</span></div>
+              </div>
+            </div>
+            <div class="activity-item" style="padding:var(--s-2) 0;border:none;">
+              <div class="avatar avatar-c2" style="width:22px;height:22px;font-size:9px;">JK</div>
+              <div class="activity-body">
+                <div class="activity-title text-sm"><strong>Jordan</strong> ordered equipment</div>
+                <div class="activity-meta"><span data-date="2026-05-25">05/25</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="shared/i18n.js"></script>
+<script src="shared/region.js"></script>
+<script src="shared/shell.js"></script>
+<script>
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    const name = el.getAttribute('data-icon');
+    if (window.ICON[name]) el.innerHTML = window.ICON[name];
+  });
+  window.mountShell({
+    page: 'hr-onboarding',
+    breadcrumb: [
+      { key: 'nav.hr' },
+      { key: 'nav.hr.onboarding' }
+    ]
+  });
+</script>
+
+</body>
+</html>

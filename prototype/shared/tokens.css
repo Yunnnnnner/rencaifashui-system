@@ -1,0 +1,125 @@
+/* ============================================================
+   Linear-style Design Tokens
+   For: SMB Office System · EU/US Founders & Studios
+   ============================================================ */
+
+:root {
+  /* ---- Background layers (dark, layered like Linear) ---- */
+  --bg-0: #08090A;            /* page bg, near-black */
+  --bg-1: #101113;            /* elevated card */
+  --bg-2: #16171A;            /* hover / popover */
+  --bg-3: #1F2024;            /* selected row */
+  --bg-overlay: rgba(0,0,0,0.7);
+
+  /* ---- Foreground (5-step grayscale) ---- */
+  --fg-0: #F7F8F8;            /* primary text */
+  --fg-1: #C4C5C8;            /* secondary text */
+  --fg-2: #8A8B90;            /* tertiary text / labels */
+  --fg-3: #5A5B60;            /* muted / disabled */
+  --fg-4: #3A3B40;            /* very faint */
+
+  /* ---- Borders ---- */
+  --border-1: rgba(255,255,255,0.06);
+  --border-2: rgba(255,255,255,0.10);
+  --border-3: rgba(255,255,255,0.16);
+
+  /* ---- Brand accent (Linear-ish HSL purple) ---- */
+  --accent: hsl(248, 75%, 68%);
+  --accent-hover: hsl(248, 75%, 75%);
+  --accent-bg: hsla(248, 75%, 68%, 0.12);
+  --accent-border: hsla(248, 75%, 68%, 0.30);
+  --accent-ink: #FFFFFF;
+
+  /* ---- Semantic status (single hue, low chroma) ---- */
+  --green: hsl(150, 55%, 55%);
+  --green-bg: hsla(150, 55%, 55%, 0.12);
+  --amber: hsl(38, 90%, 60%);
+  --amber-bg: hsla(38, 90%, 60%, 0.12);
+  --red: hsl(0, 70%, 62%);
+  --red-bg: hsla(0, 70%, 62%, 0.12);
+  --blue: hsl(210, 90%, 62%);
+  --blue-bg: hsla(210, 90%, 62%, 0.12);
+  --violet: hsl(270, 70%, 68%);
+  --violet-bg: hsla(270, 70%, 68%, 0.12);
+
+  /* ---- Typography ---- */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;            /* body default, Linear-style dense */
+  --fs-lg: 14px;
+  --fs-xl: 16px;
+  --fs-2xl: 20px;
+  --fs-3xl: 24px;
+  --fs-4xl: 32px;
+
+  --lh-tight: 1.2;
+  --lh-normal: 1.45;
+  --lh-loose: 1.6;
+
+  --fw-normal: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.04em;
+
+  /* ---- Radius ---- */
+  --r-xs: 3px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-xl: 12px;
+  --r-full: 9999px;
+
+  /* ---- Spacing (4px base) ---- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-20: 80px;
+
+  /* ---- Shadow ---- */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.5), 0 0 0 1px var(--border-1);
+  --shadow-lg: 0 12px 28px rgba(0,0,0,0.6), 0 0 0 1px var(--border-2);
+  --shadow-pop: 0 8px 24px rgba(0,0,0,0.5), 0 0 0 1px var(--border-2);
+
+  /* ---- Layout ---- */
+  --sidebar-w: 232px;
+  --topbar-h: 48px;
+  --container-max: 1440px;
+
+  /* ---- Animation ---- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-fast: 120ms;
+  --t-normal: 180ms;
+  --t-slow: 260ms;
+}
+
+/* Light theme override (optional toggle, kept minimal for hi-fi demo) */
+:root[data-theme="light"] {
+  --bg-0: #FFFFFF;
+  --bg-1: #FAFAFA;
+  --bg-2: #F2F3F5;
+  --bg-3: #E5E7EB;
+  --fg-0: #0B0C0F;
+  --fg-1: #3A3B40;
+  --fg-2: #6A6B70;
+  --fg-3: #9A9B9F;
+  --fg-4: #C0C1C5;
+  --border-1: rgba(0,0,0,0.06);
+  --border-2: rgba(0,0,0,0.10);
+  --border-3: rgba(0,0,0,0.16);
+}

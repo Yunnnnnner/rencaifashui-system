@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Set up Northwind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--fs-md);
+      color: var(--fg-0);
+      background: var(--bg-0);
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: var(--tracking-tight);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    button { font-family: inherit; cursor: pointer; }
+    input, select, textarea { font-family: inherit; }
+
+    /* Atmospheric bg */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(900px circle at 20% 10%, hsla(248,75%,68%,0.06), transparent 50%),
+        radial-gradient(700px circle at 80% 90%, hsla(280,70%,60%,0.05), transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wizard-header {
+      padding: var(--s-6) var(--s-10);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      font-weight: var(--fw-semibold);
+      font-size: var(--fs-lg);
+    }
+    .brand-mark {
+      width: 26px; height: 26px;
+      background: linear-gradient(135deg, var(--accent), hsl(280, 70%, 60%));
+      border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: var(--fw-bold); font-size: 12px;
+      letter-spacing: -0.02em;
+    }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      font-size: var(--fs-sm);
+      color: var(--fg-2);
+    }
+    .header-meta a { color: var(--accent); text-decoration: none; }
+
+    /* Progress strip */
+    .progress-strip {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 var(--s-6);
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+    .progress-steps {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      margin-bottom: var(--s-2);
+    }
+    .progress-dot {
+      flex: 1;
+      height: 3px;
+      background: var(--bg-3);
+      border-radius: 2px;
+      transition: background var(--t-normal);
+    }
+    .progress-dot.done { background: var(--accent); }
+    .progress-dot.current { background: var(--accent); }
+    .progress-labels {
+      display: flex;
+      gap: var(--s-2);
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .progress-label {
+      flex: 1;
+      transition: color var(--t-normal);
+    }
+    .progress-label.done, .progress-label.current { color: var(--fg-1); }
+    .progress-label.current { color: var(--accent); font-weight: var(--fw-semibold); }
+
+    /* Card */
+    .wizard-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--s-8) var(--s-6);
+      position: relative;
+      z-index: 1;
+    }
+    .wizard-card {
+      max-width: 720px;
+      width: 100%;
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-xl);
+      padding: var(--s-10);
+      box-shadow: var(--shadow-lg);
+    }
+    .wizard-card-wide { max-width: 880px; }
+    .wizard-card-head {
+      margin-bottom: var(--s-8);
+    }
+    .wizard-eyebrow {
+      font-size: var(--fs-xs);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: var(--fw-semibold);
+      margin-bottom: var(--s-3);
+    }
+    .wizard-title {
+      font-size: var(--fs-3xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin: 0 0 var(--s-3);
+    }
+    .wizard-sub {
+      font-size: var(--fs-lg);
+      color: var(--fg-1);
+      line-height: 1.55;
+      max-width: 520px;
+    }
+
+    .field-group { margin-bottom: var(--s-5); }
+    .field-label {
+      display: block;
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-medium);
+      color: var(--fg-1);
+      margin-bottom: var(--s-2);
+    }
+    .field-input {
+      width: 100%;
+      background: var(--bg-2);
+      border: 1px solid var(--border-2);
+      border-radius: var(--r-md);
+      padding: 10px 14px;
+      color: var(--fg-0);
+      font-size: var(--fs-md);
+      font-family: inherit;
+      outline: none;
+      transition: all var(--t-fast);
+    }
+    .field-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-bg);
+      background: var(--bg-1);
+    }
+    .field-input::placeholder { color: var(--fg-3); }
+    .field-hint {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-top: 6px;
+    }
+    .field-prefix-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg-2);
+      border: 1px solid var(--border-2);
+      border-radius: var(--r-md);
+      transition: all var(--t-fast);
+      overflow: hidden;
+    }
+    .field-prefix-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-bg);
+    }
+    .field-prefix-wrap .field-input {
+      border: none;
+      background: transparent;
+      padding-left: 0;
+      box-shadow: none;
+    }
+    .field-prefix {
+      padding: 0 var(--s-3);
+      color: var(--fg-2);
+      font-family: var(--font-mono);
+      font-size: var(--fs-md);
+      border-right: 1px solid var(--border-1);
+      white-space: nowrap;
+    }
+    .field-suffix {
+      padding: 0 var(--s-3);
+      color: var(--fg-2);
+      font-family: var(--font-mono);
+      font-size: var(--fs-md);
+      border-left: 1px solid var(--border-1);
+      white-space: nowrap;
+    }
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s-4);
+    }
+
+    /* Region tiles in wizard */
+    .region-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s-3);
+    }
+    .region-tile {
+      background: var(--bg-2);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      padding: var(--s-4);
+      cursor: pointer;
+      transition: all var(--t-fast);
+      position: relative;
+    }
+    .region-tile:hover {
+      background: var(--bg-3);
+      border-color: var(--border-2);
+    }
+    .region-tile.active {
+      background: hsla(248,75%,68%,0.06);
+      border-color: var(--accent);
+    }
+    .region-tile.active::after {
+      content: '✓';
+      position: absolute;
+      top: var(--s-3); right: var(--s-3);
+      width: 22px; height: 22px;
+      border-radius: var(--r-full);
+      background: var(--accent);
+      color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      font-weight: var(--fw-bold);
+    }
+    .region-flag {
+      width: 36px; height: 26px;
+      border-radius: var(--r-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: white;
+      font-family: var(--font-mono);
+      font-weight: var(--fw-bold);
+      font-size: var(--fs-sm);
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-3);
+    }
+    .flag-us { background: linear-gradient(135deg, hsl(220, 70%, 35%), hsl(0, 65%, 45%)); }
+    .flag-eu { background: linear-gradient(135deg, hsl(220, 80%, 30%), hsl(220, 80%, 50%)); }
+    .flag-uk { background: linear-gradient(135deg, hsl(220, 70%, 35%), hsl(0, 65%, 45%) 60%); }
+    .region-tile-name {
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+      margin-bottom: 4px;
+    }
+    .region-tile-spec {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      font-family: var(--font-mono);
+      line-height: 1.5;
+    }
+
+    .preview-callout {
+      background: hsla(248,75%,68%,0.05);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--r-md);
+      padding: var(--s-3) var(--s-4);
+      margin-top: var(--s-5);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--s-3);
+    }
+    .preview-callout-icon {
+      width: 18px; height: 18px;
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .preview-callout-text {
+      font-size: var(--fs-sm);
+      color: var(--fg-1);
+      line-height: 1.5;
+    }
+    .preview-callout-text strong { color: var(--fg-0); }
+
+    /* Bank provider tiles */
+    .provider-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--s-3);
+    }
+    .provider-tile {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      gap: var(--s-3);
+      align-items: center;
+      padding: var(--s-3) var(--s-4);
+      background: var(--bg-2);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-md);
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+    .provider-tile:hover {
+      background: var(--bg-3);
+      border-color: var(--border-2);
+    }
+    .provider-tile.connected {
+      background: var(--green-bg);
+      border-color: hsla(150,55%,55%,0.25);
+    }
+    .provider-logo {
+      width: 36px; height: 36px;
+      border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      color: white;
+      font-weight: var(--fw-bold);
+      font-size: var(--fs-md);
+    }
+    .provider-name { font-weight: var(--fw-semibold); }
+    .provider-tag { font-size: var(--fs-xs); color: var(--fg-2); margin-top: 2px; }
+    .provider-action {
+      font-size: var(--fs-sm);
+      color: var(--accent);
+      font-weight: var(--fw-medium);
+    }
+    .provider-action.connected { color: var(--green); display: flex; align-items: center; gap: 4px; }
+
+    /* Skip / Continue footer */
+    .wizard-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: var(--s-10);
+      padding-top: var(--s-5);
+      border-top: 1px solid var(--border-1);
+    }
+    .footer-skip {
+      color: var(--fg-2);
+      font-size: var(--fs-sm);
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+    .footer-skip:hover { color: var(--fg-0); }
+    .footer-actions { display: flex; gap: var(--s-3); align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      font-size: var(--fs-md);
+      font-weight: var(--fw-medium);
+      border-radius: var(--r-md);
+      border: 1px solid var(--border-2);
+      background: var(--bg-2);
+      color: var(--fg-0);
+      transition: all var(--t-fast);
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-3); border-color: var(--border-3); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+      padding: 9px 20px;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--fg-1); }
+    .btn-ghost:hover { background: var(--bg-2); color: var(--fg-0); }
+
+    /* Employee form */
+    .add-emp-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-2);
+      padding: 3px;
+      border-radius: var(--r-md);
+      margin-bottom: var(--s-5);
+    }
+    .add-emp-tab {
+      flex: 1;
+      padding: 8px 12px;
+      text-align: center;
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-medium);
+      color: var(--fg-2);
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+    .add-emp-tab.active {
+      background: var(--bg-3);
+      color: var(--fg-0);
+    }
+
+    /* Invite team */
+    .invite-rows {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+      margin-bottom: var(--s-4);
+    }
+    .invite-row {
+      display: grid;
+      grid-template-columns: 1fr 200px auto;
+      gap: var(--s-3);
+      align-items: center;
+    }
+    .role-select {
+      background: var(--bg-2);
+      border: 1px solid var(--border-2);
+      border-radius: var(--r-md);
+      padding: 10px 14px;
+      color: var(--fg-0);
+      font-size: var(--fs-md);
+      font-family: inherit;
+      outline: none;
+      width: 100%;
+    }
+    .invite-remove {
+      width: 36px; height: 36px;
+      border-radius: var(--r-md);
+      background: transparent;
+      color: var(--fg-3);
+      border: 1px solid transparent;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .invite-remove:hover { color: var(--red); border-color: hsla(0,70%,62%,0.3); }
+    .add-invite-row {
+      font-size: var(--fs-sm);
+      color: var(--accent);
+      background: transparent;
+      border: none;
+      padding: 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Done state */
+    .done-hero {
+      text-align: center;
+      padding: var(--s-8) 0;
+    }
+    .done-check {
+      width: 64px; height: 64px;
+      margin: 0 auto var(--s-5);
+      border-radius: var(--r-full);
+      background: linear-gradient(135deg, var(--accent), hsl(280,70%,60%));
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 32px hsla(248,75%,68%,0.4);
+    }
+    .done-check svg { width: 30px; height: 30px; color: white; }
+    .done-title {
+      font-size: var(--fs-4xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.025em;
+      margin-bottom: var(--s-3);
+    }
+    .done-sub {
+      font-size: var(--fs-lg);
+      color: var(--fg-1);
+      max-width: 480px;
+      margin: 0 auto var(--s-6);
+      line-height: 1.55;
+    }
+    .done-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--s-4);
+      max-width: 600px;
+      margin: 0 auto var(--s-8);
+    }
+    .done-stat {
+      padding: var(--s-3);
+      background: var(--bg-2);
+      border-radius: var(--r-md);
+    }
+    .done-stat-label { font-size: var(--fs-xs); color: var(--fg-2); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .done-stat-value { font-size: var(--fs-lg); font-weight: var(--fw-semibold); font-family: var(--font-mono); }
+
+    /* Hide non-active steps */
+    .step { display: none; }
+    .step.active { display: block; }
+  </style>
+</head>
+<body>
+
+  <header class="wizard-header">
+    <div class="brand">
+      <div class="brand-mark">N</div>
+      <span>Northwind</span>
+    </div>
+    <div class="header-meta">
+      <span>Need help?</span>
+      <a href="#">Talk to a human →</a>
+    </div>
+  </header>
+
+  <div class="progress-strip">
+    <div class="progress-steps" id="progress-steps">
+      <div class="progress-dot current" data-step="1"></div>
+      <div class="progress-dot" data-step="2"></div>
+      <div class="progress-dot" data-step="3"></div>
+      <div class="progress-dot" data-step="4"></div>
+      <div class="progress-dot" data-step="5"></div>
+    </div>
+    <div class="progress-labels" id="progress-labels">
+      <div class="progress-label current">1 · Welcome</div>
+      <div class="progress-label">2 · Region</div>
+      <div class="progress-label">3 · Money</div>
+      <div class="progress-label">4 · First employee</div>
+      <div class="progress-label">5 · Invite team</div>
+    </div>
+  </div>
+
+  <main class="wizard-main">
+
+    <!-- ============================================================
+         STEP 1 · Welcome
+         ============================================================ -->
+    <div class="wizard-card step active" data-step="1">
+      <div class="wizard-card-head">
+        <div class="wizard-eyebrow">Step 1 of 5</div>
+        <h1 class="wizard-title">Let's set up your workspace</h1>
+        <p class="wizard-sub">Takes about 5 minutes. You'll connect a bank, add your first employee, and invite your team. Skip anything — you can come back later.</p>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Company name</label>
+        <input class="field-input" type="text" placeholder="Acme Studio" value="Northwind Studio" autofocus />
+        <div class="field-hint">This appears in invoices, contracts, and the top-left of your workspace.</div>
+      </div>
+
+      <div class="field-row-2">
+        <div class="field-group">
+          <label class="field-label">Your name</label>
+          <input class="field-input" type="text" placeholder="Alex Morgan" value="Alex Morgan" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Your role</label>
+          <select class="role-select">
+            <option>Founder · CEO</option>
+            <option>Co-founder</option>
+            <option>COO / Operations</option>
+            <option>CFO / Finance</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Workspace URL</label>
+        <div class="field-prefix-wrap">
+          <span class="field-prefix">northwind.studio /</span>
+          <input class="field-input" type="text" value="northwind" />
+        </div>
+        <div class="field-hint">Your team will sign in here. You can change it later.</div>
+      </div>
+
+      <div class="wizard-footer">
+        <button class="footer-skip" style="visibility:hidden;">Back</button>
+        <div class="footer-actions">
+          <span style="font-size:var(--fs-xs);color:var(--fg-2);">Auto-saved</span>
+          <button class="btn btn-primary" onclick="goStep(2)">
+            Continue →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         STEP 2 · Region
+         ============================================================ -->
+    <div class="wizard-card wizard-card-wide step" data-step="2">
+      <div class="wizard-card-head">
+        <div class="wizard-eyebrow">Step 2 of 5</div>
+        <h1 class="wizard-title">Where do you operate?</h1>
+        <p class="wizard-sub">This sets the defaults for tax forms, contract templates, currency, and date format. You can mix regions later if you hire across borders.</p>
+      </div>
+
+      <div class="region-row" id="region-row">
+        <div class="region-tile active" data-region="US">
+          <div class="region-flag flag-us">US</div>
+          <div class="region-tile-name">United States</div>
+          <div class="region-tile-spec">USD · MM/DD/YYYY<br>EIN · W-2 / 1099<br>Routing + Account</div>
+        </div>
+        <div class="region-tile" data-region="EU">
+          <div class="region-flag flag-eu">EU</div>
+          <div class="region-tile-name">European Union</div>
+          <div class="region-tile-spec">EUR · DD/MM/YYYY<br>VAT ID · Payslip<br>IBAN + BIC</div>
+        </div>
+        <div class="region-tile" data-region="UK">
+          <div class="region-flag flag-uk">UK</div>
+          <div class="region-tile-name">United Kingdom</div>
+          <div class="region-tile-spec">GBP · DD/MM/YYYY<br>Co. No. · PAYE<br>Sort code + Acct</div>
+        </div>
+      </div>
+
+      <div class="preview-callout">
+        <span class="preview-callout-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+        </span>
+        <div class="preview-callout-text">
+          With <strong>United States</strong> selected, we'll pre-fill <strong>Form 941</strong> (quarterly payroll tax), <strong>Form 1120</strong> (annual corp tax), and use Delaware as the default governing law for contracts. <strong>If your operating region changes later</strong>, just switch in Settings — everything updates live.
+        </div>
+      </div>
+
+      <div class="wizard-footer">
+        <button class="footer-skip" onclick="goStep(1)">← Back</button>
+        <div class="footer-actions">
+          <button class="btn btn-primary" onclick="goStep(3)">Continue →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         STEP 3 · Connect bank / money
+         ============================================================ -->
+    <div class="wizard-card wizard-card-wide step" data-step="3">
+      <div class="wizard-card-head">
+        <div class="wizard-eyebrow">Step 3 of 5</div>
+        <h1 class="wizard-title">Connect where your money lives</h1>
+        <p class="wizard-sub">We'll pull balances and transactions so your Cash Flow page works on day one. Read-only — we can't move money.</p>
+      </div>
+
+      <div class="provider-grid">
+        <div class="provider-tile connected">
+          <div class="provider-logo" style="background:hsl(220,60%,45%);">M</div>
+          <div>
+            <div class="provider-name">Mercury</div>
+            <div class="provider-tag">Business banking · $0/mo</div>
+          </div>
+          <div class="provider-action connected">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3.5 3.5L13 5"/></svg>
+            Connected
+          </div>
+        </div>
+
+        <div class="provider-tile">
+          <div class="provider-logo" style="background:hsl(0,0%,15%);">S</div>
+          <div>
+            <div class="provider-name">Stripe</div>
+            <div class="provider-tag">Payment processing</div>
+          </div>
+          <div class="provider-action">Connect →</div>
+        </div>
+
+        <div class="provider-tile">
+          <div class="provider-logo" style="background:hsl(150,50%,40%);">N</div>
+          <div>
+            <div class="provider-name">N26</div>
+            <div class="provider-tag">EUR business account</div>
+          </div>
+          <div class="provider-action">Connect →</div>
+        </div>
+
+        <div class="provider-tile">
+          <div class="provider-logo" style="background:hsl(280,50%,45%);">B</div>
+          <div>
+            <div class="provider-name">Brex</div>
+            <div class="provider-tag">Corporate cards + cash</div>
+          </div>
+          <div class="provider-action">Connect →</div>
+        </div>
+
+        <div class="provider-tile">
+          <div class="provider-logo" style="background:hsl(195,80%,45%);">P</div>
+          <div>
+            <div class="provider-name">Plaid</div>
+            <div class="provider-tag">Any other US/EU bank</div>
+          </div>
+          <div class="provider-action">Connect →</div>
+        </div>
+
+        <div class="provider-tile">
+          <div class="provider-logo" style="background:hsl(40,90%,50%);color:black;">Q</div>
+          <div>
+            <div class="provider-name">QuickBooks</div>
+            <div class="provider-tag">Import historical books</div>
+          </div>
+          <div class="provider-action">Connect →</div>
+        </div>
+      </div>
+
+      <div class="preview-callout">
+        <span class="preview-callout-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>
+        </span>
+        <div class="preview-callout-text">
+          <strong>1 of 6 connected.</strong> You can connect more later. With Mercury connected, we'll start showing your real cash flow within 30 minutes — and pre-populate your first month of Tax data automatically.
+        </div>
+      </div>
+
+      <div class="wizard-footer">
+        <button class="footer-skip" onclick="goStep(2)">← Back</button>
+        <div class="footer-actions">
+          <button class="btn btn-ghost" onclick="goStep(4)">Skip for now</button>
+          <button class="btn btn-primary" onclick="goStep(4)">Continue →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         STEP 4 · Add first employee
+         ============================================================ -->
+    <div class="wizard-card step" data-step="4">
+      <div class="wizard-card-head">
+        <div class="wizard-eyebrow">Step 4 of 5</div>
+        <h1 class="wizard-title">Add your first teammate</h1>
+        <p class="wizard-sub">Could be you (founders count) or a real teammate. We'll use this to seed the HR module and show you what onboarding looks like.</p>
+      </div>
+
+      <div class="add-emp-tabs">
+        <div class="add-emp-tab active">Add manually</div>
+        <div class="add-emp-tab">Import from Gusto</div>
+        <div class="add-emp-tab">Import from CSV</div>
+      </div>
+
+      <div class="field-row-2">
+        <div class="field-group">
+          <label class="field-label">First name</label>
+          <input class="field-input" type="text" placeholder="Maya" value="Maya" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Last name</label>
+          <input class="field-input" type="text" placeholder="Patel" value="Patel" />
+        </div>
+      </div>
+
+      <div class="field-row-2">
+        <div class="field-group">
+          <label class="field-label">Work email</label>
+          <input class="field-input" type="email" placeholder="maya@yourcompany.com" value="maya@northwind.studio" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Role / title</label>
+          <input class="field-input" type="text" placeholder="Senior Designer" value="Senior Designer" />
+        </div>
+      </div>
+
+      <div class="field-row-2">
+        <div class="field-group">
+          <label class="field-label">Employment type</label>
+          <select class="role-select">
+            <option>Full-time employee (W-2)</option>
+            <option>Contractor (1099)</option>
+            <option>Part-time</option>
+            <option>Intern</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Annual compensation</label>
+          <div class="field-prefix-wrap">
+            <span class="field-prefix">$</span>
+            <input class="field-input mono" type="text" value="98,000" style="font-family:var(--font-mono);" />
+            <span class="field-suffix">/ year</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-callout">
+        <span class="preview-callout-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+        </span>
+        <div class="preview-callout-text">
+          <strong>Concierge will set up onboarding automatically.</strong> Based on US Full-time selection, we'll generate 23 onboarding tasks (W-2, I-9, 401k enrollment, equipment order, Slack invite…) and email Maya a self-serve link.
+        </div>
+      </div>
+
+      <div class="wizard-footer">
+        <button class="footer-skip" onclick="goStep(3)">← Back</button>
+        <div class="footer-actions">
+          <button class="btn btn-ghost" onclick="goStep(5)">I'll add people later</button>
+          <button class="btn btn-primary" onclick="goStep(5)">Add + continue →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         STEP 5 · Invite team
+         ============================================================ -->
+    <div class="wizard-card step" data-step="5">
+      <div class="wizard-card-head">
+        <div class="wizard-eyebrow">Step 5 of 5</div>
+        <h1 class="wizard-title">Bring in your team</h1>
+        <p class="wizard-sub">Send invites with the right scope. You can change roles anytime in Settings → Team.</p>
+      </div>
+
+      <div class="invite-rows" id="invite-rows">
+        <div class="invite-row">
+          <input class="field-input" type="email" placeholder="jordan@northwind.studio" value="jordan@northwind.studio" />
+          <select class="role-select">
+            <option>Admin · all modules</option>
+            <option>Editor · Finance + HR</option>
+            <option>Editor · Sales</option>
+            <option>Editor · CS</option>
+            <option>Viewer</option>
+          </select>
+          <button class="invite-remove">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+          </button>
+        </div>
+        <div class="invite-row">
+          <input class="field-input" type="email" placeholder="simone@northwind.studio" value="simone@northwind.studio" />
+          <select class="role-select">
+            <option selected>Editor · Finance + Tax</option>
+            <option>Admin · all modules</option>
+            <option>Editor · HR</option>
+            <option>Viewer</option>
+          </select>
+          <button class="invite-remove">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+          </button>
+        </div>
+        <div class="invite-row">
+          <input class="field-input" type="email" placeholder="ramon@northwind.studio" value="ramon@northwind.studio" />
+          <select class="role-select">
+            <option selected>Editor · Sales</option>
+            <option>Admin · all modules</option>
+            <option>Editor · Finance + HR</option>
+            <option>Viewer</option>
+          </select>
+          <button class="invite-remove">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="add-invite-row">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3v10M3 8h10"/></svg>
+        Add another teammate
+      </button>
+
+      <div class="preview-callout">
+        <span class="preview-callout-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l6-6 12 12M3 21V3h18"/></svg>
+        </span>
+        <div class="preview-callout-text">
+          <strong>You're inviting 3 teammates.</strong> They'll get an email with a magic link — no password setup needed. Module scope is enforced: Ramon won't see your tax filings, Simone won't see CS tickets.
+        </div>
+      </div>
+
+      <div class="wizard-footer">
+        <button class="footer-skip" onclick="goStep(4)">← Back</button>
+        <div class="footer-actions">
+          <button class="btn btn-ghost" onclick="goStep(6)">Invite later</button>
+          <button class="btn btn-primary" onclick="goStep(6)">Send invites + finish →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         STEP 6 · Done
+         ============================================================ -->
+    <div class="wizard-card step" data-step="6">
+      <div class="done-hero">
+        <div class="done-check">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>
+        </div>
+        <h1 class="done-title">You're all set, Alex</h1>
+        <p class="done-sub">Your workspace is live. Concierge is already drafting your first Form 941 from the data we have. Take a look around — most of what you need is already there.</p>
+
+        <div class="done-summary">
+          <div class="done-stat">
+            <div class="done-stat-label">Region</div>
+            <div class="done-stat-value">US</div>
+          </div>
+          <div class="done-stat">
+            <div class="done-stat-label">Banks</div>
+            <div class="done-stat-value">1</div>
+          </div>
+          <div class="done-stat">
+            <div class="done-stat-label">People</div>
+            <div class="done-stat-value">5</div>
+          </div>
+          <div class="done-stat">
+            <div class="done-stat-label">Modules</div>
+            <div class="done-stat-value">6</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:var(--s-3);justify-content:center;">
+          <button class="btn btn-ghost">Take a tour</button>
+          <a class="btn btn-primary" href="dashboard.html" style="text-decoration:none;">
+            Open dashboard →
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    function goStep(n) {
+      // Hide all steps
+      document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+      // Show target
+      const target = document.querySelector(`.step[data-step="${n}"]`);
+      if (target) target.classList.add('active');
+      // Update progress
+      document.querySelectorAll('#progress-steps .progress-dot').forEach(dot => {
+        const ds = parseInt(dot.getAttribute('data-step'));
+        dot.classList.remove('done', 'current');
+        if (ds < n) dot.classList.add('done');
+        if (ds === n) dot.classList.add('current');
+      });
+      document.querySelectorAll('#progress-labels .progress-label').forEach((label, i) => {
+        const idx = i + 1;
+        label.classList.remove('done', 'current');
+        if (idx < n) label.classList.add('done');
+        if (idx === n) label.classList.add('current');
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Wire region tile clicks
+    document.querySelectorAll('.region-tile').forEach(tile => {
+      tile.addEventListener('click', () => {
+        document.querySelectorAll('.region-tile').forEach(t => t.classList.remove('active'));
+        tile.classList.add('active');
+      });
+    });
+
+    // Wire add-emp tab clicks
+    document.querySelectorAll('.add-emp-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.add-emp-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+      });
+    });
+  </script>
+
+</body>
+</html>

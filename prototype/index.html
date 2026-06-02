@@ -1,0 +1,1561 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Northwind · Demo Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Tiempos+Headline:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--fs-md);
+      color: var(--fg-0);
+      background: var(--bg-0);
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: var(--tracking-tight);
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    input { font-family: inherit; }
+
+    /* Atmospheric bg */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(1100px circle at 15% 0%, hsla(248,75%,68%,0.10), transparent 50%),
+        radial-gradient(900px circle at 85% 100%, hsla(280,70%,60%,0.06), transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hub {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--s-8) var(--s-10) var(--s-16);
+    }
+
+    /* Top nav */
+    .hub-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--s-12);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      font-weight: var(--fw-semibold);
+      font-size: var(--fs-lg);
+    }
+    .brand-mark {
+      width: 30px; height: 30px;
+      background: linear-gradient(135deg, var(--accent), hsl(280, 70%, 60%));
+      border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: var(--fw-bold); font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+    .brand-meta {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      font-family: var(--font-mono);
+      margin-left: var(--s-3);
+      padding-left: var(--s-3);
+      border-left: 1px solid var(--border-2);
+    }
+    .nav-actions { display: flex; gap: var(--s-2); align-items: center; }
+    .nav-link {
+      font-size: var(--fs-sm);
+      color: var(--fg-2);
+      padding: 6px 12px;
+      border-radius: var(--r-md);
+      transition: all var(--t-fast);
+    }
+    .nav-link:hover { color: var(--fg-0); background: var(--bg-2); }
+
+    /* Language pill switcher */
+    .lang-pill {
+      display: inline-flex;
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-md);
+      padding: 2px;
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-medium);
+      margin-right: var(--s-2);
+    }
+    .lang-pill button {
+      background: transparent;
+      border: none;
+      color: var(--fg-2);
+      padding: 5px 12px;
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      transition: all var(--t-fast);
+      font-family: inherit;
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-medium);
+    }
+    .lang-pill button.active {
+      background: var(--bg-3);
+      color: var(--fg-0);
+    }
+    .lang-pill button:hover:not(.active) { color: var(--fg-1); }
+
+    /* Hero */
+    .hero {
+      margin-bottom: var(--s-16);
+    }
+    .hero-eyebrow {
+      font-size: var(--fs-xs);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: var(--fw-semibold);
+      margin-bottom: var(--s-3);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      width: 16px;
+      height: 1px;
+      background: var(--accent);
+    }
+    .hero-title {
+      font-family: 'Tiempos Headline', Georgia, serif;
+      font-size: 56px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+      margin: 0 0 var(--s-5);
+      max-width: 820px;
+    }
+    .hero-title em {
+      color: var(--accent);
+      font-style: italic;
+    }
+    .hero-sub {
+      font-size: var(--fs-xl);
+      color: var(--fg-1);
+      line-height: 1.55;
+      max-width: 640px;
+      margin-bottom: var(--s-6);
+    }
+    .hero-stats {
+      display: flex;
+      gap: var(--s-8);
+      padding-top: var(--s-5);
+      border-top: 1px solid var(--border-1);
+    }
+    .hero-stat-num {
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.01em;
+      font-feature-settings: 'tnum';
+      color: var(--fg-0);
+    }
+    .hero-stat-num small {
+      font-size: var(--fs-md);
+      color: var(--fg-2);
+      font-weight: var(--fw-medium);
+      margin-left: 4px;
+      letter-spacing: 0;
+    }
+    .hero-stat-label {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 4px;
+    }
+
+    /* Recommended demo path */
+    .recommended {
+      background: linear-gradient(135deg, hsla(248,75%,68%,0.06), transparent 70%);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--r-xl);
+      padding: var(--s-6);
+      margin-bottom: var(--s-12);
+      position: relative;
+      overflow: hidden;
+    }
+    .recommended::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), hsl(280,70%,65%), var(--accent), transparent);
+      background-size: 200% 100%;
+      animation: shimmer 5s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      0%, 100% { background-position: 0% 0%; }
+      50% { background-position: 200% 0%; }
+    }
+    .recommended-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: var(--s-5);
+    }
+    .recommended-eyebrow {
+      font-size: var(--fs-xs);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: var(--fw-semibold);
+      margin-bottom: 6px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .recommended-eyebrow svg { width: 12px; height: 12px; }
+    .recommended-title {
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.015em;
+      margin: 0;
+    }
+    .recommended-sub {
+      font-size: var(--fs-md);
+      color: var(--fg-2);
+      margin-top: 4px;
+    }
+    .start-tour-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: white;
+      border-radius: var(--r-md);
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+      transition: all var(--t-fast);
+      border: none;
+    }
+    .start-tour-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+    .tour-strip {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: var(--s-2);
+      position: relative;
+    }
+    .tour-step {
+      display: block;
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-md);
+      padding: var(--s-3);
+      transition: all var(--t-fast);
+      position: relative;
+      min-width: 0;
+    }
+    .tour-step:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      background: var(--bg-2);
+    }
+    .tour-step-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent);
+      font-weight: var(--fw-bold);
+      letter-spacing: 0.06em;
+      margin-bottom: var(--s-2);
+    }
+    .tour-step-title {
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+    .tour-step-tag {
+      font-size: 10px;
+      color: var(--fg-2);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .tour-step-tag.ai { color: var(--accent); }
+
+    /* Toolbar */
+    .hub-toolbar {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      margin-bottom: var(--s-6);
+      flex-wrap: wrap;
+    }
+    .hub-search {
+      flex: 1;
+      max-width: 380px;
+      position: relative;
+      min-width: 240px;
+    }
+    .hub-search input {
+      width: 100%;
+      background: var(--bg-1);
+      border: 1px solid var(--border-2);
+      border-radius: var(--r-md);
+      padding: 10px 14px 10px 38px;
+      color: var(--fg-0);
+      font-size: var(--fs-md);
+      outline: none;
+      transition: all var(--t-fast);
+    }
+    .hub-search input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-bg);
+    }
+    .hub-search-icon {
+      position: absolute;
+      left: 13px; top: 50%; transform: translateY(-50%);
+      width: 16px; height: 16px;
+      color: var(--fg-3);
+    }
+    .hub-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .hub-filter {
+      padding: 6px 14px;
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-full);
+      color: var(--fg-1);
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-medium);
+      transition: all var(--t-fast);
+    }
+    .hub-filter:hover { border-color: var(--border-2); color: var(--fg-0); }
+    .hub-filter.active {
+      background: var(--accent-bg);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .hub-filter-count {
+      margin-left: 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--fg-3);
+    }
+    .hub-filter.active .hub-filter-count { color: var(--accent); }
+
+    /* Module sections */
+    .module-section {
+      margin-bottom: var(--s-10);
+    }
+    .module-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      margin-bottom: var(--s-4);
+      padding-bottom: var(--s-3);
+      border-bottom: 1px solid var(--border-1);
+    }
+    .module-name-row { display: flex; align-items: center; gap: var(--s-3); }
+    .module-icon {
+      width: 28px; height: 28px;
+      border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .module-icon svg { width: 14px; height: 14px; }
+    .module-name {
+      font-size: var(--fs-xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.01em;
+    }
+    .module-tagline {
+      font-size: var(--fs-sm);
+      color: var(--fg-2);
+    }
+
+    /* Page cards */
+    .page-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s-4);
+    }
+    .page-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .page-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      transition: all var(--t-normal) var(--ease-out);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .page-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px hsla(248,75%,68%,0.12);
+    }
+    .page-card.has-agent {
+      border-color: var(--accent-border);
+    }
+    .page-card.has-agent::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), hsl(280,70%,65%));
+      z-index: 2;
+    }
+
+    .page-thumb-wrap {
+      position: relative;
+      background: var(--bg-0);
+      border-bottom: 1px solid var(--border-1);
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+    }
+    .page-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top left;
+      filter: brightness(0.92);
+      transition: filter var(--t-normal);
+    }
+    .page-card:hover .page-thumb {
+      filter: brightness(1);
+    }
+    .page-thumb-overlay {
+      position: absolute;
+      top: var(--s-2); right: var(--s-2);
+      display: flex;
+      gap: 4px;
+    }
+    .agent-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      background: linear-gradient(135deg, var(--accent), hsl(280,70%,60%));
+      color: white;
+      border-radius: var(--r-sm);
+      font-size: 10px;
+      font-weight: var(--fw-semibold);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 0 8px hsla(248,75%,68%,0.4);
+    }
+    .agent-badge svg { width: 9px; height: 9px; }
+    .new-badge {
+      display: inline-flex;
+      padding: 3px 8px;
+      background: var(--green);
+      color: white;
+      border-radius: var(--r-sm);
+      font-size: 10px;
+      font-weight: var(--fw-semibold);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .page-card-body {
+      padding: var(--s-4);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .page-card-title {
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+      color: var(--fg-0);
+    }
+    .page-card-desc {
+      font-size: var(--fs-sm);
+      color: var(--fg-2);
+      line-height: 1.5;
+      flex: 1;
+    }
+    .page-card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: var(--s-3);
+      padding-top: var(--s-3);
+      border-top: 1px solid var(--border-1);
+      font-size: var(--fs-xs);
+      color: var(--fg-3);
+    }
+    .page-card-path {
+      font-family: var(--font-mono);
+      color: var(--fg-3);
+    }
+    .page-card-arrow {
+      color: var(--fg-2);
+      transition: all var(--t-fast);
+    }
+    .page-card:hover .page-card-arrow {
+      color: var(--accent);
+      transform: translateX(2px);
+    }
+
+    /* Footer */
+    .hub-footer {
+      margin-top: var(--s-16);
+      padding-top: var(--s-8);
+      border-top: 1px solid var(--border-1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--fs-xs);
+      color: var(--fg-3);
+    }
+    .hub-footer-links { display: flex; gap: var(--s-4); }
+    .hub-footer-links a:hover { color: var(--fg-1); }
+  </style>
+</head>
+<body>
+
+<div class="hub">
+
+  <!-- Top nav -->
+  <header class="hub-nav">
+    <div style="display:flex;align-items:center;">
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        <span>Northwind</span>
+      </div>
+      <div class="brand-meta">demo · v1.0 · prototype</div>
+    </div>
+    <div class="nav-actions">
+      <div class="lang-pill" id="lang-pill">
+        <button data-lang="en">EN</button>
+        <button data-lang="zh">中</button>
+      </div>
+      <a class="nav-link" href="product-introduction.html">产品介绍</a>
+      <a class="nav-link" href="docs/PRD.md" target="_blank">PRD</a>
+      <a class="nav-link" href="agent-design.html">Agent Design</a>
+      <a class="nav-link" href="docs/PRD-Demo-Audit.md" target="_blank" data-i18n="nav.audit">Audit</a>
+      <a class="nav-link" href="auth-login.html" data-i18n="nav.signin">Sign in</a>
+      <a class="start-tour-btn" href="dashboard.html">
+        <span data-i18n="nav.dashboard">Open dashboard</span>
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-eyebrow">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+      <span data-i18n="hero.eyebrow">24 pages · 6 of 7 AI agents · ready for demo</span>
+    </div>
+    <h1 class="hero-title" data-i18n-html="hero.title">One workspace to run a <em>small company</em> end-to-end.</h1>
+    <p class="hero-sub" data-i18n="hero.sub">HR, Finance, Tax, Legal, Sales, and Customer Support — localized for US, EU, and UK out of the box. AI Concierge does the busy work, you sign off.</p>
+
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num">24<small data-i18n="stat.pages.unit">pages</small></div>
+        <div class="hero-stat-label" data-i18n="stat.pages.label">Hi-fi prototype</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">6 / 7<small data-i18n="stat.agents.unit">agents</small></div>
+        <div class="hero-stat-label" data-i18n="stat.agents.label">PRD-defined AI roles</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">3<small data-i18n="stat.regions.unit">regions</small></div>
+        <div class="hero-stat-label" data-i18n="stat.regions.label">US / EU / UK presets</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">2<small data-i18n="stat.languages.unit">languages</small></div>
+        <div class="hero-stat-label" data-i18n="stat.languages.label">English / 中文</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">0<small data-i18n="stat.errors.unit">errors</small></div>
+        <div class="hero-stat-label" data-i18n="stat.errors.label">All pages verified clean</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recommended tour -->
+  <section class="recommended">
+    <div class="recommended-head">
+      <div>
+        <div class="recommended-eyebrow">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+          <span data-i18n="recommended.eyebrow">Recommended demo path</span>
+        </div>
+        <h2 class="recommended-title" data-i18n="recommended.title">9-step product tour</h2>
+        <div class="recommended-sub" data-i18n="recommended.sub">Walk through the full narrative: from self-serve signup to AI handling tax filings + customer replies. Click any step to jump in.</div>
+      </div>
+      <a class="start-tour-btn" href="auth-signup.html">
+        <span data-i18n="recommended.start">Start tour</span>
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+      </a>
+    </div>
+
+    <div class="tour-strip">
+      <a class="tour-step" href="auth-signup.html">
+        <div class="tour-step-num"><span data-i18n="tour.step">STEP</span> 01</div>
+        <div class="tour-step-title" data-i18n="tour.1.title">Sign up</div>
+        <div class="tour-step-tag" data-i18n="tour.1.tag">Onboarding funnel</div>
+      </a>
+      <a class="tour-step" href="onboarding-wizard.html">
+        <div class="tour-step-num"><span data-i18n="tour.step">STEP</span> 02</div>
+        <div class="tour-step-title" data-i18n="tour.2.title">5-step setup</div>
+        <div class="tour-step-tag" data-i18n="tour.2.tag">Region preview</div>
+      </a>
+      <a class="tour-step" href="dashboard.html">
+        <div class="tour-step-num"><span data-i18n="tour.step">STEP</span> 03</div>
+        <div class="tour-step-title" data-i18n="tour.3.title">Dashboard</div>
+        <div class="tour-step-tag ai" data-i18n="tour.3.tag">✦ Concierge briefing</div>
+      </a>
+      <a class="tour-step" href="tax-filing-detail.html">
+        <div class="tour-step-num"><span data-i18n="tour.step">STEP</span> 04</div>
+        <div class="tour-step-title" data-i18n="tour.4.title">Tax filing</div>
+        <div class="tour-step-tag ai" data-i18n="tour.4.tag">✦ Tax Agent</div>
+      </a>
+      <a class="tour-step" href="sales-deal-detail.html">
+        <div class="tour-step-num"><span data-i18n="tour.step">STEP</span> 05</div>
+        <div class="tour-step-title" data-i18n="tour.5.title">Sales deal</div>
+        <div class="tour-step-tag ai" data-i18n="tour.5.tag">✦ Sales Coach</div>
+      </a>
+      <a class="tour-step" href="finance-invoice-detail.html">
+        <div class="tour-step-num"><span data-i18n="tour.step">STEP</span> 06</div>
+        <div class="tour-step-title" data-i18n="tour.6.title">Invoice (overdue)</div>
+        <div class="tour-step-tag ai" data-i18n="tour.6.tag">✦ Reconciler</div>
+      </a>
+      <a class="tour-step" href="legal-contract-wizard.html">
+        <div class="tour-step-num"><span data-i18n="tour.step">STEP</span> 07</div>
+        <div class="tour-step-title" data-i18n="tour.7.title">Contract wizard</div>
+        <div class="tour-step-tag ai" data-i18n="tour.7.tag">✦ Redliner</div>
+      </a>
+      <a class="tour-step" href="settings-integrations.html">
+        <div class="tour-step-num"><span data-i18n="tour.step">STEP</span> 08</div>
+        <div class="tour-step-title" data-i18n="tour.8.title">Integrations</div>
+        <div class="tour-step-tag" data-i18n="tour.8.tag">18 providers</div>
+      </a>
+      <a class="tour-step" href="cs-ticket-detail.html">
+        <div class="tour-step-num"><span data-i18n="tour.step">STEP</span> 09</div>
+        <div class="tour-step-title" data-i18n="tour.9.title">Ticket reply</div>
+        <div class="tour-step-tag ai" data-i18n="tour.9.tag">✦ Concierge</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Search + filter -->
+  <div class="hub-toolbar">
+    <div class="hub-search">
+      <span class="hub-search-icon">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+      </span>
+      <input id="hub-search" type="text" data-i18n-placeholder="search.placeholder" placeholder="Search pages, modules, or features…" />
+    </div>
+    <div class="hub-filters" id="hub-filters">
+      <button class="hub-filter active" data-filter="all"><span data-i18n="filter.all">All</span> <span class="hub-filter-count">24</span></button>
+      <button class="hub-filter" data-filter="agent"><span data-i18n="filter.agent">With AI Agent</span> <span class="hub-filter-count">6</span></button>
+      <button class="hub-filter" data-filter="new"><span data-i18n="filter.new">New pages</span> <span class="hub-filter-count">11</span></button>
+      <button class="hub-filter" data-filter="entry"><span data-i18n="filter.entry">Entry funnel</span> <span class="hub-filter-count">3</span></button>
+      <button class="hub-filter" data-filter="detail"><span data-i18n="filter.detail">Detail pages</span> <span class="hub-filter-count">8</span></button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       Pages organized by section
+       ============================================================ -->
+
+  <!-- ENTRY -->
+  <section class="module-section" data-section data-category="entry">
+    <div class="module-head">
+      <div class="module-name-row">
+        <div class="module-icon" style="background:hsla(248,75%,68%,0.15);color:var(--accent);">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h12M10 4l4 4-4 4"/></svg>
+        </div>
+        <div>
+          <div class="module-name" data-i18n="section.entry.name">Entry funnel</div>
+          <div class="module-tagline" data-i18n="section.entry.tagline">Auth → onboarding → first dashboard</div>
+        </div>
+      </div>
+    </div>
+    <div class="page-grid">
+
+      <a class="page-card" href="auth-signup.html" data-page data-tags="entry new">
+        <div class="page-thumb-wrap">
+          <img class="page-thumb" src="_screenshots/p2-auth-signup.png" alt="Signup" loading="lazy">
+          <div class="page-thumb-overlay"><span class="new-badge">New</span></div>
+        </div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.signup.title">Sign up</div>
+          <div class="page-card-desc" data-i18n="card.signup.desc">Two-column auth landing — Google / Apple / email + side-quote from Sara Kim (Highbeam Studio).</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">auth-signup.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+      <a class="page-card" href="auth-login.html" data-page data-tags="entry new">
+        <div class="page-thumb-wrap">
+          <img class="page-thumb" src="_screenshots/p2-auth-login.png" alt="Login" loading="lazy">
+          <div class="page-thumb-overlay"><span class="new-badge">New</span></div>
+        </div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.signin.title">Sign in</div>
+          <div class="page-card-desc" data-i18n="card.signin.desc">Centered card with Google / Apple / SSO / magic link / email-password. SAML option for enterprise.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">auth-login.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+      <a class="page-card" href="onboarding-wizard.html" data-page data-tags="entry new">
+        <div class="page-thumb-wrap">
+          <img class="page-thumb" src="_screenshots/p2-onboarding.png" alt="Onboarding wizard" loading="lazy">
+          <div class="page-thumb-overlay"><span class="new-badge">New</span></div>
+        </div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.onboard.title">Onboarding wizard</div>
+          <div class="page-card-desc" data-i18n="card.onboard.desc">5-step self-serve setup: Welcome → Region pick → Connect bank → First employee → Invite team → Done.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">onboarding-wizard.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="module-section" data-section data-category="dashboard">
+    <div class="module-head">
+      <div class="module-name-row">
+        <div class="module-icon" style="background:var(--accent-bg);color:var(--accent);">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+        </div>
+        <div>
+          <div class="module-name" data-i18n="section.dashboard.name">Dashboard</div>
+          <div class="module-tagline" data-i18n="section.dashboard.tagline">Cross-module overview · Concierge briefing · KPIs</div>
+        </div>
+      </div>
+    </div>
+    <div class="page-grid">
+      <a class="page-card has-agent" href="dashboard.html" data-page data-tags="agent">
+        <div class="page-thumb-wrap">
+          <img class="page-thumb" src="_screenshots/p2-dashboard.png" alt="Dashboard" loading="lazy">
+          <div class="page-thumb-overlay">
+            <span class="agent-badge">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+              Concierge
+            </span>
+          </div>
+        </div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.dashboard.title">Dashboard · home</div>
+          <div class="page-card-desc" data-i18n="card.dashboard.desc">Greeting → Concierge morning briefing (4 cross-module insights with data citations + Ask input) → 4 KPI tiles → 6 module cards → Activity + Tasks.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">dashboard.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- HR -->
+  <section class="module-section" data-section data-category="hr">
+    <div class="module-head">
+      <div class="module-name-row">
+        <div class="module-icon" style="background:hsla(200,60%,50%,0.15);color:hsl(200,60%,65%);">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 14c0-2.5 2.2-4.5 5-4.5s5 2 5 4.5"/></svg>
+        </div>
+        <div>
+          <div class="module-name" data-i18n="section.hr.name">HR · People</div>
+          <div class="module-tagline" data-i18n="section.hr.tagline">Roster · onboarding · employee profiles</div>
+        </div>
+      </div>
+    </div>
+    <div class="page-grid">
+
+      <a class="page-card" href="hr-employees.html" data-page>
+        <div class="page-thumb-wrap"><img class="page-thumb" src="_screenshots/p2-hr-employees.png" alt="Employees" loading="lazy"></div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.employees.title">Employees</div>
+          <div class="page-card-desc" data-i18n="card.employees.desc">Roster table — 12 employees with status, dept, location, compensation, start date. Summary bar with headcount, FT, contractors, tenure, payroll.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">hr-employees.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+      <a class="page-card" href="hr-onboarding.html" data-page>
+        <div class="page-thumb-wrap"><img class="page-thumb" src="_screenshots/p2-hr-onboarding.png" alt="Onboarding" loading="lazy"></div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.maya.title">Maya's onboarding</div>
+          <div class="page-card-desc" data-i18n="card.maya.desc">23-task checklist across 4 sections (Paperwork / Access / Intros / First week) with progress ring at 61%. Region-localized W-2 tax form callout.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">hr-onboarding.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+      <a class="page-card" href="hr-employee-detail.html" data-page data-tags="detail new">
+        <div class="page-thumb-wrap">
+          <img class="page-thumb" src="_screenshots/p2-hr-employee-detail.png" alt="Employee detail" loading="lazy">
+          <div class="page-thumb-overlay"><span class="new-badge">New</span></div>
+        </div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.empDetail.title">Employee detail · Maya</div>
+          <div class="page-card-desc" data-i18n-html="card.empDetail.desc">Profile + comp history + time-off + <strong>cross-module bindings to Legal (3 contracts), Finance (payroll), Tax (W-2 + Form 941), HR (onboarding 61%)</strong>.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">hr-employee-detail.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- FINANCE -->
+  <section class="module-section" data-section data-category="finance">
+    <div class="module-head">
+      <div class="module-name-row">
+        <div class="module-icon" style="background:hsla(150,55%,45%,0.15);color:hsl(150,55%,60%);">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5l5-2.5L13 5v6L8 13.5 3 11V5z"/><path d="M8 8v5.5M3 5l5 3 5-3"/></svg>
+        </div>
+        <div>
+          <div class="module-name" data-i18n="section.finance.name">Finance</div>
+          <div class="module-tagline" data-i18n="section.finance.tagline">AR · AP · cash flow · with Reconciler Agent</div>
+        </div>
+      </div>
+    </div>
+    <div class="page-grid cols-4">
+
+      <a class="page-card" href="finance-invoices.html" data-page>
+        <div class="page-thumb-wrap"><img class="page-thumb" src="_screenshots/p2-finance-invoices.png" alt="Invoices" loading="lazy"></div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.invoices.title">Invoices (AR)</div>
+          <div class="page-card-desc" data-i18n="card.invoices.desc">10 invoices · aging breakdown · $184K outstanding · 2 overdue including Initech.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">finance-invoices.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+      <a class="page-card has-agent" href="finance-invoice-detail.html" data-page data-tags="agent detail new">
+        <div class="page-thumb-wrap">
+          <img class="page-thumb" src="_screenshots/p2-finance-invoice-detail.png" alt="Invoice detail" loading="lazy">
+          <div class="page-thumb-overlay">
+            <span class="agent-badge">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+              Reconciler
+            </span>
+            <span class="new-badge">New</span>
+          </div>
+        </div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.invDetail.title">Invoice detail · Initech</div>
+          <div class="page-card-desc" data-i18n="card.invDetail.desc">Full PDF preview + 15-day overdue alert + drafted reminder email + customer payment history (12d avg late) + smart cross-module signal.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">finance-invoice-detail.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+      <a class="page-card" href="finance-bills.html" data-page data-tags="new">
+        <div class="page-thumb-wrap">
+          <img class="page-thumb" src="_screenshots/p2-finance-bills.png" alt="Bills" loading="lazy">
+          <div class="page-thumb-overlay"><span class="new-badge">New</span></div>
+        </div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.bills.title">Bills (AP)</div>
+          <div class="page-card-desc" data-i18n="card.bills.desc">10 vendor bills · OCR-scanned + approval routing. AWS, WeWork, Gusto, Figma, Linear, Deel, Goodwin, Slack — replaces QuickBooks AP.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">finance-bills.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+      <a class="page-card" href="finance-cashflow.html" data-page>
+        <div class="page-thumb-wrap"><img class="page-thumb" src="_screenshots/p2-finance-cashflow.png" alt="Cash flow" loading="lazy"></div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.cashflow.title">Cash flow</div>
+          <div class="page-card-desc" data-i18n="card.cashflow.desc">12-month inflow/outflow bars + cumulative net line. 4 connected accounts (Mercury, Stripe, N26, Brex). Upcoming inflow/outflow.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">finance-cashflow.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- TAX -->
+  <section class="module-section" data-section data-category="tax">
+    <div class="module-head">
+      <div class="module-name-row">
+        <div class="module-icon" style="background:hsla(38,90%,55%,0.15);color:hsl(38,90%,65%);">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 5h4M6 8h4M6 11h2.5"/></svg>
+        </div>
+        <div>
+          <div class="module-name" data-i18n="section.tax.name">Tax</div>
+          <div class="module-tagline" data-i18n="section.tax.tagline">Filings calendar · region-localized forms · Tax Agent</div>
+        </div>
+      </div>
+    </div>
+    <div class="page-grid">
+
+      <a class="page-card" href="tax-overview.html" data-page>
+        <div class="page-thumb-wrap"><img class="page-thumb" src="_screenshots/p2-tax-overview.png" alt="Tax overview" loading="lazy"></div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.taxOverview.title">Tax overview</div>
+          <div class="page-card-desc" data-i18n="card.taxOverview.desc">46-day countdown to next filing · 2026 calendar timeline · compliance check · YTD by jurisdiction. Region-aware form names.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">tax-overview.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+      <a class="page-card" href="tax-filings.html" data-page>
+        <div class="page-thumb-wrap"><img class="page-thumb" src="_screenshots/p2-tax-filings.png" alt="Tax filings" loading="lazy"></div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.taxFilings.title">Filings list</div>
+          <div class="page-card-desc" data-i18n="card.taxFilings.desc">9 historical + pending filings · quarter tabs · form types (Form 941 / Sales Tax / 1099-NEC / Form 1120 / W-2) with status, amount, filer.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">tax-filings.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+      <a class="page-card has-agent" href="tax-filing-detail.html" data-page data-tags="agent detail new">
+        <div class="page-thumb-wrap">
+          <img class="page-thumb" src="_screenshots/p2-tax-filing-detail.png" alt="Tax filing detail" loading="lazy" style="object-position: top center;">
+          <div class="page-thumb-overlay">
+            <span class="agent-badge">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+              Tax Agent
+            </span>
+            <span class="new-badge">New</span>
+          </div>
+        </div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.form941.title">Form 941 · Q2 editor</div>
+          <div class="page-card-desc" data-i18n="card.form941.desc">6-section form editor with AI-filled 4/6 sections. Tax Agent cites 5 data sources, flags +18% Q/Q anomaly, links to IRS Pub 15 § 3.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">tax-filing-detail.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- LEGAL -->
+  <section class="module-section" data-section data-category="legal">
+    <div class="module-head">
+      <div class="module-name-row">
+        <div class="module-icon" style="background:hsla(270,60%,60%,0.15);color:hsl(270,70%,75%);">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v12M3 5h10M4 5l-1 4a2 2 0 004 0L6 5M12 5l-1 4a2 2 0 004 0l-1-4"/></svg>
+        </div>
+        <div>
+          <div class="module-name" data-i18n="section.legal.name">Legal</div>
+          <div class="module-tagline" data-i18n="section.legal.tagline">Contracts · signatures · Redliner Agent</div>
+        </div>
+      </div>
+    </div>
+    <div class="page-grid">
+
+      <a class="page-card" href="legal-contracts.html" data-page>
+        <div class="page-thumb-wrap"><img class="page-thumb" src="_screenshots/p2-legal-contracts.png" alt="Contracts" loading="lazy"></div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.contracts.title">Contracts library</div>
+          <div class="page-card-desc" data-i18n="card.contracts.desc">10 contracts (MSA / NDA / SOW / Employment / Vendor) with signature progress, expiry, value. 47 active · 5 pending · 3 expiring.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">legal-contracts.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+      <a class="page-card" href="legal-detail.html" data-page data-tags="detail">
+        <div class="page-thumb-wrap"><img class="page-thumb" src="_screenshots/p2-legal-detail.png" alt="Contract detail" loading="lazy"></div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.contractDetail.title">Contract detail · Acme MSA</div>
+          <div class="page-card-desc" data-i18n="card.contractDetail.desc">Full contract view with parties, signatures (fully executed), key clauses, version history, linked invoices + deals.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">legal-detail.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+      <a class="page-card has-agent" href="legal-contract-wizard.html" data-page data-tags="agent new">
+        <div class="page-thumb-wrap">
+          <img class="page-thumb" src="_screenshots/p2-legal-wizard.png" alt="Contract wizard" loading="lazy">
+          <div class="page-thumb-overlay">
+            <span class="agent-badge">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+              Redliner
+            </span>
+            <span class="new-badge">New</span>
+          </div>
+        </div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.contractWizard.title">Contract wizard · Pied Piper</div>
+          <div class="page-card-desc" data-i18n="card.contractWizard.desc">5-step wizard with redline view: 14 standard / 2 off-std / 1 high-risk clauses. Counter-suggestions vs benchmark of past 5 MSAs.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">legal-contract-wizard.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- SALES -->
+  <section class="module-section" data-section data-category="sales">
+    <div class="module-head">
+      <div class="module-name-row">
+        <div class="module-icon" style="background:hsla(220,50%,55%,0.15);color:hsl(220,70%,70%);">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12V4M2 12h12M5 9l3-3 2 2 4-4"/></svg>
+        </div>
+        <div>
+          <div class="module-name" data-i18n="section.sales.name">Sales</div>
+          <div class="module-tagline" data-i18n="section.sales.tagline">Pipeline · CRM · Sales Coach Agent</div>
+        </div>
+      </div>
+    </div>
+    <div class="page-grid">
+
+      <a class="page-card" href="sales-pipeline.html" data-page>
+        <div class="page-thumb-wrap"><img class="page-thumb" src="_screenshots/p2-sales-pipeline.png" alt="Pipeline" loading="lazy"></div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.pipeline.title">Pipeline · Kanban</div>
+          <div class="page-card-desc" data-i18n="card.pipeline.desc">31 deals across 5 stages · $847K pipeline · $284K weighted forecast. 4 won this month at $184K closed.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">sales-pipeline.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+      <a class="page-card" href="sales-customer.html" data-page data-tags="detail">
+        <div class="page-thumb-wrap"><img class="page-thumb" src="_screenshots/p2-sales-customer.png" alt="Customer" loading="lazy"></div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.customer.title">Customer 360 · Acme</div>
+          <div class="page-card-desc" data-i18n="card.customer.desc">$684K LTV · 8 deals · 3 active contracts · 12 invoices · health: Strong. Deal history + activity log + 4 contacts.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">sales-customer.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+      <a class="page-card has-agent" href="sales-deal-detail.html" data-page data-tags="agent detail new">
+        <div class="page-thumb-wrap">
+          <img class="page-thumb" src="_screenshots/p2-sales-deal.png" alt="Deal detail" loading="lazy">
+          <div class="page-thumb-overlay">
+            <span class="agent-badge">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+              Sales Coach
+            </span>
+            <span class="new-badge">New</span>
+          </div>
+        </div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.deal.title">Deal detail · Initech</div>
+          <div class="page-card-desc" data-i18n="card.deal.desc">62 health score (at-risk) · 11 days silence · drafted follow-up to Bill · cross-module callout: customer has overdue invoice, don't escalate.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">sales-deal-detail.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- CS -->
+  <section class="module-section" data-section data-category="cs">
+    <div class="module-head">
+      <div class="module-name-row">
+        <div class="module-icon" style="background:hsla(0,70%,60%,0.15);color:hsl(0,70%,70%);">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 8a6 6 0 10-12 0v3a1 1 0 001 1h2v-4H3M14 8v3a1 1 0 01-1 1h-2v-4h2"/></svg>
+        </div>
+        <div>
+          <div class="module-name" data-i18n="section.cs.name">Customer Support</div>
+          <div class="module-tagline" data-i18n="section.cs.tagline">Tickets · conversations · Customer Concierge</div>
+        </div>
+      </div>
+    </div>
+    <div class="page-grid">
+
+      <a class="page-card" href="cs-tickets.html" data-page>
+        <div class="page-thumb-wrap"><img class="page-thumb" src="_screenshots/p2-cs-tickets.png" alt="Tickets" loading="lazy"></div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.tickets.title">Tickets queue</div>
+          <div class="page-card-desc" data-i18n="card.tickets.desc">9 open · 3 urgent · 2 unassigned · 1 SLA breach. Priority indicators + SLA progress bars + multi-channel (Email, Chat, Forms).</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">cs-tickets.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+      <a class="page-card has-agent" href="cs-ticket-detail.html" data-page data-tags="agent detail">
+        <div class="page-thumb-wrap">
+          <img class="page-thumb" src="_screenshots/p2-cs-ticket.png" alt="Ticket detail" loading="lazy">
+          <div class="page-thumb-overlay">
+            <span class="agent-badge">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+              Concierge
+            </span>
+          </div>
+        </div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.ticket.title">Ticket #4821 · Safari loop</div>
+          <div class="page-card-desc" data-i18n="card.ticket.desc">Conversation thread + Customer Concierge AI drafted reply (92% confidence) citing 5 sources: plan, SLA, internal note, KB article, past tickets.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">cs-ticket-detail.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="module-section" data-section data-category="settings">
+    <div class="module-head">
+      <div class="module-name-row">
+        <div class="module-icon" style="background:var(--bg-3);color:var(--fg-1);">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2"/><path d="M8 1v2M8 13v2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M1 8h2M13 8h2M3.5 12.5l1.4-1.4M11.1 4.9l1.4-1.4"/></svg>
+        </div>
+        <div>
+          <div class="module-name" data-i18n="section.settings.name">Settings</div>
+          <div class="module-tagline" data-i18n="section.settings.tagline">Region · language · team · integrations</div>
+        </div>
+      </div>
+    </div>
+    <div class="page-grid">
+
+      <a class="page-card" href="settings.html" data-page>
+        <div class="page-thumb-wrap"><img class="page-thumb" src="_screenshots/p2-settings.png" alt="Settings" loading="lazy"></div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.settings.title">Settings</div>
+          <div class="page-card-desc" data-i18n="card.settings.desc">Region pick (US/EU/UK) with live preview of currency, date, tax forms, bank labels, payroll provider, legal clauses. Plus language, team, billing.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">settings.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+      <a class="page-card" href="settings-integrations.html" data-page data-tags="new">
+        <div class="page-thumb-wrap">
+          <img class="page-thumb" src="_screenshots/p2-settings-integrations.png" alt="Integrations" loading="lazy">
+          <div class="page-thumb-overlay"><span class="new-badge">New</span></div>
+        </div>
+        <div class="page-card-body">
+          <div class="page-card-title" data-i18n="card.integrations.title">Integrations</div>
+          <div class="page-card-desc" data-i18n="card.integrations.desc">18 providers across 6 categories — Banking (Mercury, Stripe, N26, Brex, Plaid), Payroll, eSign, Comms, Tax, Productivity. 5 connected.</div>
+          <div class="page-card-meta">
+            <span class="page-card-path">settings-integrations.html</span>
+            <svg class="page-card-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="hub-footer">
+    <div>
+      <strong style="color:var(--fg-1);" data-i18n="footer.brand">Northwind · SMB Office System</strong> · <span data-i18n="footer.version">prototype v1.0 · 2026-05-31</span>
+    </div>
+    <div class="hub-footer-links">
+      <a href="docs/PRD.md">PRD</a>
+      <span>·</span>
+      <a href="docs/PRD-Demo-Audit.md" data-i18n="nav.audit">Audit</a>
+      <span>·</span>
+      <a href="auth-signup.html" data-i18n="footer.signup">Sign up</a>
+      <span>·</span>
+      <a href="dashboard.html" data-i18n="footer.dashboard">Dashboard</a>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  /* ============================================================
+     i18n dictionary
+     ============================================================ */
+  const HUB_I18N = {
+    en: {
+      'nav.audit': 'Audit',
+      'nav.signin': 'Sign in',
+      'nav.dashboard': 'Open dashboard',
+
+      'hero.eyebrow': '24 pages · 6 of 7 AI agents · ready for demo',
+      'hero.title': 'One workspace to run a <em>small company</em> end-to-end.',
+      'hero.sub': 'HR, Finance, Tax, Legal, Sales, and Customer Support — localized for US, EU, and UK out of the box. AI Concierge does the busy work, you sign off.',
+
+      'stat.pages.label': 'Hi-fi prototype',
+      'stat.pages.unit': 'pages',
+      'stat.agents.label': 'PRD-defined AI roles',
+      'stat.agents.unit': 'agents',
+      'stat.regions.label': 'US / EU / UK presets',
+      'stat.regions.unit': 'regions',
+      'stat.languages.label': 'English / 中文',
+      'stat.languages.unit': 'languages',
+      'stat.errors.label': 'All pages verified clean',
+      'stat.errors.unit': 'errors',
+
+      'recommended.eyebrow': 'Recommended demo path',
+      'recommended.title': '9-step product tour',
+      'recommended.sub': 'Walk through the full narrative: from self-serve signup to AI handling tax filings + customer replies. Click any step to jump in.',
+      'recommended.start': 'Start tour',
+
+      'tour.step': 'STEP',
+      'tour.1.title': 'Sign up',
+      'tour.1.tag': 'Onboarding funnel',
+      'tour.2.title': '5-step setup',
+      'tour.2.tag': 'Region preview',
+      'tour.3.title': 'Dashboard',
+      'tour.3.tag': '✦ Concierge briefing',
+      'tour.4.title': 'Tax filing',
+      'tour.4.tag': '✦ Tax Agent',
+      'tour.5.title': 'Sales deal',
+      'tour.5.tag': '✦ Sales Coach',
+      'tour.6.title': 'Invoice (overdue)',
+      'tour.6.tag': '✦ Reconciler',
+      'tour.7.title': 'Contract wizard',
+      'tour.7.tag': '✦ Redliner',
+      'tour.8.title': 'Integrations',
+      'tour.8.tag': '18 providers',
+      'tour.9.title': 'Ticket reply',
+      'tour.9.tag': '✦ Concierge',
+
+      'search.placeholder': 'Search pages, modules, or features…',
+      'filter.all': 'All',
+      'filter.agent': 'With AI Agent',
+      'filter.new': 'New pages',
+      'filter.entry': 'Entry funnel',
+      'filter.detail': 'Detail pages',
+
+      'section.entry.name': 'Entry funnel',
+      'section.entry.tagline': 'Auth → onboarding → first dashboard',
+      'section.dashboard.name': 'Dashboard',
+      'section.dashboard.tagline': 'Cross-module overview · Concierge briefing · KPIs',
+      'section.hr.name': 'HR · People',
+      'section.hr.tagline': 'Roster · onboarding · employee profiles',
+      'section.finance.name': 'Finance',
+      'section.finance.tagline': 'AR · AP · cash flow · with Reconciler Agent',
+      'section.tax.name': 'Tax',
+      'section.tax.tagline': 'Filings calendar · region-localized forms · Tax Agent',
+      'section.legal.name': 'Legal',
+      'section.legal.tagline': 'Contracts · signatures · Redliner Agent',
+      'section.sales.name': 'Sales',
+      'section.sales.tagline': 'Pipeline · CRM · Sales Coach Agent',
+      'section.cs.name': 'Customer Support',
+      'section.cs.tagline': 'Tickets · conversations · Customer Concierge',
+      'section.settings.name': 'Settings',
+      'section.settings.tagline': 'Region · language · team · integrations',
+
+      'card.signup.title': 'Sign up',
+      'card.signup.desc': 'Two-column auth landing — Google / Apple / email + side-quote from Sara Kim (Highbeam Studio).',
+      'card.signin.title': 'Sign in',
+      'card.signin.desc': 'Centered card with Google / Apple / SSO / magic link / email-password. SAML option for enterprise.',
+      'card.onboard.title': 'Onboarding wizard',
+      'card.onboard.desc': '5-step self-serve setup: Welcome → Region pick → Connect bank → First employee → Invite team → Done.',
+      'card.dashboard.title': 'Dashboard · home',
+      'card.dashboard.desc': 'Greeting → Concierge morning briefing (4 cross-module insights with data citations + Ask input) → 4 KPI tiles → 6 module cards → Activity + Tasks.',
+      'card.employees.title': 'Employees',
+      'card.employees.desc': 'Roster table — 12 employees with status, dept, location, compensation, start date. Summary bar with headcount, FT, contractors, tenure, payroll.',
+      'card.maya.title': "Maya's onboarding",
+      'card.maya.desc': '23-task checklist across 4 sections (Paperwork / Access / Intros / First week) with progress ring at 61%. Region-localized W-2 tax form callout.',
+      'card.empDetail.title': 'Employee detail · Maya',
+      'card.empDetail.desc': 'Profile + comp history + time-off + <strong>cross-module bindings to Legal (3 contracts), Finance (payroll), Tax (W-2 + Form 941), HR (onboarding 61%)</strong>.',
+      'card.invoices.title': 'Invoices (AR)',
+      'card.invoices.desc': '10 invoices · aging breakdown · $184K outstanding · 2 overdue including Initech.',
+      'card.invDetail.title': 'Invoice detail · Initech',
+      'card.invDetail.desc': 'Full PDF preview + 15-day overdue alert + drafted reminder email + customer payment history (12d avg late) + smart cross-module signal.',
+      'card.bills.title': 'Bills (AP)',
+      'card.bills.desc': '10 vendor bills · OCR-scanned + approval routing. AWS, WeWork, Gusto, Figma, Linear, Deel, Goodwin, Slack — replaces QuickBooks AP.',
+      'card.cashflow.title': 'Cash flow',
+      'card.cashflow.desc': '12-month inflow/outflow bars + cumulative net line. 4 connected accounts (Mercury, Stripe, N26, Brex). Upcoming inflow/outflow.',
+      'card.taxOverview.title': 'Tax overview',
+      'card.taxOverview.desc': '46-day countdown to next filing · 2026 calendar timeline · compliance check · YTD by jurisdiction. Region-aware form names.',
+      'card.taxFilings.title': 'Filings list',
+      'card.taxFilings.desc': '9 historical + pending filings · quarter tabs · form types (Form 941 / Sales Tax / 1099-NEC / Form 1120 / W-2) with status, amount, filer.',
+      'card.form941.title': 'Form 941 · Q2 editor',
+      'card.form941.desc': '6-section form editor with AI-filled 4/6 sections. Tax Agent cites 5 data sources, flags +18% Q/Q anomaly, links to IRS Pub 15 § 3.',
+      'card.contracts.title': 'Contracts library',
+      'card.contracts.desc': '10 contracts (MSA / NDA / SOW / Employment / Vendor) with signature progress, expiry, value. 47 active · 5 pending · 3 expiring.',
+      'card.contractDetail.title': 'Contract detail · Acme MSA',
+      'card.contractDetail.desc': 'Full contract view with parties, signatures (fully executed), key clauses, version history, linked invoices + deals.',
+      'card.contractWizard.title': 'Contract wizard · Pied Piper',
+      'card.contractWizard.desc': '5-step wizard with redline view: 14 standard / 2 off-std / 1 high-risk clauses. Counter-suggestions vs benchmark of past 5 MSAs.',
+      'card.pipeline.title': 'Pipeline · Kanban',
+      'card.pipeline.desc': '31 deals across 5 stages · $847K pipeline · $284K weighted forecast. 4 won this month at $184K closed.',
+      'card.customer.title': 'Customer 360 · Acme',
+      'card.customer.desc': '$684K LTV · 8 deals · 3 active contracts · 12 invoices · health: Strong. Deal history + activity log + 4 contacts.',
+      'card.deal.title': 'Deal detail · Initech',
+      'card.deal.desc': "62 health score (at-risk) · 11 days silence · drafted follow-up to Bill · cross-module callout: customer has overdue invoice, don't escalate.",
+      'card.tickets.title': 'Tickets queue',
+      'card.tickets.desc': '9 open · 3 urgent · 2 unassigned · 1 SLA breach. Priority indicators + SLA progress bars + multi-channel (Email, Chat, Forms).',
+      'card.ticket.title': 'Ticket #4821 · Safari loop',
+      'card.ticket.desc': 'Conversation thread + Customer Concierge AI drafted reply (92% confidence) citing 5 sources: plan, SLA, internal note, KB article, past tickets.',
+      'card.settings.title': 'Settings',
+      'card.settings.desc': 'Region pick (US/EU/UK) with live preview of currency, date, tax forms, bank labels, payroll provider, legal clauses. Plus language, team, billing.',
+      'card.integrations.title': 'Integrations',
+      'card.integrations.desc': '18 providers across 6 categories — Banking (Mercury, Stripe, N26, Brex, Plaid), Payroll, eSign, Comms, Tax, Productivity. 5 connected.',
+
+      'footer.brand': 'Northwind · SMB Office System',
+      'footer.version': 'prototype v1.0 · 2026-05-31',
+      'footer.signup': 'Sign up',
+      'footer.dashboard': 'Dashboard',
+    },
+    zh: {
+      'nav.audit': '审计报告',
+      'nav.signin': '登录',
+      'nav.dashboard': '打开工作台',
+
+      'hero.eyebrow': '24 个页面 · 7 个 AI Agent 已落地 6 个 · 演示就绪',
+      'hero.title': '一套工作空间，端到端运营一家<em>小公司</em>。',
+      'hero.sub': '人力、财务、税务、法务、销售、客户支持 — 美国 / 欧盟 / 英国本地化开箱即用。AI Concierge 替你处理琐碎，你只管签字。',
+
+      'stat.pages.label': '高保真原型',
+      'stat.pages.unit': '页',
+      'stat.agents.label': 'PRD 定义的 AI 角色',
+      'stat.agents.unit': '个 Agent',
+      'stat.regions.label': '美 / 欧 / 英 预设',
+      'stat.regions.unit': '区域',
+      'stat.languages.label': '英文 / 中文',
+      'stat.languages.unit': '种语言',
+      'stat.errors.label': '全部页面零错误验证',
+      'stat.errors.unit': '错误',
+
+      'recommended.eyebrow': '推荐演示路径',
+      'recommended.title': '9 步产品演示',
+      'recommended.sub': '走完整条产品叙事：从自助注册到 AI 接管报税 + 客户回复。任意步骤都可直接进入。',
+      'recommended.start': '开始演示',
+
+      'tour.step': '第',
+      'tour.1.title': '注册',
+      'tour.1.tag': '注册漏斗',
+      'tour.2.title': '5 步设置',
+      'tour.2.tag': '区域预览',
+      'tour.3.title': '工作台',
+      'tour.3.tag': '✦ Concierge 简报',
+      'tour.4.title': '税务申报',
+      'tour.4.tag': '✦ Tax Agent',
+      'tour.5.title': '销售 deal',
+      'tour.5.tag': '✦ Sales Coach',
+      'tour.6.title': '逾期发票',
+      'tour.6.tag': '✦ Reconciler',
+      'tour.7.title': '合同向导',
+      'tour.7.tag': '✦ Redliner',
+      'tour.8.title': '集成',
+      'tour.8.tag': '18 个集成方',
+      'tour.9.title': '工单回复',
+      'tour.9.tag': '✦ Concierge',
+
+      'search.placeholder': '搜索页面、模块或功能…',
+      'filter.all': '全部',
+      'filter.agent': '含 AI Agent',
+      'filter.new': '新增页面',
+      'filter.entry': '入口漏斗',
+      'filter.detail': '详情页',
+
+      'section.entry.name': '入口漏斗',
+      'section.entry.tagline': '认证 → 引导 → 首次进入工作台',
+      'section.dashboard.name': '工作台',
+      'section.dashboard.tagline': '跨模块总览 · Concierge 简报 · KPI',
+      'section.hr.name': '人力 · People',
+      'section.hr.tagline': '花名册 · 入职 · 员工档案',
+      'section.finance.name': '财务',
+      'section.finance.tagline': '应收 · 应付 · 现金流 · 含 Reconciler Agent',
+      'section.tax.name': '税务',
+      'section.tax.tagline': '申报日历 · 区域本地化表单 · Tax Agent',
+      'section.legal.name': '法务',
+      'section.legal.tagline': '合同 · 签署 · Redliner Agent',
+      'section.sales.name': '销售',
+      'section.sales.tagline': '管道 · CRM · Sales Coach Agent',
+      'section.cs.name': '客户支持',
+      'section.cs.tagline': '工单 · 对话 · Customer Concierge',
+      'section.settings.name': '设置',
+      'section.settings.tagline': '区域 · 语言 · 团队 · 集成',
+
+      'card.signup.title': '注册',
+      'card.signup.desc': '双栏认证 landing — Google / Apple / 邮箱 + Sara Kim（Highbeam Studio 创始人）侧栏 testimonial。',
+      'card.signin.title': '登录',
+      'card.signin.desc': '居中卡片，含 Google / Apple / SSO / magic link / 邮箱密码。企业版可选 SAML 单点登录。',
+      'card.onboard.title': '入职向导',
+      'card.onboard.desc': '5 步自助设置：欢迎 → 选区域 → 连接银行 → 添加首位员工 → 邀请团队 → 完成。',
+      'card.dashboard.title': '工作台首页',
+      'card.dashboard.desc': '问候 → Concierge 早间简报（4 条跨模块洞察含数据 cite + Ask 输入）→ 4 个 KPI → 6 个模块卡 → 动态 + 待办。',
+      'card.employees.title': '员工',
+      'card.employees.desc': '12 位员工花名册：状态、部门、地点、薪酬、入职日。汇总条含人数、全职、外包、平均工龄、月薪资。',
+      'card.maya.title': 'Maya 的入职流程',
+      'card.maya.desc': '4 个 section 共 23 项任务（文件 / 权限 / 介绍 / 首周）+ 61% 进度环。W-2 税表按区域本地化提示。',
+      'card.empDetail.title': '员工详情 · Maya',
+      'card.empDetail.desc': '档案 + 薪资历史 + 休假 + <strong>跨模块关联：Legal（3 份合同）、Finance（薪资单）、Tax（W-2 + Form 941）、HR（入职 61%）</strong>。',
+      'card.invoices.title': '发票（应收）',
+      'card.invoices.desc': '10 张发票 · Aging 分布 · 18.4 万应收未收 · 2 张逾期（含 Initech）。',
+      'card.invDetail.title': '发票详情 · Initech',
+      'card.invDetail.desc': '完整 PDF 预览 + 逾期 15 天告警 + 起草的催收邮件 + 客户付款历史（平均晚 12 天）+ 跨模块智能信号。',
+      'card.bills.title': '账单（应付）',
+      'card.bills.desc': '10 张供应商账单 · OCR 自动解析 + 审批路由。AWS / WeWork / Gusto / Figma / Linear / Deel / Goodwin / Slack — 替代 QuickBooks 应付管理。',
+      'card.cashflow.title': '现金流',
+      'card.cashflow.desc': '12 个月流入流出柱状图 + 累计净额曲线。4 个已连接账户（Mercury / Stripe / N26 / Brex）。未来流入流出预览。',
+      'card.taxOverview.title': '税务概览',
+      'card.taxOverview.desc': '46 天倒计时 · 2026 年度日历 · 合规检查 · 各税种 YTD 分项。表单名按区域自动适配。',
+      'card.taxFilings.title': '申报记录',
+      'card.taxFilings.desc': '9 条历史 + 待办申报 · 按季度切换 · 表单类型（Form 941 / Sales Tax / 1099-NEC / Form 1120 / W-2）含状态、金额、申报人。',
+      'card.form941.title': 'Form 941 · Q2 编辑器',
+      'card.form941.desc': '6 个 section 表单编辑器 · AI 已填充 4/6。Tax Agent cite 5 个数据源、flag Q/Q +18% 异常、引用 IRS Pub 15 § 3。',
+      'card.contracts.title': '合同库',
+      'card.contracts.desc': '10 份合同（MSA / NDA / SOW / 雇佣 / 供应商）含签署进度、到期、金额。47 生效 · 5 待签 · 3 即将过期。',
+      'card.contractDetail.title': '合同详情 · Acme MSA',
+      'card.contractDetail.desc': '完整合同视图：协议方、签署（双方已签）、核心条款、版本历史、关联发票 + deal。',
+      'card.contractWizard.title': '合同向导 · Pied Piper',
+      'card.contractWizard.desc': '5 步向导 + redline 视图：14 标准 / 2 偏离 / 1 高风险条款。每条都有反建议 + 对比过去 5 份 MSA 的 benchmark。',
+      'card.pipeline.title': '销售管道（Kanban）',
+      'card.pipeline.desc': '31 个 deal 横跨 5 个阶段 · 84.7 万管道 · 28.4 万加权预测。本月成交 4 单合计 18.4 万。',
+      'card.customer.title': '客户 360° · Acme',
+      'card.customer.desc': '68.4 万终身价值 · 8 笔 deal · 3 份生效合同 · 12 张发票 · 健康度：强。Deal 历史 + 动态日志 + 4 位联系人。',
+      'card.deal.title': 'Deal 详情 · Initech',
+      'card.deal.desc': '健康度 62（at-risk）· 已沉默 11 天 · 起草了给 Bill 的跟进邮件 · 跨模块提示：该客户有逾期发票，别过度施压。',
+      'card.tickets.title': '工单队列',
+      'card.tickets.desc': '9 个待处理 · 3 紧急 · 2 未分配 · 1 SLA 已破。优先级指示器 + SLA 进度条 + 多渠道（邮件 / 聊天 / 表单）。',
+      'card.ticket.title': '工单 #4821 · Safari 登录死循环',
+      'card.ticket.desc': '对话线程 + Customer Concierge AI 起草回复（92% 置信度）cite 5 个数据源：客户 plan、SLA、内部 note、KB 文章、历史工单。',
+      'card.settings.title': '设置',
+      'card.settings.desc': '区域选择（美 / 欧 / 英）含实时预览：货币、日期、税表、银行字段、薪资 provider、法务条款。另含语言、团队、账单。',
+      'card.integrations.title': '集成',
+      'card.integrations.desc': '6 个分类共 18 个 provider — 银行（Mercury / Stripe / N26 / Brex / Plaid）、薪资、电子签、通信、税务、生产力。已连接 5 个。',
+
+      'footer.brand': 'Northwind · 中小企业办公系统',
+      'footer.version': '原型 v1.0 · 2026-05-31',
+      'footer.signup': '注册',
+      'footer.dashboard': '工作台',
+    }
+  };
+
+  function getLang() { return localStorage.getItem('app-lang') || 'en'; }
+  function setLang(lang) {
+    localStorage.setItem('app-lang', lang);
+    applyI18n();
+    updatePillActive();
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  }
+
+  function applyI18n() {
+    const lang = getLang();
+    const dict = HUB_I18N[lang] || HUB_I18N.en;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (dict[key] !== undefined) el.textContent = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => {
+      const key = el.getAttribute('data-i18n-html');
+      if (dict[key] !== undefined) el.innerHTML = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (dict[key] !== undefined) el.setAttribute('placeholder', dict[key]);
+    });
+  }
+
+  function updatePillActive() {
+    const lang = getLang();
+    document.querySelectorAll('#lang-pill button').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+    });
+  }
+
+  document.querySelectorAll('#lang-pill button').forEach(btn => {
+    btn.addEventListener('click', () => setLang(btn.getAttribute('data-lang')));
+  });
+
+  // Initial paint
+  applyI18n();
+  updatePillActive();
+
+  /* ============================================================
+     Search & filter
+     ============================================================ */
+  const searchInput = document.getElementById('hub-search');
+  const filterBtns = document.querySelectorAll('.hub-filter');
+  const allCards = document.querySelectorAll('[data-page]');
+  const allSections = document.querySelectorAll('[data-section]');
+
+  let activeFilter = 'all';
+  let searchQuery = '';
+
+  function applyFilters() {
+    allCards.forEach(card => {
+      const tags = (card.getAttribute('data-tags') || '').split(/\s+/);
+      const text = (card.querySelector('.page-card-title').textContent + ' ' +
+                    card.querySelector('.page-card-desc').textContent).toLowerCase();
+
+      let visible = true;
+      if (activeFilter === 'agent' && !tags.includes('agent')) visible = false;
+      if (activeFilter === 'new' && !tags.includes('new')) visible = false;
+      if (activeFilter === 'entry' && !tags.includes('entry')) visible = false;
+      if (activeFilter === 'detail' && !tags.includes('detail')) visible = false;
+      if (searchQuery && !text.includes(searchQuery.toLowerCase())) visible = false;
+
+      card.style.display = visible ? '' : 'none';
+    });
+
+    allSections.forEach(sec => {
+      const visibleCards = sec.querySelectorAll('[data-page]:not([style*="none"])');
+      sec.style.display = visibleCards.length === 0 ? 'none' : '';
+    });
+  }
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.getAttribute('data-filter');
+      applyFilters();
+    });
+  });
+
+  searchInput.addEventListener('input', e => {
+    searchQuery = e.target.value;
+    applyFilters();
+  });
+</script>
+
+</body>
+</html>

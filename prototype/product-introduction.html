@@ -1,0 +1,1891 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Northwind · 产品介绍</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'PingFang SC', 'Helvetica Neue', -apple-system, sans-serif;
+      font-size: var(--fs-md);
+      color: var(--fg-0);
+      background: var(--bg-0);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.7;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(1100px circle at 10% 0%, hsla(248,75%,68%,0.08), transparent 50%),
+        radial-gradient(900px circle at 90% 100%, hsla(280,70%,60%,0.05), transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ============================================================
+       TOP NAV
+       ============================================================ */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8,9,10,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-1);
+    }
+    .top-nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--s-3) var(--s-8);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      font-weight: var(--fw-semibold);
+      font-size: var(--fs-md);
+    }
+    .brand-mark {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, var(--accent), hsl(280,70%,60%));
+      border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: var(--fw-bold); font-size: 12px;
+    }
+    .brand-sub {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-left: var(--s-2);
+      padding-left: var(--s-2);
+      border-left: 1px solid var(--border-2);
+    }
+    .nav-links { display: flex; gap: var(--s-2); align-items: center; }
+    .nav-link {
+      padding: 6px 12px;
+      font-size: var(--fs-sm);
+      color: var(--fg-2);
+      border-radius: var(--r-md);
+      transition: all var(--t-fast);
+      text-decoration: none;
+    }
+    .nav-link:hover { color: var(--fg-0); background: var(--bg-2); text-decoration: none; }
+    .nav-cta {
+      padding: 7px 14px;
+      background: var(--accent);
+      color: white;
+      border-radius: var(--r-md);
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-medium);
+      text-decoration: none;
+    }
+    .nav-cta:hover { background: var(--accent-hover); text-decoration: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 var(--s-8);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ============================================================
+       HERO
+       ============================================================ */
+    .hero {
+      padding: var(--s-20) 0 var(--s-16);
+      text-align: center;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--r-full);
+      color: var(--accent);
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-semibold);
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-6);
+    }
+    .hero-eyebrow svg { width: 11px; height: 11px; }
+    .hero-title {
+      font-family: 'Noto Serif SC', 'Songti SC', serif;
+      font-weight: 500;
+      font-size: 64px;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0 auto var(--s-5);
+      max-width: 900px;
+    }
+    .hero-title em {
+      color: var(--accent);
+      font-style: normal;
+    }
+    .hero-sub {
+      font-size: var(--fs-xl);
+      color: var(--fg-1);
+      max-width: 720px;
+      margin: 0 auto var(--s-8);
+      line-height: 1.7;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: var(--s-8);
+      flex-wrap: wrap;
+      padding-top: var(--s-8);
+      border-top: 1px solid var(--border-1);
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .hero-stat {
+      text-align: center;
+    }
+    .hero-stat-num {
+      font-size: var(--fs-3xl);
+      font-weight: var(--fw-semibold);
+      font-feature-settings: 'tnum';
+      letter-spacing: -0.02em;
+      color: var(--fg-0);
+    }
+    .hero-stat-num small {
+      font-size: var(--fs-md);
+      color: var(--fg-2);
+      font-weight: var(--fw-medium);
+      margin-left: 4px;
+      letter-spacing: 0;
+    }
+    .hero-stat-label {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 6px;
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: var(--s-3);
+      margin: var(--s-8) 0 0;
+    }
+    .btn-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 11px 22px;
+      border-radius: var(--r-md);
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+      text-decoration: none;
+      transition: all var(--t-fast);
+    }
+    .btn-hero-primary {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 4px 16px hsla(248,75%,68%,0.3);
+    }
+    .btn-hero-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+    .btn-hero-ghost {
+      background: var(--bg-1);
+      color: var(--fg-0);
+      border: 1px solid var(--border-2);
+    }
+    .btn-hero-ghost:hover {
+      background: var(--bg-2);
+      text-decoration: none;
+    }
+
+    /* ============================================================
+       SECTION
+       ============================================================ */
+    section {
+      padding: var(--s-16) 0;
+      border-top: 1px solid var(--border-1);
+    }
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--fs-xs);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: var(--fw-semibold);
+      margin-bottom: var(--s-3);
+    }
+    .section-eyebrow::before {
+      content: ''; width: 16px; height: 1px; background: var(--accent);
+    }
+    h2 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 40px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      margin: 0 0 var(--s-4);
+    }
+    h2 em { color: var(--accent); font-style: normal; }
+    .section-intro {
+      font-size: var(--fs-lg);
+      color: var(--fg-1);
+      max-width: 760px;
+      line-height: 1.75;
+      margin-bottom: var(--s-8);
+    }
+    h3 {
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.01em;
+      margin: var(--s-8) 0 var(--s-4);
+    }
+    p { margin: 0 0 var(--s-4); color: var(--fg-1); line-height: 1.75; }
+    p strong { color: var(--fg-0); font-weight: var(--fw-semibold); }
+
+    /* ============================================================
+       3 INSIGHTS
+       ============================================================ */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s-4);
+      margin-top: var(--s-6);
+    }
+    .insight-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      padding: var(--s-6);
+      position: relative;
+      overflow: hidden;
+    }
+    .insight-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), hsl(280,70%,65%));
+      opacity: 0.7;
+    }
+    .insight-num {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 38px;
+      color: var(--accent);
+      font-weight: 600;
+      line-height: 1;
+      margin-bottom: var(--s-4);
+    }
+    .insight-title {
+      font-size: var(--fs-xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.01em;
+      margin-bottom: var(--s-3);
+    }
+    .insight-desc {
+      font-size: var(--fs-md);
+      color: var(--fg-1);
+      line-height: 1.75;
+    }
+    .tool-tag {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      margin: 0 1px 0 2px;
+      font-weight: var(--fw-medium);
+      letter-spacing: 0.02em;
+      vertical-align: 2px;
+      font-family: 'Inter', sans-serif;
+    }
+    .tool-tag.hr      { background: hsla(200,60%,50%,0.15); color: hsl(200,60%,75%); }
+    .tool-tag.finance { background: hsla(150,55%,55%,0.15); color: hsl(150,55%,65%); }
+    .tool-tag.tax     { background: hsla(38,90%,55%,0.15); color: hsl(38,90%,70%); }
+    .tool-tag.legal   { background: hsla(270,70%,68%,0.18); color: hsl(270,70%,80%); }
+    .tool-tag.sales   { background: hsla(220,70%,55%,0.18); color: hsl(220,80%,75%); }
+    .tool-tag.cs      { background: hsla(0,70%,60%,0.15); color: hsl(0,70%,75%); }
+    .tool-tag.misc    { background: var(--bg-3); color: var(--fg-2); }
+
+    /* ============================================================
+       VS TABLE
+       ============================================================ */
+    .vs-table {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      margin-top: var(--s-6);
+    }
+    .vs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border-1);
+    }
+    .vs-row:last-child { border-bottom: none; }
+    .vs-cell {
+      padding: var(--s-5) var(--s-6);
+    }
+    .vs-cell:first-child {
+      background: hsla(0,0%,15%,0.5);
+      border-right: 1px solid var(--border-1);
+    }
+    .vs-label {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      font-weight: var(--fw-semibold);
+    }
+    .vs-cell:first-child .vs-label { color: var(--red); }
+    .vs-cell:last-child .vs-label { color: var(--green); }
+    .vs-text {
+      font-size: var(--fs-md);
+      color: var(--fg-0);
+      line-height: 1.65;
+    }
+    .vs-text strong { color: var(--fg-0); font-weight: var(--fw-semibold); }
+
+    /* ============================================================
+       ARCHITECTURE
+       ============================================================ */
+    .arch {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      padding: var(--s-6);
+      margin: var(--s-6) 0;
+    }
+    .arch-layer {
+      padding: var(--s-4) var(--s-5);
+      border-radius: var(--r-md);
+      margin-bottom: var(--s-2);
+    }
+    .arch-layer:last-child { margin-bottom: 0; }
+    .arch-layer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--s-3);
+    }
+    .arch-layer-name {
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+    }
+    .arch-layer-tag {
+      font-size: var(--fs-xs);
+      font-family: var(--font-mono);
+      color: var(--fg-2);
+    }
+    .arch-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .arch-pill {
+      padding: 5px 12px;
+      background: var(--bg-2);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-sm);
+      font-size: var(--fs-sm);
+      color: var(--fg-1);
+    }
+    .arch-layer.intel {
+      background: linear-gradient(135deg, hsla(248,75%,68%,0.08), transparent);
+      border: 1px solid var(--accent-border);
+    }
+    .arch-layer.intel .arch-layer-name { color: var(--accent); }
+    .arch-layer.intel .arch-pill {
+      background: var(--accent-bg);
+      border-color: var(--accent-border);
+      color: var(--accent);
+      font-weight: var(--fw-medium);
+    }
+    .arch-layer.module {
+      background: hsla(150,55%,55%,0.04);
+      border: 1px solid hsla(150,55%,55%,0.2);
+    }
+    .arch-layer.module .arch-layer-name { color: var(--green); }
+    .arch-layer.data {
+      background: hsla(38,90%,60%,0.04);
+      border: 1px solid hsla(38,90%,60%,0.2);
+    }
+    .arch-layer.data .arch-layer-name { color: var(--amber); }
+    .arch-arrow {
+      text-align: center;
+      color: var(--fg-3);
+      font-size: var(--fs-xs);
+      padding: 4px 0;
+    }
+    .arch-side {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s-3);
+      margin-top: var(--s-5);
+    }
+    .arch-horizontal {
+      background: var(--bg-2);
+      border: 1px solid var(--border-1);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--r-md);
+      padding: var(--s-3) var(--s-4);
+    }
+    .arch-horizontal-name {
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+      margin-bottom: 4px;
+    }
+    .arch-horizontal-desc {
+      font-size: var(--fs-sm);
+      color: var(--fg-2);
+      line-height: 1.6;
+    }
+
+    /* ============================================================
+       MODULE CARDS
+       ============================================================ */
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--s-5);
+      margin-top: var(--s-6);
+    }
+    .module-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all var(--t-normal) var(--ease-out);
+    }
+    .module-card:hover {
+      border-color: var(--accent-border);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px hsla(248,75%,68%,0.1);
+    }
+    .module-card-thumb {
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-1);
+      position: relative;
+      background: var(--bg-0);
+    }
+    .module-card-thumb img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: top left;
+      filter: brightness(0.92);
+    }
+    .module-card:hover .module-card-thumb img { filter: brightness(1); }
+    .module-card-body {
+      padding: var(--s-5);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .module-head {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      margin-bottom: var(--s-3);
+    }
+    .module-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .module-icon svg { width: 18px; height: 18px; }
+    .module-name {
+      font-size: var(--fs-xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.01em;
+    }
+    .module-tagline {
+      font-size: var(--fs-sm);
+      color: var(--fg-2);
+      margin-top: 2px;
+    }
+    .module-features {
+      margin: var(--s-3) 0;
+      list-style: none;
+      padding: 0;
+    }
+    .module-features li {
+      font-size: var(--fs-sm);
+      color: var(--fg-1);
+      padding: 5px 0 5px 22px;
+      position: relative;
+      line-height: 1.6;
+    }
+    .module-features li::before {
+      content: '';
+      position: absolute;
+      left: 6px; top: 13px;
+      width: 6px; height: 6px;
+      border-radius: var(--r-full);
+      background: var(--accent);
+    }
+    .module-ai-callout {
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--r-md);
+      padding: var(--s-3) var(--s-4);
+      margin-top: var(--s-3);
+      font-size: var(--fs-sm);
+      color: var(--fg-1);
+      line-height: 1.6;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .module-ai-callout strong { color: var(--accent); }
+    .module-ai-callout svg {
+      width: 14px; height: 14px;
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+    .module-links {
+      display: flex;
+      gap: var(--s-2);
+      margin-top: var(--s-4);
+      padding-top: var(--s-3);
+      border-top: 1px solid var(--border-1);
+      flex-wrap: wrap;
+    }
+    .module-link {
+      font-size: var(--fs-xs);
+      padding: 4px 10px;
+      background: var(--bg-2);
+      border: 1px solid var(--border-1);
+      color: var(--fg-1);
+      border-radius: var(--r-sm);
+      text-decoration: none;
+      transition: all var(--t-fast);
+    }
+    .module-link:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* ============================================================
+       AI ABILITY SHOWCASE
+       ============================================================ */
+    .ai-showcase {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s-5);
+      margin-top: var(--s-6);
+      align-items: start;
+    }
+    .ai-feature {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+    }
+    .ai-feature-thumb {
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-1);
+      background: var(--bg-0);
+      position: relative;
+    }
+    .ai-feature-thumb img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: top left;
+    }
+    .ai-feature-thumb-badge {
+      position: absolute;
+      top: var(--s-3); right: var(--s-3);
+      padding: 4px 10px;
+      background: linear-gradient(135deg, var(--accent), hsl(280,70%,60%));
+      color: white;
+      border-radius: var(--r-sm);
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-semibold);
+      letter-spacing: 0.05em;
+      box-shadow: 0 0 12px hsla(248,75%,68%,0.4);
+    }
+    .ai-feature-body { padding: var(--s-5); }
+    .ai-feature-head {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      margin-bottom: var(--s-3);
+    }
+    .ai-feature-spark {
+      width: 32px; height: 32px;
+      border-radius: var(--r-md);
+      background: linear-gradient(135deg, var(--accent), hsl(280,70%,60%));
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 16px hsla(248,75%,68%,0.4);
+    }
+    .ai-feature-spark svg { width: 16px; height: 16px; color: white; }
+    .ai-feature-title {
+      font-size: var(--fs-xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.01em;
+    }
+    .ai-feature-sub {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-top: 2px;
+    }
+    .ai-feature-desc {
+      font-size: var(--fs-md);
+      color: var(--fg-1);
+      line-height: 1.7;
+      margin: var(--s-3) 0;
+    }
+    .ai-feature-bullets {
+      list-style: none;
+      padding: 0;
+      margin: var(--s-3) 0 0;
+    }
+    .ai-feature-bullets li {
+      font-size: var(--fs-sm);
+      color: var(--fg-1);
+      padding: 5px 0 5px 22px;
+      position: relative;
+      line-height: 1.6;
+    }
+    .ai-feature-bullets li::before {
+      content: '✦';
+      position: absolute;
+      left: 0; top: 5px;
+      color: var(--accent);
+      font-size: 11px;
+    }
+
+    /* ============================================================
+       AGENTS GRID
+       ============================================================ */
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--s-4);
+      margin-top: var(--s-6);
+    }
+    .agent-row {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      padding: var(--s-5);
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: var(--s-4);
+      position: relative;
+      overflow: hidden;
+    }
+    .agent-row::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), hsl(280,70%,65%));
+      opacity: 0.6;
+    }
+    .agent-row.featured::before { opacity: 1; height: 3px; }
+    .agent-row.featured {
+      grid-column: span 2;
+      background: linear-gradient(135deg, hsla(248,75%,68%,0.06), transparent 70%);
+      border-color: var(--accent-border);
+    }
+    .agent-avatar {
+      width: 48px; height: 48px;
+      border-radius: var(--r-md);
+      background: linear-gradient(135deg, var(--accent), hsl(280,70%,60%));
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 16px hsla(248,75%,68%,0.3);
+    }
+    .agent-avatar svg { width: 22px; height: 22px; color: white; }
+    .agent-info { min-width: 0; }
+    .agent-id {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      color: var(--fg-3);
+      margin-bottom: 2px;
+      letter-spacing: 0.05em;
+    }
+    .agent-name {
+      font-size: var(--fs-lg);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.01em;
+    }
+    .agent-role {
+      font-size: var(--fs-sm);
+      color: var(--fg-1);
+      line-height: 1.65;
+      margin-top: 6px;
+    }
+    .agent-meta {
+      display: flex;
+      gap: var(--s-3);
+      margin-top: var(--s-3);
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      flex-wrap: wrap;
+    }
+    .agent-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .agent-meta-item strong { color: var(--fg-1); font-family: var(--font-mono); }
+    .agent-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: var(--s-3);
+      font-size: var(--fs-sm);
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .agent-link svg { width: 11px; height: 11px; }
+
+    /* Governance principles */
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--s-3);
+      margin-top: var(--s-5);
+    }
+    .principle-mini {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-md);
+      padding: var(--s-4);
+      text-align: center;
+    }
+    .principle-mini-name {
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .principle-mini-desc {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      line-height: 1.6;
+    }
+
+    /* ============================================================
+       HIGHLIGHTS GRID
+       ============================================================ */
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--s-3);
+      margin-top: var(--s-6);
+    }
+    .highlight-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-md);
+      padding: var(--s-4) var(--s-5);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: var(--s-3);
+    }
+    .highlight-num {
+      font-family: var(--font-mono);
+      font-size: var(--fs-lg);
+      font-weight: var(--fw-bold);
+      color: var(--accent);
+      letter-spacing: -0.02em;
+      padding-top: 2px;
+    }
+    .highlight-body { min-width: 0; }
+    .highlight-title {
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+    .highlight-desc {
+      font-size: var(--fs-sm);
+      color: var(--fg-2);
+      line-height: 1.65;
+    }
+    .highlight-desc strong { color: var(--fg-1); }
+
+    /* ============================================================
+       TOUR
+       ============================================================ */
+    .tour-section {
+      background: linear-gradient(135deg, hsla(248,75%,68%,0.06), transparent 70%);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--r-xl);
+      padding: var(--s-8);
+      margin: var(--s-8) 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .tour-section::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), hsl(280,70%,65%), var(--accent), transparent);
+      background-size: 200% 100%;
+      animation: shimmer 5s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      0%, 100% { background-position: 0% 0%; }
+      50% { background-position: 200% 0%; }
+    }
+    .tour-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: var(--s-4);
+      margin-bottom: var(--s-6);
+    }
+    .tour-title {
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-semibold);
+      margin: 0 0 6px;
+    }
+    .tour-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s-3);
+    }
+    .tour-step {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-md);
+      padding: var(--s-4);
+      text-decoration: none;
+      transition: all var(--t-fast);
+      display: block;
+    }
+    .tour-step:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      text-decoration: none;
+      background: var(--bg-2);
+    }
+    .tour-step-num {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      color: var(--accent);
+      font-weight: var(--fw-bold);
+      letter-spacing: 0.06em;
+      margin-bottom: var(--s-2);
+    }
+    .tour-step-title {
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+    .tour-step-tag {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+    }
+    .tour-step-tag.ai { color: var(--accent); }
+
+    /* Footer */
+    footer {
+      padding: var(--s-8) 0;
+      border-top: 1px solid var(--border-1);
+      font-size: var(--fs-sm);
+      color: var(--fg-2);
+      text-align: center;
+    }
+    footer a { color: var(--accent); margin: 0 var(--s-2); }
+
+    /* Responsive */
+    @media (max-width: 880px) {
+      .insights-grid, .module-grid, .ai-showcase, .agents-grid, .highlights-grid, .arch-side {
+        grid-template-columns: 1fr;
+      }
+      .principles-grid { grid-template-columns: repeat(2, 1fr); }
+      .tour-steps { grid-template-columns: repeat(2, 1fr); }
+      .vs-row { grid-template-columns: 1fr; }
+      .vs-cell:first-child { border-right: none; border-bottom: 1px solid var(--border-1); }
+      .hero-title { font-size: 40px; }
+      h2 { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     TOP NAV
+     ============================================================ -->
+<header class="top-nav">
+  <div class="top-nav-inner">
+    <div style="display:flex;align-items:center;">
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        Northwind
+      </div>
+      <span class="brand-sub">产品介绍 · v1.0</span>
+    </div>
+    <nav class="nav-links">
+      <a class="nav-link" href="#philosophy">设计思路</a>
+      <a class="nav-link" href="#architecture">产品架构</a>
+      <a class="nav-link" href="#modules">业务模块</a>
+      <a class="nav-link" href="#ai">AI 能力</a>
+      <a class="nav-link" href="#agents">Agent 设计</a>
+      <a class="nav-link" href="agent-design.html">技术规格</a>
+      <a class="nav-cta" href="index.html">查看 Demo →</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- ============================================================
+       HERO
+       ============================================================ -->
+  <section class="hero" style="border-top:none;">
+    <div class="hero-eyebrow">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+      AI-native 中小企业办公中枢
+    </div>
+    <h1 class="hero-title">把<em>八个 SaaS</em> 收进一个工作空间，<br>让 AI 替老板看着公司的大小事</h1>
+    <p class="hero-sub">
+      面向欧美 5–50 人创业团队和工作室。HR、Finance、Tax、Legal、Sales、Customer Support 六大模块共享一份数据，预置美国 / 欧盟 / 英国三套合规模板，7 个 AI Agent 跨模块协同工作。
+    </p>
+
+    <div class="hero-actions">
+      <a class="btn-hero btn-hero-primary" href="index.html">
+        进入 Demo
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+      </a>
+      <a class="btn-hero btn-hero-ghost" href="#modules">先看模块说明</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">25<small>页面</small></div>
+        <div class="hero-stat-label">高保真原型</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">6<small>模块</small></div>
+        <div class="hero-stat-label">业务覆盖</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">7<small>个</small></div>
+        <div class="hero-stat-label">AI Agent</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">3<small>区域</small></div>
+        <div class="hero-stat-label">US / EU / UK</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">2<small>语言</small></div>
+        <div class="hero-stat-label">中 / 英</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       1 · 设计思路
+       ============================================================ -->
+  <section id="philosophy">
+    <div class="section-eyebrow">01 · Design Philosophy</div>
+    <h2><em>三个洞察</em>决定了我们做什么、不做什么</h2>
+    <p class="section-intro">
+      产品不是从 "做一个更好的 X" 开始，是从对真实痛点的洞察开始。我们调研了 30 多家欧美 5–20 人 startup 的工具栈和工作流后，提炼出三个非显而易见的判断——这三个判断决定了 Northwind 的形态。
+    </p>
+
+    <div class="insights-grid">
+
+      <div class="insight-card">
+        <div class="insight-num">01</div>
+        <div class="insight-title">老板付的不是订阅费<br>是注意力税</div>
+        <div class="insight-desc">
+          创业老板平均同时用 <strong>9 个核心 SaaS</strong>：Gusto<span class="tool-tag hr">人力</span> + QuickBooks<span class="tool-tag finance">财务</span> + Mercury<span class="tool-tag finance">财务</span> + Stripe<span class="tool-tag finance">财务</span> + DocuSign<span class="tool-tag legal">法务</span> + HubSpot<span class="tool-tag sales">销售</span> + Intercom<span class="tool-tag cs">客服</span> + Notion<span class="tool-tag misc">协作</span> + Linear<span class="tool-tag misc">协作</span>。每月 $2,400 不算贵，<strong>真正的成本是 founder 一天切换 8 次 mental model + 30 分钟做"工具间数据同步"</strong>——这才是被偷走的最贵资源。
+        </div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-num">02</div>
+        <div class="insight-title">跨境合规黑洞<br>是产品的护城河</div>
+        <div class="insight-desc">
+          5 人 startup 常见配置：美国注册 + 员工分布在德国、荷兰、葡萄牙、印度。这套配置在 Gusto 上炸（美国专精），用 Deel 又对不上 QuickBooks。<strong>所有"国际化"SaaS 都把合规做成 dropdown，但 W-2 / VAT / PAYE 是完全不同的法律实体</strong>——架构上做对的人很少。
+        </div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-num">03</div>
+        <div class="insight-title">AI 不应该是聊天框<br>应该是知情同事</div>
+        <div class="insight-desc">
+          2024–2025 大部分 SaaS 加的 "AI Sidebar" 用户不爱用。原因不是不喜欢 AI，是这些 sidebar <strong>不知道公司的事</strong>——能答 "什么是 Form 941"（ChatGPT 也能），但答不了 "我们今天 Form 941 进度怎么样"。<strong>好的 AI 同事必须 grounded / cited / proactive / reversible</strong>。
+        </div>
+      </div>
+
+    </div>
+
+    <h3>vs 现有方案 · 5 个核心差异</h3>
+
+    <div class="vs-table">
+      <div class="vs-row">
+        <div class="vs-cell">
+          <div class="vs-label">现状痛点</div>
+          <div class="vs-text">老板在 8 个工具间切换，数据对不上，每天 30–60 分钟做工具同步</div>
+        </div>
+        <div class="vs-cell">
+          <div class="vs-label">Northwind 解法</div>
+          <div class="vs-text"><strong>一份数据 6 模块共享</strong>。员工签合同 → HR 自动建档 → Finance 拉薪资 → Tax 列入 Form 941</div>
+        </div>
+      </div>
+      <div class="vs-row">
+        <div class="vs-cell">
+          <div class="vs-label">现状痛点</div>
+          <div class="vs-text">美国工具不懂欧盟合规，反之亦然，跨境团队工具栈分裂</div>
+        </div>
+        <div class="vs-cell">
+          <div class="vs-label">Northwind 解法</div>
+          <div class="vs-text"><strong>本地化插槽</strong>。US / EU / UK 三套税表、合同模板、银行字段、薪资 provider 即开即用</div>
+        </div>
+      </div>
+      <div class="vs-row">
+        <div class="vs-cell">
+          <div class="vs-label">现状痛点</div>
+          <div class="vs-text">Enterprise 工具学习曲线陡，要养 IT 团队 + 找 implementation consultant</div>
+        </div>
+        <div class="vs-cell">
+          <div class="vs-label">Northwind 解法</div>
+          <div class="vs-text"><strong>老板自助上手</strong>。5 步 wizard 完成区域 + 银行 + 模板 wiring，30 分钟开始用</div>
+        </div>
+      </div>
+      <div class="vs-row">
+        <div class="vs-cell">
+          <div class="vs-label">现状痛点</div>
+          <div class="vs-text">出海中国团队的工具栈是英文 SaaS + 中文运营，沟通成本高</div>
+        </div>
+        <div class="vs-cell">
+          <div class="vs-label">Northwind 解法</div>
+          <div class="vs-text"><strong>全栈中英双语</strong>。界面、Agent 简报、合同摘要可在 EN ↔ ZH 之间切换</div>
+        </div>
+      </div>
+      <div class="vs-row">
+        <div class="vs-cell">
+          <div class="vs-label">现状痛点</div>
+          <div class="vs-text">AI 工具是单点助手，不知道公司上下文，幻觉率高</div>
+        </div>
+        <div class="vs-cell">
+          <div class="vs-label">Northwind 解法</div>
+          <div class="vs-text"><strong>跨模块 Agent</strong>。客服 Agent 知道这个 ticket 来自 Enterprise 客户、上月 MRR $14K、当前 SLA 剩 12 分钟</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       2 · 产品架构
+       ============================================================ -->
+  <section id="architecture">
+    <div class="section-eyebrow">02 · Architecture</div>
+    <h2>三层结构 + 三个横切能力</h2>
+    <p class="section-intro">
+      产品架构反映产品哲学。<strong>数据层是单一真理源</strong>——所有模块读同一份 Customer，不存在 "HubSpot 里的 customer 和 QuickBooks 里的 customer 谁覆盖谁"。<strong>模块层是 UX 视角切分</strong>——同一份数据不同视角。<strong>智能层 grounded 在数据层</strong>——Agent 看到的和你点击进入页面看到的是一份数据。
+    </p>
+
+    <div class="arch">
+      <!-- Intelligence Layer -->
+      <div class="arch-layer intel">
+        <div class="arch-layer-head">
+          <div class="arch-layer-name">智能层 · 7 个 Agent + Orchestrator</div>
+          <div class="arch-layer-tag">Intelligence</div>
+        </div>
+        <div class="arch-pills">
+          <span class="arch-pill">HR Concierge</span>
+          <span class="arch-pill">Finance Reconciler</span>
+          <span class="arch-pill">Tax Compliance</span>
+          <span class="arch-pill">Legal Redliner</span>
+          <span class="arch-pill">Sales Coach</span>
+          <span class="arch-pill">Customer Concierge</span>
+          <span class="arch-pill" style="background:linear-gradient(135deg,var(--accent),hsl(280,70%,60%));color:white;">⭐ Northwind Concierge</span>
+        </div>
+      </div>
+
+      <div class="arch-arrow">↕ 通过 tool 调用 + 结构化输出</div>
+
+      <!-- Module Layer -->
+      <div class="arch-layer module">
+        <div class="arch-layer-head">
+          <div class="arch-layer-name">模块层 · 6 个业务模块 + Dashboard + Settings</div>
+          <div class="arch-layer-tag">Module APIs</div>
+        </div>
+        <div class="arch-pills">
+          <span class="arch-pill">HR · 人力</span>
+          <span class="arch-pill">Finance · 财务</span>
+          <span class="arch-pill">Tax · 税务</span>
+          <span class="arch-pill">Legal · 法务</span>
+          <span class="arch-pill">Sales · 销售</span>
+          <span class="arch-pill">CS · 客服</span>
+          <span class="arch-pill">Dashboard</span>
+          <span class="arch-pill">Settings</span>
+        </div>
+      </div>
+
+      <div class="arch-arrow">↕ 通过 workspace_id 做行级隔离</div>
+
+      <!-- Data Layer -->
+      <div class="arch-layer data">
+        <div class="arch-layer-head">
+          <div class="arch-layer-name">数据层 · Workspace 共享真理源</div>
+          <div class="arch-layer-tag">Single Source of Truth</div>
+        </div>
+        <div class="arch-pills">
+          <span class="arch-pill">PostgreSQL (workspace_id RLS)</span>
+          <span class="arch-pill">S3/R2 文档存储</span>
+          <span class="arch-pill">Redis 缓存 + 队列</span>
+          <span class="arch-pill">向量库 (embeddings)</span>
+          <span class="arch-pill">audit_log</span>
+        </div>
+      </div>
+
+      <!-- Horizontal capabilities -->
+      <div class="arch-side">
+        <div class="arch-horizontal">
+          <div class="arch-horizontal-name">横切 1 · 本地化插槽</div>
+          <div class="arch-horizontal-desc">Region 是 first-class concept，所有金额/日期/税表/合同字段渲染时走 region resolver。US ↔ EU ↔ UK 一键切换全栈生效。</div>
+        </div>
+        <div class="arch-horizontal">
+          <div class="arch-horizontal-name">横切 2 · 中英双语 i18n</div>
+          <div class="arch-horizontal-desc">用户级语言偏好（不是 workspace 级），同一家美国公司的中国 GM 可以用中文，US founder 用英文。</div>
+        </div>
+        <div class="arch-horizontal">
+          <div class="arch-horizontal-name">横切 3 · 集成层</div>
+          <div class="arch-horizontal-desc">12+ 个 provider：Mercury / Stripe / N26 / Brex 银行 · Gusto / Deel / PayFit 薪资 · DocuSign · Slack。MVP 阶段以"读"为主。</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>关键架构决策</h3>
+    <p>
+      <strong>为什么 Agent 不直接访问数据库？</strong> 所有 Agent 都通过模块 API，模块 API 强制 <code style="font-family:var(--font-mono);background:var(--bg-2);padding:1px 6px;border-radius:3px;">workspace_id</code> 行级隔离。这意味着即使 LLM 幻觉、即使 prompt 注入攻击，<strong>跨 workspace 数据泄漏在架构上不可能发生</strong>。
+    </p>
+    <p>
+      <strong>为什么做 7 个模块 Agent 而不是一个超级 Agent？</strong> 单体 Agent 会出现：(a) 权限蔓延（任何工具都能调）(b) 上下文爆炸 (c) 故障半径大 (d) 难以专项优化。模块化让每个 Agent 的 tool scope 是必要最小集——Finance Agent 调不到 HR 的 create_employee。
+    </p>
+  </section>
+
+  <!-- ============================================================
+       3 · 六大业务模块
+       ============================================================ -->
+  <section id="modules">
+    <div class="section-eyebrow">03 · Functional Modules</div>
+    <h2>六大业务模块 · <em>覆盖 SMB 日常 90%</em> 的运营场景</h2>
+    <p class="section-intro">
+      每个模块解决一类创业老板每周/每月反复要做的事。模块之间不是孤岛——数据在底层共享，AI 在跨模块编排。下面是每个模块的核心功能 + AI 介入点 + 进入对应 demo 的入口。
+    </p>
+
+    <div class="module-grid">
+
+      <!-- HR -->
+      <div class="module-card">
+        <div class="module-card-thumb">
+          <img src="_screenshots/p2-hr-employees.png" alt="HR" loading="lazy">
+        </div>
+        <div class="module-card-body">
+          <div class="module-head">
+            <div class="module-icon" style="background:hsla(200,60%,50%,0.15);color:hsl(200,60%,70%);">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 14c0-2.5 2.2-4.5 5-4.5s5 2 5 4.5"/></svg>
+            </div>
+            <div>
+              <div class="module-name">HR · 人力</div>
+              <div class="module-tagline">花名册 · 入职流程 · 薪酬 · 假期</div>
+            </div>
+          </div>
+          <ul class="module-features">
+            <li>员工花名册：状态、部门、地点、薪酬一览</li>
+            <li>入职 23 任务自动编排（4 区段：文件 / 权限 / 介绍 / 首周）</li>
+            <li>单员工 360°：关联 Legal 合同 + Finance 工资 + Tax 表单 + 假期记录</li>
+            <li>按 region 智能预填：US Full-time 23 项 / EU 19 项 / Contractor 10 项</li>
+          </ul>
+          <div class="module-ai-callout">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+            <div><strong>HR Concierge</strong> · 隐性运行的 Agent。每天 9am 巡检 stuck 任务，自动 @ 卡住的人。Maya 入职 14/23 任务，3 项等候 Sasha 处理设备 — Concierge 已经发提醒。</div>
+          </div>
+          <div class="module-links">
+            <a class="module-link" href="hr-employees.html">员工列表 →</a>
+            <a class="module-link" href="hr-onboarding.html">入职流程 →</a>
+            <a class="module-link" href="hr-employee-detail.html">员工详情 →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Finance -->
+      <div class="module-card">
+        <div class="module-card-thumb">
+          <img src="_screenshots/p2-finance-cashflow.png" alt="Finance" loading="lazy">
+        </div>
+        <div class="module-card-body">
+          <div class="module-head">
+            <div class="module-icon" style="background:hsla(150,55%,45%,0.15);color:hsl(150,55%,65%);">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5l5-2.5L13 5v6L8 13.5 3 11V5z"/><path d="M8 8v5.5M3 5l5 3 5-3"/></svg>
+            </div>
+            <div>
+              <div class="module-name">Finance · 财务</div>
+              <div class="module-tagline">应收 · 应付 · 现金流 · 自动对账</div>
+            </div>
+          </div>
+          <ul class="module-features">
+            <li>应收（Invoices）：发票管理 + Aging 分布 + 单张发票 PDF 预览</li>
+            <li>应付（Bills）：OCR 自动解析邮件附件 + 按金额阈值审批路由</li>
+            <li>现金流：12 个月收支图 + 多账户聚合（Mercury / Stripe / N26 / Brex）</li>
+            <li>跨模块联动：销售 Deal Won → 自动起草 Invoice 草稿</li>
+          </ul>
+          <div class="module-ai-callout">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+            <div><strong>Finance Reconciler</strong> 起草 Initech 催收邮件时，<strong>知道这个客户在 Sales 模块有 $84K 开口 deal</strong>，所以建议"温和催收别推太狠"——这是跨模块 Agent 的差异化所在。</div>
+          </div>
+          <div class="module-links">
+            <a class="module-link" href="finance-invoices.html">发票管理 →</a>
+            <a class="module-link" href="finance-invoice-detail.html">发票详情 + AI →</a>
+            <a class="module-link" href="finance-bills.html">应付管理 →</a>
+            <a class="module-link" href="finance-cashflow.html">现金流 →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tax -->
+      <div class="module-card">
+        <div class="module-card-thumb">
+          <img src="_screenshots/p2-tax-filing-detail.png" alt="Tax" loading="lazy">
+        </div>
+        <div class="module-card-body">
+          <div class="module-head">
+            <div class="module-icon" style="background:hsla(38,90%,55%,0.15);color:hsl(38,90%,65%);">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 5h4M6 8h4M6 11h2.5"/></svg>
+            </div>
+            <div>
+              <div class="module-name">Tax · 税务</div>
+              <div class="module-tagline">申报日历 · 表单编辑器 · 区域本地化</div>
+            </div>
+          </div>
+          <ul class="module-features">
+            <li>申报日历：46 天倒计时 · 季度时间线 · YTD 各税种分项</li>
+            <li>Form 941 / VAT Return / PAYE 编辑器（按 region 自动切表单）</li>
+            <li>合规检查：所有税号、表单状态一屏看完</li>
+            <li>历史申报记录：表格按季度切换，含表单类型 / 状态 / 金额</li>
+          </ul>
+          <div class="module-ai-callout">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+            <div><strong>Tax Compliance Assistant</strong> · 这是产品最高 stakes 的 Agent。Form 941 Q2 已自动填好 4/6 sections，每个数字 cite 数据源（Gusto pay run / W-4 elections / EFTPS deposits），引用 IRS Pub 15 § 3 法规章节。<strong>永远不能自动提交，必须 Owner 签字</strong>。</div>
+          </div>
+          <div class="module-links">
+            <a class="module-link" href="tax-overview.html">税务概览 →</a>
+            <a class="module-link" href="tax-filings.html">申报记录 →</a>
+            <a class="module-link" href="tax-filing-detail.html">Form 941 编辑器 + AI →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Legal -->
+      <div class="module-card">
+        <div class="module-card-thumb">
+          <img src="_screenshots/p2-legal-wizard.png" alt="Legal" loading="lazy">
+        </div>
+        <div class="module-card-body">
+          <div class="module-head">
+            <div class="module-icon" style="background:hsla(270,60%,60%,0.15);color:hsl(270,70%,75%);">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v12M3 5h10M4 5l-1 4a2 2 0 004 0L6 5M12 5l-1 4a2 2 0 004 0l-1-4"/></svg>
+            </div>
+            <div>
+              <div class="module-name">Legal · 法务</div>
+              <div class="module-tagline">合同库 · 模板向导 · AI Redline</div>
+            </div>
+          </div>
+          <ul class="module-features">
+            <li>合同库：47 份生效合同（MSA / NDA / SOW / 雇佣 / 供应商）</li>
+            <li>新合同向导：5 步 wizard 含模板选择 + 字段填充 + AI redline</li>
+            <li>单合同详情：协议方、签署进度、关键条款、版本历史</li>
+            <li>续签提醒：到期前 60/30/7 天自动提醒，含市场价格 benchmark</li>
+          </ul>
+          <div class="module-ai-callout">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+            <div><strong>Legal Redliner</strong> · 对 Pied Piper MSA：标记 14 标准 / 2 偏离 / 1 高风险条款。责任上限被对方从 "12 月 fees" 改为 "$500K" → 标红 + 给反建议 + 对比过去 5 份 MSA 的 benchmark。所有输出都带 "非法律意见" disclaimer。</div>
+          </div>
+          <div class="module-links">
+            <a class="module-link" href="legal-contracts.html">合同库 →</a>
+            <a class="module-link" href="legal-detail.html">合同详情 →</a>
+            <a class="module-link" href="legal-contract-wizard.html">新建合同 + Redliner →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sales -->
+      <div class="module-card">
+        <div class="module-card-thumb">
+          <img src="_screenshots/p2-sales-deal.png" alt="Sales" loading="lazy">
+        </div>
+        <div class="module-card-body">
+          <div class="module-head">
+            <div class="module-icon" style="background:hsla(220,50%,55%,0.15);color:hsl(220,70%,70%);">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12V4M2 12h12M5 9l3-3 2 2 4-4"/></svg>
+            </div>
+            <div>
+              <div class="module-name">Sales · 销售</div>
+              <div class="module-tagline">管道 · CRM 360° · Coach 教练</div>
+            </div>
+          </div>
+          <ul class="module-features">
+            <li>Kanban 管道：31 个 deal 跨 5 阶段（Lead → Won）</li>
+            <li>Customer 360°：LTV $684K · 8 笔 deal · 3 份合同 · 12 张发票</li>
+            <li>Deal 详情：完整时间线 + 邮件追踪 + 联系人状态</li>
+            <li>跨模块：成交 Won 自动触发 Finance 起草发票</li>
+          </ul>
+          <div class="module-ai-callout">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+            <div><strong>Sales Coach</strong> · 对 Initech deal 健康度评分 62（at-risk）。8 个 signal 加权：11 天沉默 + champion 沉默 + 邮件被看 3 次但无回 + <strong>客户在 Finance 模块有逾期发票</strong>。建议给 Bill（champion）发柔和邮件，别推 Peter（决策人）。</div>
+          </div>
+          <div class="module-links">
+            <a class="module-link" href="sales-pipeline.html">销售管道 →</a>
+            <a class="module-link" href="sales-customer.html">客户 360° →</a>
+            <a class="module-link" href="sales-deal-detail.html">Deal 详情 + Coach →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- CS -->
+      <div class="module-card">
+        <div class="module-card-thumb">
+          <img src="_screenshots/p2-cs-ticket.png" alt="CS" loading="lazy">
+        </div>
+        <div class="module-card-body">
+          <div class="module-head">
+            <div class="module-icon" style="background:hsla(0,70%,60%,0.15);color:hsl(0,70%,70%);">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 8a6 6 0 10-12 0v3a1 1 0 001 1h2v-4H3M14 8v3a1 1 0 01-1 1h-2v-4h2"/></svg>
+            </div>
+            <div>
+              <div class="module-name">CS · 客户支持</div>
+              <div class="module-tagline">工单 · 对话 · AI 回复起草</div>
+            </div>
+          </div>
+          <ul class="module-features">
+            <li>工单队列：9 个待处理 · SLA 倒计时 · 多渠道（邮件 / 聊天 / 表单）</li>
+            <li>工单详情：完整对话线程 + 内部 note + 客户上下文 sidebar</li>
+            <li>自动分类 + 自动路由（Eng / Finance / Sales / CS）</li>
+            <li>CSAT 自动收集 + KB 文章关联</li>
+          </ul>
+          <div class="module-ai-callout">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+            <div><strong>Customer Concierge</strong> · 最高频 Agent。对 Globex Safari 工单，AI 起草回复（92% 置信度）cite 5 个数据源：客户 plan ($14.2K MRR) / SLA (12m 剩) / 内部 note (Sasha 2h 前) / KB 文章 / 历史工单 #4787。"Use this draft" 一键填入。</div>
+          </div>
+          <div class="module-links">
+            <a class="module-link" href="cs-tickets.html">工单队列 →</a>
+            <a class="module-link" href="cs-ticket-detail.html">工单详情 + AI →</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       4 · AI 能力展现
+       ============================================================ -->
+  <section id="ai">
+    <div class="section-eyebrow">04 · AI Capabilities</div>
+    <h2>AI 不是聊天框 · 是<em>跨模块知情</em>的同事</h2>
+    <p class="section-intro">
+      工作台（Dashboard）是 AI 能力的集中体现。它不是被动等你问问题，而是<strong>主动早间简报</strong> + <strong>跨模块问答</strong> + <strong>月报自动起草</strong>三位一体。下面是三个最能代表"AI 同事"形态的功能。
+    </p>
+
+    <div class="ai-showcase">
+
+      <!-- Briefing -->
+      <div class="ai-feature">
+        <div class="ai-feature-thumb">
+          <img src="_screenshots/p2-dashboard.png" alt="Concierge Briefing" loading="lazy">
+          <div class="ai-feature-thumb-badge">主动洞察</div>
+        </div>
+        <div class="ai-feature-body">
+          <div class="ai-feature-head">
+            <div class="ai-feature-spark">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+            </div>
+            <div>
+              <div class="ai-feature-title">Concierge 早间简报</div>
+              <div class="ai-feature-sub">每天 7:42 自动合成 · 6 模块跨模块洞察</div>
+            </div>
+          </div>
+          <div class="ai-feature-desc">
+            老板早上打开 Dashboard，不是看一堆数字让自己消化——是看 Concierge 已经合成好的 <strong>3-4 条 cross-module 洞察</strong>，每条都 cite 数据源。
+          </div>
+          <ul class="ai-feature-bullets">
+            <li><strong>3 件事需要你今天处理</strong>：Acme MSA 待签 (Legal) + Form 941 review (Tax) + Globex 紧急工单 (CS) — 已起草回复</li>
+            <li><strong>管道预测更新</strong>：Initech 进入 Negotiation → Q2 加权预测 $284K (+$62K)</li>
+            <li><strong>我已起草 Form 941 给 Simone</strong>：填了 4/6 sections，flag Q/Q +18% 异常（2 个新员工 mid-quarter）</li>
+            <li><strong>WeWork 续签窗口 62 天后</strong>：基于柏林市场行情，可议价 –8%（~$7,900/yr 省）</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Chat -->
+      <div class="ai-feature">
+        <div class="ai-feature-thumb">
+          <img src="_screenshots/p5-chat-runway.png" alt="Concierge Chat" loading="lazy">
+          <div class="ai-feature-thumb-badge">智能问答</div>
+        </div>
+        <div class="ai-feature-body">
+          <div class="ai-feature-head">
+            <div class="ai-feature-spark">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>
+            </div>
+            <div>
+              <div class="ai-feature-title">Ask Concierge · 跨模块问答</div>
+              <div class="ai-feature-sub">⌘K 快捷键唤起 · 5 个预置问答路径</div>
+            </div>
+          </div>
+          <div class="ai-feature-desc">
+            老板的问题往往跨多个模块。"招 3 个工程师 runway 还剩多久" 同时需要 Finance（现金/burn）+ HR（薪资）+ Tax（FICA）+ Sales（管道）数据。Concierge fan-out 并行调用 4 个 Agent 后合成答案。
+          </div>
+          <ul class="ai-feature-bullets">
+            <li><strong>How much runway if I hire 3 engineers?</strong> → 14.2 → 9.7 月 + 两条路径建议</li>
+            <li><strong>Which customers at churn risk?</strong> → 3 客户高/中/低 colored bars</li>
+            <li><strong>What's overdue everywhere?</strong> → 全模块逾期 table 汇总</li>
+            <li><strong>Show me Maya's onboarding status</strong> → 跨 4 模块单员工状态</li>
+            <li><strong>Draft this month's investor update</strong> → 完整 5 段邮件 draft，可一键发送</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+
+    <h3>跨模块编排 · "客户有逾期发票，别推太狠"</h3>
+    <p>
+      下面这个例子能说明 "AI 跨模块" 在产品里的具体形态——它不是营销文案，是真实跑通的功能。
+    </p>
+
+    <div class="vs-table" style="border:1px solid var(--accent-border);">
+      <div class="vs-row" style="grid-template-columns: 80px 1fr;">
+        <div class="vs-cell" style="background:var(--bg-2);text-align:center;font-family:var(--font-mono);color:var(--accent);font-weight:var(--fw-bold);">场景</div>
+        <div class="vs-cell">
+          Ramon（销售）打开 Initech deal 详情页，准备发提案 v2 跟进。同时 Simone（CFO）那边的 Finance Reconciler Agent 也准备发 Initech 逾期发票催收邮件。
+        </div>
+      </div>
+      <div class="vs-row" style="grid-template-columns: 80px 1fr;">
+        <div class="vs-cell" style="background:var(--bg-2);text-align:center;font-family:var(--font-mono);color:var(--green);font-weight:var(--fw-bold);">Coach</div>
+        <div class="vs-cell">
+          <strong>Sales Coach</strong> 在 deal 页警告：<br><em>"Don't escalate too hard. Customer has an overdue invoice — Finance Reconciler will send a soft reminder today. Pushing on the deal could nuke the $84K relationship."</em>
+        </div>
+      </div>
+      <div class="vs-row" style="grid-template-columns: 80px 1fr;">
+        <div class="vs-cell" style="background:var(--bg-2);text-align:center;font-family:var(--font-mono);color:var(--green);font-weight:var(--fw-bold);">Recon</div>
+        <div class="vs-cell">
+          <strong>Finance Reconciler</strong> 起草催收邮件时主动设 <code style="font-family:var(--font-mono);background:var(--bg-2);padding:1px 6px;border-radius:3px;">tone: "soft"</code>，加入 cite "open opportunity in Sales · Negotiation worth $84K"。<strong>用 "no rush" 语气，不要 "final demand"。</strong>
+        </div>
+      </div>
+      <div class="vs-row" style="grid-template-columns: 80px 1fr;">
+        <div class="vs-cell" style="background:var(--bg-2);text-align:center;font-family:var(--font-mono);color:var(--accent);font-weight:var(--fw-bold);">结果</div>
+        <div class="vs-cell">
+          两个 Agent 协调一致，<strong>Northwind Concierge 在 orchestrator 层做了对齐</strong>。这种程度的协同是单点工具（QuickBooks 催收 / HubSpot 销售）做不到的——它们各自做对自己模块，互相不知情。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       5 · 7 个 Agent 设计
+       ============================================================ -->
+  <section id="agents">
+    <div class="section-eyebrow">05 · Agent System</div>
+    <h2><em>7 个 Agent</em> 各司其职 · 1 个 Orchestrator 编排</h2>
+    <p class="section-intro">
+      每个 Agent 都 grounded 在自己模块的数据，有明确的工具范围、触发条件、约束。Northwind Concierge 是跨模块编排者，做 read-only fan-out。下面是七个 Agent 的概览——<a href="agent-design.html">完整技术规格</a>请看 Agent Design System 文档。
+    </p>
+
+    <h3>治理四原则 · 贯穿所有 Agent</h3>
+
+    <div class="principles-grid">
+      <div class="principle-mini">
+        <div class="principle-mini-name">Grounded</div>
+        <div class="principle-mini-desc">决策只能基于本工作空间数据。不调用通用 LLM 知识做业务决策。</div>
+      </div>
+      <div class="principle-mini">
+        <div class="principle-mini-name">Cited</div>
+        <div class="principle-mini-desc">每个数字必须 cite 来源。UI 强制显示 citation chips 可点击溯源。</div>
+      </div>
+      <div class="principle-mini">
+        <div class="principle-mini-name">Reversible</div>
+        <div class="principle-mini-desc">所有内部操作（建草稿、加标签）可一键 undo，进 audit log。</div>
+      </div>
+      <div class="principle-mini">
+        <div class="principle-mini-name">Human-in-loop</div>
+        <div class="principle-mini-desc">外发动作（邮件、合同、申报）默认人审。Tax Agent 永远不能自动提交。</div>
+      </div>
+    </div>
+
+    <h3>七个 Agent 一览</h3>
+
+    <div class="agents-grid">
+
+      <!-- HR Agent -->
+      <div class="agent-row">
+        <div class="agent-avatar" style="background:linear-gradient(135deg,hsl(200,60%,50%),hsl(220,70%,55%));">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 14c0-2.5 2.2-4.5 5-4.5s5 2 5 4.5"/></svg>
+        </div>
+        <div class="agent-info">
+          <div class="agent-id">AGENT-01 · hr_onboarding_concierge</div>
+          <div class="agent-name">HR Onboarding Concierge</div>
+          <div class="agent-role">背后默默工作的 Agent。员工 status → onboarding 时按 region + employment type 自动实例化 23 项 checklist，每天巡检 stuck 任务并 @ 责任人。用户几乎看不到它，但每个入职都靠它推进。</div>
+          <div class="agent-meta">
+            <span class="agent-meta-item">模型 <strong>Sonnet 4.6</strong></span>
+            <span class="agent-meta-item">成本 <strong>$0.04 / 员工</strong></span>
+            <span class="agent-meta-item">read + write_internal</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Finance Agent -->
+      <div class="agent-row">
+        <div class="agent-avatar" style="background:linear-gradient(135deg,hsl(150,55%,55%),hsl(180,60%,55%));">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5l5-2.5L13 5v6L8 13.5 3 11V5z"/><path d="M8 8v5.5M3 5l5 3 5-3"/></svg>
+        </div>
+        <div class="agent-info">
+          <div class="agent-id">AGENT-02 · finance_reconciler</div>
+          <div class="agent-name">Finance Reconciler</div>
+          <div class="agent-role">看着钱进钱出。销售成交自动起草 invoice，应收账款逾期起草催收邮件，银行交易自动匹配到发票/账单。跨模块感知客户处于什么 Sales 状态，调节催收语气。</div>
+          <div class="agent-meta">
+            <span class="agent-meta-item">模型 <strong>Sonnet 4.6</strong></span>
+            <span class="agent-meta-item">成本 <strong>$0.12 / 天</strong></span>
+            <span class="agent-meta-item">不动钱 · 不发邮件</span>
+          </div>
+          <a class="agent-link" href="finance-invoice-detail.html">查看实际 demo →</a>
+        </div>
+      </div>
+
+      <!-- Tax Agent -->
+      <div class="agent-row">
+        <div class="agent-avatar" style="background:linear-gradient(135deg,hsl(38,90%,60%),hsl(20,80%,55%));">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 5h4M6 8h4M6 11h2.5"/></svg>
+        </div>
+        <div class="agent-info">
+          <div class="agent-id">AGENT-03 · tax_compliance_assistant</div>
+          <div class="agent-name">Tax Compliance Assistant</div>
+          <div class="agent-role">系统中责任最重的 Agent。每季度结束前 60 天自动起草 Form 941 / VAT / PAYE 草稿，每个 box 的数字都 cite 原始数据，每个计算引用 IRS Pub 15 / HMRC 法规章节。永远不能自动提交，必须 Owner 签字。</div>
+          <div class="agent-meta">
+            <span class="agent-meta-item">模型 <strong>Opus 4.7</strong></span>
+            <span class="agent-meta-item">成本 <strong>$2.00 / 申报</strong></span>
+            <span class="agent-meta-item">永远人审</span>
+          </div>
+          <a class="agent-link" href="tax-filing-detail.html">查看实际 demo →</a>
+        </div>
+      </div>
+
+      <!-- Legal Agent -->
+      <div class="agent-row">
+        <div class="agent-avatar" style="background:linear-gradient(135deg,hsl(270,70%,68%),hsl(290,65%,60%));">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v12M3 5h10M4 5l-1 4a2 2 0 004 0L6 5M12 5l-1 4a2 2 0 004 0l-1-4"/></svg>
+        </div>
+        <div class="agent-info">
+          <div class="agent-id">AGENT-04 · legal_redliner</div>
+          <div class="agent-name">Legal Redliner</div>
+          <div class="agent-role">小公司请不起的"准 in-house counsel"。新合同 vs 工作空间标准模板做 token-level + semantic diff，每条偏离按 5 级风险分类（标准/装饰/标准变体/偏离/高风险），给具体反建议 + 历史 benchmark。所有输出带"非法律意见" disclaimer。</div>
+          <div class="agent-meta">
+            <span class="agent-meta-item">模型 <strong>Opus 4.7</strong></span>
+            <span class="agent-meta-item">成本 <strong>$0.85 / 合同</strong></span>
+            <span class="agent-meta-item">非法律意见</span>
+          </div>
+          <a class="agent-link" href="legal-contract-wizard.html">查看实际 demo →</a>
+        </div>
+      </div>
+
+      <!-- Sales Agent -->
+      <div class="agent-row">
+        <div class="agent-avatar" style="background:linear-gradient(135deg,hsl(220,70%,55%),hsl(200,75%,60%));">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12V4M2 12h12M5 9l3-3 2 2 4-4"/></svg>
+        </div>
+        <div class="agent-info">
+          <div class="agent-id">AGENT-05 · sales_coach</div>
+          <div class="agent-name">Sales Coach</div>
+          <div class="agent-role">看着每个 deal。健康度 0–100 评分基于 8 个 signal 加权（stage 时长 25% + champion 沉默 20% + 决策人沉默 15% + 跨模块风险 15% + 邮件追踪 10% + ...）。建议 next best action + 起草跟进邮件，选对的人选对的话题。</div>
+          <div class="agent-meta">
+            <span class="agent-meta-item">模型 <strong>Sonnet 4.6</strong></span>
+            <span class="agent-meta-item">成本 <strong>$0.08 / 天 / AE</strong></span>
+            <span class="agent-meta-item">不发邮件</span>
+          </div>
+          <a class="agent-link" href="sales-deal-detail.html">查看实际 demo →</a>
+        </div>
+      </div>
+
+      <!-- CS Agent -->
+      <div class="agent-row">
+        <div class="agent-avatar" style="background:linear-gradient(135deg,hsl(0,70%,60%),hsl(340,70%,55%));">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 8a6 6 0 10-12 0v3a1 1 0 001 1h2v-4H3M14 8v3a1 1 0 01-1 1h-2v-4h2"/></svg>
+        </div>
+        <div class="agent-info">
+          <div class="agent-id">AGENT-06 · customer_concierge</div>
+          <div class="agent-name">Customer Concierge</div>
+          <div class="agent-role">最高频的 Agent（每 ticket 都用一次）。新 ticket 自动分类 + 路由 + 设优先级，并起草第一版回复，cite 客户 plan / SLA / 内部 note / KB 文章 / 相似历史 ticket。CS 负责人 review 后发送——节省的不是打字时间，是上下文切换时间。</div>
+          <div class="agent-meta">
+            <span class="agent-meta-item">模型 <strong>Sonnet 4.6</strong></span>
+            <span class="agent-meta-item">成本 <strong>$0.018 / 草稿</strong></span>
+            <span class="agent-meta-item">不直接回客户</span>
+          </div>
+          <a class="agent-link" href="cs-ticket-detail.html">查看实际 demo →</a>
+        </div>
+      </div>
+
+      <!-- Northwind Concierge (featured) -->
+      <div class="agent-row featured">
+        <div class="agent-avatar">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2zm6 14l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3z"/></svg>
+        </div>
+        <div class="agent-info">
+          <div class="agent-id">AGENT-07 ⭐ Orchestrator · northwind_concierge</div>
+          <div class="agent-name">Northwind Concierge · 跨模块大脑</div>
+          <div class="agent-role">驱动工作台早间简报、⌘K 智能问答、月报起草。<strong>关键架构选择：只能 read-only fan-out 调其他 Agent 的查询工具，不能直接触发 write</strong>——即使 Concierge 自己有幻觉，也不会引发跨模块的错误级联写入。</div>
+          <div class="agent-meta">
+            <span class="agent-meta-item">模型 <strong>Opus 4.7</strong></span>
+            <span class="agent-meta-item">成本 <strong>$0.40 / 问题</strong></span>
+            <span class="agent-meta-item">跨模块只读 · 无外发 · 无写入</span>
+            <span class="agent-meta-item">P95 延迟 &lt; 5s</span>
+          </div>
+          <a class="agent-link" href="dashboard.html">查看实际 demo (Dashboard ⌘K) →</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       6 · 十大亮点
+       ============================================================ -->
+  <section>
+    <div class="section-eyebrow">06 · Highlights</div>
+    <h2><em>十个真正想了想</em>的设计决策</h2>
+    <p class="section-intro">
+      不是堆功能清单，是把"为什么这么做"讲清楚。下面 10 个亮点每一个都有论证 + trade-off，不是营销词。
+    </p>
+
+    <div class="highlights-grid">
+
+      <div class="highlight-card">
+        <div class="highlight-num">01</div>
+        <div class="highlight-body">
+          <div class="highlight-title">真正的本地化插槽，不只是 i18n 翻译</div>
+          <div class="highlight-desc">区域 <strong>(US/EU/UK)</strong> 是 first-class concept，决定数据语义（W-2 vs Payslip vs PAYE）而非字符串替换。切换时 25 页同时生效。</div>
+        </div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="highlight-num">02</div>
+        <div class="highlight-body">
+          <div class="highlight-title">Concierge 主动洞察，不是被动聊天</div>
+          <div class="highlight-desc">早间 briefing 自动推送 4 条 cross-module 洞察 — <strong>AI 是先发的，不是等你问的</strong>。</div>
+        </div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="highlight-num">03</div>
+        <div class="highlight-body">
+          <div class="highlight-title">Sales Coach 知道客户有逾期发票</div>
+          <div class="highlight-desc"><strong>跨模块 reasoning 的最强证据</strong>。Initech 详情页 Coach 明确警告"don't escalate too hard"。竞品做不到。</div>
+        </div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="highlight-num">04</div>
+        <div class="highlight-body">
+          <div class="highlight-title">数据 citation 全栈贯穿</div>
+          <div class="highlight-desc">每个 AI 输出都带 cite chips。这不是营销，是 <strong>trust 工程化</strong> — 让 AI 从黑盒变成可审计同事。</div>
+        </div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="highlight-num">05</div>
+        <div class="highlight-body">
+          <div class="highlight-title">25 页 demo · 0 console error</div>
+          <div class="highlight-desc">不是 mockup。点 "New invoice / Submit filing / Use this draft" 都有合理反馈。投资人演示无破绽。</div>
+        </div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="highlight-num">06</div>
+        <div class="highlight-body">
+          <div class="highlight-title">中英双语全栈 · 出海中国团队隐性卖点</div>
+          <div class="highlight-desc">Concierge briefing、CS 回复草稿、Legal 风险描述都按 user locale 输出。<strong>总部在上海，海外团队在 SF，工具应该消解沟通成本</strong>。</div>
+        </div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="highlight-num">07</div>
+        <div class="highlight-body">
+          <div class="highlight-title">完整 Auth → Wizard → Dashboard 漏斗</div>
+          <div class="highlight-desc">5 步 wizard 真的能跑完。Self-serve 30 分钟上手不是 marketing copy。</div>
+        </div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="highlight-num">08</div>
+        <div class="highlight-body">
+          <div class="highlight-title">Linear 美学严格执行 · 工程文化信号</div>
+          <div class="highlight-desc">深色 #08090A + HSL 紫蓝 + Inter + tabular numerals。25 页严格执行同一套 design token，<strong>吸引 power user 的隐性信号</strong>。</div>
+        </div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="highlight-num">09</div>
+        <div class="highlight-body">
+          <div class="highlight-title">7 个 Agent 独立但共享 grounding</div>
+          <div class="highlight-desc">每个 Agent tool scope 独立，但都从同一份 workspace 数据 grounded。避免重复训练 + 保证一致性。</div>
+        </div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="highlight-num">10</div>
+        <div class="highlight-body">
+          <div class="highlight-title">AI 不能自动发 · 不能自动签 · 不能动钱</div>
+          <div class="highlight-desc">这是 product principle 不是技术限制。<strong>保守的 human-in-loop 在 SMB 场景下更受信任</strong>，等 18 个月零事故再放开。</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       7 · 立即体验
+       ============================================================ -->
+  <section id="tour">
+    <div class="section-eyebrow">07 · Try the Demo</div>
+    <h2>9 步走通完整产品叙事</h2>
+    <p class="section-intro">
+      从自助注册到 AI 接管报税 + 客户回复，每一步都有具体的功能在跑。这是给投资人演示、给销售用、给团队 review 设计的标准路径。
+    </p>
+
+    <div class="tour-section">
+      <div class="tour-head">
+        <div>
+          <div class="tour-title">推荐演示路径</div>
+          <div style="font-size:var(--fs-md);color:var(--fg-2);">点任意步骤直接跳入对应页面</div>
+        </div>
+        <a class="btn-hero btn-hero-primary" href="auth-signup.html">
+          从第 1 步开始
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+        </a>
+      </div>
+
+      <div class="tour-steps">
+        <a class="tour-step" href="auth-signup.html">
+          <div class="tour-step-num">STEP 01</div>
+          <div class="tour-step-title">注册</div>
+          <div class="tour-step-tag">入口漏斗</div>
+        </a>
+        <a class="tour-step" href="onboarding-wizard.html">
+          <div class="tour-step-num">STEP 02</div>
+          <div class="tour-step-title">5 步上手</div>
+          <div class="tour-step-tag">区域预览</div>
+        </a>
+        <a class="tour-step" href="dashboard.html">
+          <div class="tour-step-num">STEP 03</div>
+          <div class="tour-step-title">工作台</div>
+          <div class="tour-step-tag ai">✦ Concierge 简报</div>
+        </a>
+        <a class="tour-step" href="tax-filing-detail.html">
+          <div class="tour-step-num">STEP 04</div>
+          <div class="tour-step-title">税务申报</div>
+          <div class="tour-step-tag ai">✦ Tax Agent</div>
+        </a>
+        <a class="tour-step" href="sales-deal-detail.html">
+          <div class="tour-step-num">STEP 05</div>
+          <div class="tour-step-title">销售 deal</div>
+          <div class="tour-step-tag ai">✦ Sales Coach</div>
+        </a>
+        <a class="tour-step" href="finance-invoice-detail.html">
+          <div class="tour-step-num">STEP 06</div>
+          <div class="tour-step-title">逾期发票</div>
+          <div class="tour-step-tag ai">✦ Reconciler</div>
+        </a>
+        <a class="tour-step" href="legal-contract-wizard.html">
+          <div class="tour-step-num">STEP 07</div>
+          <div class="tour-step-title">合同向导</div>
+          <div class="tour-step-tag ai">✦ Redliner</div>
+        </a>
+        <a class="tour-step" href="settings-integrations.html">
+          <div class="tour-step-num">STEP 08</div>
+          <div class="tour-step-title">集成</div>
+          <div class="tour-step-tag">18 个 provider</div>
+        </a>
+        <a class="tour-step" href="cs-ticket-detail.html">
+          <div class="tour-step-num">STEP 09</div>
+          <div class="tour-step-title">工单回复</div>
+          <div class="tour-step-tag ai">✦ Concierge</div>
+        </a>
+      </div>
+    </div>
+
+    <h3>其他入口</h3>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-3);margin-top:var(--s-4);">
+      <a class="tour-step" href="index.html" style="text-align:left;">
+        <div style="font-size:var(--fs-md);font-weight:var(--fw-semibold);margin-bottom:4px;">Demo Hub 全景导航</div>
+        <div style="font-size:var(--fs-xs);color:var(--fg-2);">25 页缩略图 + 搜索 + 筛选</div>
+      </a>
+      <a class="tour-step" href="agent-design.html" style="text-align:left;">
+        <div style="font-size:var(--fs-md);font-weight:var(--fw-semibold);margin-bottom:4px;">Agent 技术规格</div>
+        <div style="font-size:var(--fs-xs);color:var(--fg-2);">英文 · 给 ML 工程团队的实施蓝图</div>
+      </a>
+      <a class="tour-step" href="docs/PRD.md" target="_blank" style="text-align:left;">
+        <div style="font-size:var(--fs-md);font-weight:var(--fw-semibold);margin-bottom:4px;">完整 PRD 文档</div>
+        <div style="font-size:var(--fs-xs);color:var(--fg-2);">用户画像 · 4W1H · 需求矩阵 · 架构</div>
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <p style="margin:0 0 var(--s-3);">
+    <strong style="color:var(--fg-1);">Northwind · 中小企业办公中枢</strong> · 产品介绍 v1.0 · 2026-05-31
+  </p>
+  <p style="margin:0;">
+    <a href="index.html">Demo Hub</a> ·
+    <a href="agent-design.html">Agent Design</a> ·
+    <a href="docs/PRD.md" target="_blank">PRD</a> ·
+    <a href="docs/Product-Introduction.md" target="_blank">Markdown 版</a>
+  </p>
+</footer>
+
+<script>
+  // Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const id = a.getAttribute('href').slice(1);
+      const target = document.getElementById(id);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

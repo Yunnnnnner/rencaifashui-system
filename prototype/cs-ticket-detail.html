@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>#4821 · Login redirect loop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <link rel="stylesheet" href="shared/app.css" />
+  <style>
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: var(--s-6);
+    }
+
+    /* Ticket header */
+    .ticket-meta-row {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      font-size: var(--fs-sm);
+      color: var(--fg-2);
+      margin-top: var(--s-3);
+    }
+
+    .channel-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-sm);
+      font-size: var(--fs-xs);
+      color: var(--fg-1);
+    }
+
+    /* Conversation thread */
+    .thread {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-4);
+      margin-bottom: var(--s-5);
+    }
+    .msg {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: var(--s-3);
+    }
+    .msg-bubble {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      padding: var(--s-4);
+    }
+    .msg-bubble.customer {
+      background: var(--bg-1);
+    }
+    .msg-bubble.agent {
+      background: var(--bg-2);
+    }
+    .msg-bubble.note {
+      background: hsla(38, 90%, 60%, 0.06);
+      border-color: hsla(38, 90%, 60%, 0.20);
+    }
+    .msg-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--s-3);
+      margin-bottom: var(--s-2);
+    }
+    .msg-from {
+      font-weight: var(--fw-semibold);
+      font-size: var(--fs-md);
+    }
+    .msg-via {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-left: var(--s-2);
+    }
+    .msg-time {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      font-family: var(--font-mono);
+    }
+    .msg-body {
+      font-size: var(--fs-md);
+      color: var(--fg-0);
+      line-height: 1.55;
+    }
+    .msg-body p { margin: 0 0 var(--s-3); }
+    .msg-body p:last-child { margin: 0; }
+    .msg-body code, .msg-body pre {
+      font-family: var(--font-mono);
+      font-size: var(--fs-sm);
+      background: var(--bg-3);
+      padding: 1px 5px;
+      border-radius: var(--r-xs);
+    }
+    .msg-body pre {
+      display: block;
+      padding: var(--s-3);
+      margin: var(--s-2) 0;
+      overflow-x: auto;
+      line-height: 1.5;
+      border: 1px solid var(--border-1);
+    }
+    .note-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--amber-bg);
+      color: var(--amber);
+      padding: 1px 7px;
+      border-radius: var(--r-sm);
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-medium);
+      margin-bottom: var(--s-2);
+    }
+    .attachment {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--bg-2);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-md);
+      font-size: var(--fs-sm);
+      color: var(--fg-1);
+      margin-top: var(--s-3);
+    }
+    .attachment-name { font-family: var(--font-mono); }
+    .attachment-size { color: var(--fg-2); margin-left: var(--s-2); }
+
+    /* ============================================================
+       AI Concierge Draft Panel
+       ============================================================ */
+    .ai-draft {
+      background: linear-gradient(135deg, hsla(248,75%,68%,0.06) 0%, hsla(280,70%,60%,0.03) 100%);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      margin-bottom: var(--s-4);
+      position: relative;
+    }
+    .ai-draft::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), hsl(280, 70%, 65%), var(--accent));
+      background-size: 200% 100%;
+      animation: aiShimmer 4s ease-in-out infinite;
+    }
+    @keyframes aiShimmer {
+      0%, 100% { background-position: 0% 0%; }
+      50% { background-position: 100% 0%; }
+    }
+    .ai-draft-head {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      padding: var(--s-3) var(--s-4);
+      border-bottom: 1px solid var(--accent-border);
+    }
+    .ai-spark {
+      width: 22px; height: 22px;
+      border-radius: var(--r-md);
+      background: linear-gradient(135deg, var(--accent), hsl(280,70%,60%));
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px hsla(248,75%,68%,0.4);
+    }
+    .ai-spark svg { width: 13px; height: 13px; color: white; }
+    .ai-draft-title {
+      flex: 1;
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+      color: var(--fg-0);
+    }
+    .ai-draft-title em {
+      color: var(--accent);
+      font-style: normal;
+    }
+    .confidence-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 8px;
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-medium);
+      border-radius: var(--r-full);
+      margin-left: var(--s-2);
+    }
+    .confidence-pill::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: var(--r-full);
+      background: var(--green);
+    }
+    .ai-draft-actions { display: flex; gap: 4px; }
+    .ai-icon-btn {
+      width: 26px; height: 26px;
+      border-radius: var(--r-md);
+      background: transparent;
+      color: var(--fg-2);
+      border: none;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--t-fast);
+    }
+    .ai-icon-btn:hover { background: var(--bg-2); color: var(--fg-0); }
+    .ai-icon-btn svg { width: 12px; height: 12px; }
+
+    .ai-sources {
+      padding: var(--s-3) var(--s-4);
+      border-bottom: 1px dashed var(--accent-border);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--s-3);
+      flex-wrap: wrap;
+    }
+    .ai-sources-label {
+      font-size: var(--fs-xs);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: var(--fw-semibold);
+      padding-top: 4px;
+      flex-shrink: 0;
+    }
+    .ai-source-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1;
+    }
+    .ai-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      background: var(--bg-1);
+      border: 1px solid var(--border-2);
+      border-radius: var(--r-sm);
+      font-size: var(--fs-xs);
+      color: var(--fg-1);
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+    .ai-chip:hover {
+      border-color: var(--accent-border);
+      color: var(--fg-0);
+    }
+    .ai-chip svg { width: 11px; height: 11px; color: var(--fg-2); }
+    .ai-chip strong { color: var(--fg-0); font-weight: var(--fw-semibold); }
+    .ai-chip.urgent { background: var(--red-bg); color: var(--red); border-color: hsla(0,70%,62%,0.3); }
+    .ai-chip.urgent svg { color: var(--red); }
+
+    .ai-draft-body {
+      padding: var(--s-4) var(--s-4) var(--s-3);
+      font-size: var(--fs-md);
+      color: var(--fg-0);
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .ai-draft-body p { margin: 0 0 var(--s-3); }
+    .ai-draft-body p:last-child { margin: 0; }
+
+    .ai-reasoning {
+      padding: 0 var(--s-4) var(--s-3);
+      border-bottom: 1px dashed var(--accent-border);
+    }
+    .ai-reasoning-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .ai-reasoning-toggle:hover { color: var(--fg-0); }
+    .ai-reasoning-toggle svg { width: 10px; height: 10px; transition: transform var(--t-fast); }
+    .ai-reasoning.open .ai-reasoning-toggle svg { transform: rotate(180deg); }
+    .ai-reasoning-body {
+      display: none;
+      margin-top: var(--s-2);
+      padding: var(--s-3);
+      background: var(--bg-2);
+      border-radius: var(--r-md);
+      font-size: var(--fs-sm);
+      color: var(--fg-1);
+      line-height: 1.55;
+    }
+    .ai-reasoning.open .ai-reasoning-body { display: block; }
+    .ai-reasoning-body ul { margin: 0; padding-left: 18px; }
+    .ai-reasoning-body li { margin-bottom: 4px; }
+    .ai-reasoning-body code {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      background: var(--bg-3);
+      padding: 1px 5px;
+      border-radius: var(--r-xs);
+    }
+
+    .ai-draft-footer {
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .ai-draft-meta {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .ai-draft-meta strong { color: var(--fg-1); font-family: var(--font-mono); font-weight: var(--fw-medium); }
+    .ai-draft-cta {
+      display: flex; gap: var(--s-2);
+    }
+
+    /* Composer */
+    .composer {
+      background: var(--bg-1);
+      border: 1px solid var(--border-2);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      transition: border-color var(--t-fast);
+    }
+    .composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+    .composer-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-1);
+      padding: 0 var(--s-3);
+      gap: var(--s-2);
+    }
+    .composer-tab {
+      padding: var(--s-2) var(--s-3);
+      font-size: var(--fs-sm);
+      color: var(--fg-2);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+    .composer-tab.active {
+      color: var(--fg-0);
+      border-bottom-color: var(--accent);
+    }
+    .composer-tab.note.active { border-bottom-color: var(--amber); color: var(--amber); }
+    .composer-textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--fg-0);
+      font-size: var(--fs-md);
+      font-family: inherit;
+      padding: var(--s-4);
+      resize: none;
+      min-height: 100px;
+    }
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--s-3) var(--s-4);
+      border-top: 1px solid var(--border-1);
+      background: var(--bg-2);
+    }
+    .composer-tools {
+      display: flex;
+      gap: var(--s-1);
+    }
+    .composer-tool {
+      width: 28px; height: 28px;
+      border-radius: var(--r-md);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--fg-2);
+      cursor: pointer;
+    }
+    .composer-tool:hover { background: var(--bg-3); color: var(--fg-0); }
+
+    /* Sidebar */
+    .side-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      padding: var(--s-5);
+      margin-bottom: var(--s-4);
+    }
+    .side-card-title {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-3);
+    }
+    .side-info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--s-2) 0;
+      border-bottom: 1px solid var(--border-1);
+      font-size: var(--fs-sm);
+      gap: var(--s-3);
+    }
+    .side-info-row:last-child { border-bottom: none; }
+    .side-info-row .label { color: var(--fg-2); }
+
+    .sla-strip {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .sla-strip-bar {
+      width: 100%; height: 5px;
+      background: var(--bg-3);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .sla-strip-fill {
+      height: 100%;
+      background: var(--red);
+      border-radius: 2px;
+    }
+
+    .related-ticket {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      padding: var(--s-2) 0;
+      font-size: var(--fs-sm);
+      border-bottom: 1px solid var(--border-1);
+    }
+    .related-ticket:last-child { border-bottom: none; }
+    .related-id { font-family: var(--font-mono); color: var(--fg-2); font-size: var(--fs-xs); width: 50px; }
+    .related-subject { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-header" style="border-bottom:none;padding-bottom:var(--s-3);margin-bottom:var(--s-5);">
+        <div style="flex:1;">
+          <div class="ticket-meta-row" style="margin-top:0;margin-bottom:var(--s-3);">
+            <span class="ticket-id mono" style="font-size:var(--fs-sm);color:var(--fg-2);">#4821</span>
+            <span class="badge danger"><span class="badge-dot"></span><span data-i18n="cs.priority.urgent">Urgent</span></span>
+            <span class="channel-pill">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12v8H2z M2 4l6 5 6-5"/></svg>
+              Email
+            </span>
+            <span>·</span>
+            <span>opened <span data-date="2026-05-30">05/30/2026</span> 08:14</span>
+          </div>
+          <h1 class="page-title" data-i18n="cs.detail.title">Login redirect loop on Safari 17</h1>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost">Snooze <span style="width:10px;height:10px;display:inline-flex;" data-icon="chevronDown"></span></button>
+          <button class="btn btn-ghost">Mark resolved</button>
+          <button class="btn btn-primary">Assign to me</button>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+
+        <!-- Conversation -->
+        <div>
+          <div class="thread">
+
+            <!-- Customer initial message -->
+            <div class="msg">
+              <div class="avatar avatar-c2 avatar-md">JC</div>
+              <div class="msg-bubble customer">
+                <div class="msg-head">
+                  <div>
+                    <span class="msg-from">Jane Cooper</span>
+                    <span class="msg-via">jane.cooper@globex.com · via Email</span>
+                  </div>
+                  <span class="msg-time">3h ago</span>
+                </div>
+                <div class="msg-body">
+                  <p>Hi team,</p>
+                  <p>After enabling SSO yesterday, anyone using Safari 17 on macOS is getting stuck in a redirect loop when they try to log in. It works fine on Chrome and Firefox, and on older Safari versions too — but Safari 17 (on Sonoma) is broken for everyone.</p>
+                  <p>We have 40+ employees who can't access their dashboards right now. We need this fixed ASAP.</p>
+                  <p>The console shows: <code>blocked third-party cookie auth.northwind.studio</code></p>
+                  <p>Thanks,<br/>Jane</p>
+                  <div class="attachment">
+                    <span style="width:12px;height:12px;display:inline-flex;" data-icon="download"></span>
+                    <span class="attachment-name">safari-console-screenshot.png</span>
+                    <span class="attachment-size">442 KB</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Internal note -->
+            <div class="msg">
+              <div class="avatar avatar-c5 avatar-md">SY</div>
+              <div class="msg-bubble note">
+                <div class="msg-head">
+                  <div>
+                    <span class="note-tag">
+                      <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l7 14H1z"/></svg>
+                      Internal note
+                    </span>
+                    <div><span class="msg-from">Sasha Yamamoto</span><span class="msg-via">Engineering</span></div>
+                  </div>
+                  <span class="msg-time">2h 48m ago</span>
+                </div>
+                <div class="msg-body">
+                  <p>This is a known Safari 17 ITP issue with third-party cookies during SSO redirect. We had a similar report from Acme (#4820) earlier today. Quick fix: switch their tenant to use a same-origin redirect (we have this flag, just need to flip it).</p>
+                  <p>Long-term: we need to migrate to first-party cookies via a custom subdomain. Diego is on it — should ship next week.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Agent reply -->
+            <div class="msg">
+              <div class="avatar avatar-c5 avatar-md">LW</div>
+              <div class="msg-bubble agent">
+                <div class="msg-head">
+                  <div>
+                    <span class="msg-from">Lena Wright</span>
+                    <span class="msg-via">Northwind Support · via Email</span>
+                  </div>
+                  <span class="msg-time">2h 12m ago</span>
+                </div>
+                <div class="msg-body">
+                  <p>Hi Jane,</p>
+                  <p>Thanks for the detailed report — I can confirm we've reproduced the issue on Safari 17 / Sonoma. This is related to Apple's Intelligent Tracking Prevention blocking third-party cookies during the SSO redirect.</p>
+                  <p>I've just enabled the <code>same_origin_sso_redirect</code> flag on your tenant. Could your team try logging in again? They may need to clear their browser cache once (Safari → Settings → Privacy → Manage Website Data → search "northwind" → Remove).</p>
+                  <p>I'll keep this ticket open until you confirm everything's working. We're also shipping a permanent fix next week that won't require the flag.</p>
+                  <p>Best,<br>Lena</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Customer reply -->
+            <div class="msg">
+              <div class="avatar avatar-c2 avatar-md">JC</div>
+              <div class="msg-bubble customer">
+                <div class="msg-head">
+                  <div>
+                    <span class="msg-from">Jane Cooper</span>
+                    <span class="msg-via">jane.cooper@globex.com · via Email</span>
+                  </div>
+                  <span class="msg-time">12 min ago</span>
+                </div>
+                <div class="msg-body">
+                  <p>Just tested — 8 of us logged in successfully after clearing cache. We'll roll it out to the rest of the team this afternoon and report back if anyone runs into issues.</p>
+                  <p>Really appreciate the fast turnaround. 🙏</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- AI Concierge Draft -->
+          <div class="ai-draft" id="ai-draft">
+            <div class="ai-draft-head">
+              <div class="ai-spark">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2zm6 14l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3z"/></svg>
+              </div>
+              <div class="ai-draft-title">
+                <em>Customer Concierge</em> <span data-i18n="cs.aiDraft.title">drafted a reply</span>
+                <span class="confidence-pill" data-i18n="cs.aiDraft.confidence">High confidence · 92%</span>
+              </div>
+              <div class="ai-draft-actions">
+                <button class="ai-icon-btn" data-i18n="cs.aiDraft.regen" title="Regenerate">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8a6 6 0 0110-4.5M14 8a6 6 0 01-10 4.5M14 2v4h-4M2 14v-4h4"/></svg>
+                </button>
+                <button class="ai-icon-btn" data-i18n="cs.aiDraft.tone" title="Adjust tone">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10M5 8h6M7 12h2"/></svg>
+                </button>
+                <button class="ai-icon-btn" data-i18n="cs.aiDraft.dismiss" title="Dismiss" onclick="document.getElementById('ai-draft').style.display='none'">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="ai-sources">
+              <div class="ai-sources-label" data-i18n="cs.aiDraft.groundedIn">Grounded in</div>
+              <div class="ai-source-chips">
+                <span class="ai-chip">
+                  <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="6" r="2.5"/><path d="M3 13c0-2.2 2-3.5 5-3.5s5 1.3 5 3.5"/></svg>
+                  Customer · <strong>Globex Corp</strong> · Enterprise · $14.2K MRR
+                </span>
+                <span class="ai-chip urgent">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+                  SLA · <strong>12m remaining</strong>
+                </span>
+                <span class="ai-chip">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3h10v10H3z M3 7h10 M3 11h10"/></svg>
+                  Internal note · <strong>Sasha · 2h ago</strong>
+                </span>
+                <span class="ai-chip">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14V5l6-3 6 3v9M6 14V9h4v5"/></svg>
+                  KB · <strong>"Safari 17 ITP cookies"</strong>
+                </span>
+                <span class="ai-chip">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h10M3 10h10"/></svg>
+                  Past tickets · <strong>#4787, #4612</strong>
+                </span>
+              </div>
+            </div>
+
+            <div class="ai-draft-body" data-i18n="cs.aiDraft.body">Hi Jane,
+
+Great to hear 8 of you got back in after clearing cache — fingers crossed the afternoon rollout goes smoothly. A few things to flag:
+
+1. **Permanent fix shipping Wed next week.** Diego is moving us to first-party cookies via `auth.globex.northwind.studio`, which sidesteps Safari ITP entirely. No more cache-clearing needed after that.
+
+2. **If anyone still hits the loop today**, the workaround is Safari → Settings → Privacy → Manage Website Data → search "northwind" → Remove. Happy to jump on a quick screen-share if it'd be faster than emailing back and forth.
+
+3. **I've added a status check to your Customer page** so you'll see it green next time you log in — quick way to confirm your tenant is on the same-origin flag.
+
+I'll keep this ticket open until end-of-week so you have a direct line if anything else comes up.
+
+Best,
+Lena</div>
+
+            <div class="ai-reasoning" id="ai-reasoning">
+              <span class="ai-reasoning-toggle" onclick="document.getElementById('ai-reasoning').classList.toggle('open')">
+                <span data-i18n="cs.aiDraft.why">Why this draft?</span>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+              </span>
+              <div class="ai-reasoning-body">
+                <ul data-i18n-html="cs.aiDraft.why.body">
+                  <li>Acknowledged the customer's positive update first (sentiment: relieved + grateful) — matches Lena's prior reply patterns to Globex.</li>
+                  <li>Added <code>3 specific commitments</code> because Globex is Enterprise tier and past tickets show Jane values explicit ownership.</li>
+                  <li>Mentioned screen-share offer because <strong>past ticket #4787</strong> resolved 3x faster via screen-share than email back-and-forth.</li>
+                  <li>Skipped technical deep-dive on ITP because internal note from <strong>Sasha</strong> indicates the customer team is non-technical.</li>
+                  <li>Tone matched to Lena's voice from <strong>last 20 replies</strong>: warm but operational, signs off with "Best, Lena", no exclamation marks.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="ai-draft-footer">
+              <div class="ai-draft-meta">
+                <span data-i18n="cs.aiDraft.generated">Generated</span> <strong>14<span data-i18n="cs.aiDraft.secondsAgo">s ago</span></strong>
+                <span style="color:var(--fg-3);">·</span>
+                <span data-i18n="cs.aiDraft.model">model</span> <strong>Concierge v2.4</strong>
+                <span style="color:var(--fg-3);">·</span>
+                <strong>$0.018</strong> <span data-i18n="cs.aiDraft.cost">cost</span>
+              </div>
+              <div class="ai-draft-cta">
+                <button class="btn btn-ghost btn-sm" data-i18n="cs.aiDraft.edit">Edit & review</button>
+                <button class="btn btn-primary btn-sm" onclick="useAiDraft()">
+                  <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" style="margin-right:4px;"><path d="M3 8l3.5 3.5L13 5"/></svg>
+                  <span data-i18n="cs.aiDraft.use">Use this draft</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Composer -->
+          <div class="composer">
+            <div class="composer-tabs">
+              <div class="composer-tab active">Reply</div>
+              <div class="composer-tab note">Internal note</div>
+              <div class="composer-tab">Forward</div>
+            </div>
+            <textarea class="composer-textarea" id="composer-textarea" data-i18n-placeholder="cs.detail.compose.placeholder" placeholder="Reply to Jane…"></textarea>
+            <div class="composer-footer">
+              <div class="composer-tools">
+                <div class="composer-tool" title="Attach" data-icon="download"></div>
+                <div class="composer-tool" title="Mention" style="font-family:var(--font-mono);font-weight:var(--fw-semibold);">@</div>
+                <div class="composer-tool" title="Template">{ }</div>
+                <div class="composer-tool" title="Emoji">☺</div>
+              </div>
+              <div style="display:flex;gap:var(--s-2);align-items:center;">
+                <span class="text-xs muted">Will be sent as <strong style="color:var(--fg-1);">lena@northwind.studio</strong></span>
+                <button class="btn btn-ghost btn-sm">Save draft</button>
+                <button class="btn btn-primary btn-sm">
+                  <span data-i18n="cs.detail.compose.send">Send reply</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+          <div class="side-card">
+            <div class="side-card-title">Status</div>
+            <div class="side-info-row">
+              <span class="label">Priority</span>
+              <span class="badge danger"><span class="badge-dot"></span><span data-i18n="cs.priority.urgent">Urgent</span></span>
+            </div>
+            <div class="side-info-row">
+              <span class="label">Status</span>
+              <span class="badge accent"><span class="badge-dot"></span><span>In progress</span></span>
+            </div>
+            <div class="side-info-row">
+              <span class="label" data-i18n="cs.detail.assigned">Assigned to</span>
+              <span style="display:flex;align-items:center;gap:6px;">
+                <span class="avatar avatar-c5" style="width:20px;height:20px;font-size:9px;">LW</span>
+                <span class="fw-medium">Lena Wright</span>
+              </span>
+            </div>
+            <div style="margin-top:var(--s-3);">
+              <div class="side-info-row" style="border:none;">
+                <span class="label">SLA (first reply)</span>
+                <span class="mono danger" style="color:var(--red);">12m remaining</span>
+              </div>
+              <div class="sla-strip">
+                <div class="sla-strip-bar"><div class="sla-strip-fill" style="width:92%;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-card-title">Customer</div>
+            <div style="display:flex;align-items:center;gap:var(--s-3);margin-bottom:var(--s-3);">
+              <div class="avatar avatar-c2 avatar-md">JC</div>
+              <div>
+                <div class="fw-semibold">Jane Cooper</div>
+                <div class="text-xs muted">VP Operations · Globex Corp</div>
+              </div>
+            </div>
+            <div class="side-info-row">
+              <span class="label">Email</span>
+              <span style="font-size:var(--fs-xs);font-family:var(--font-mono);">jane.cooper@globex.com</span>
+            </div>
+            <div class="side-info-row">
+              <span class="label">Plan</span>
+              <span class="value fw-medium">Enterprise</span>
+            </div>
+            <div class="side-info-row">
+              <span class="label">MRR</span>
+              <span class="value mono fw-medium"><span data-amount="14200">$14,200</span></span>
+            </div>
+            <div class="side-info-row">
+              <span class="label">Customer since</span>
+              <span class="value mono"><span data-date="2024-09-15">09/15/2024</span></span>
+            </div>
+            <div class="side-info-row">
+              <span class="label">Past tickets</span>
+              <span class="value fw-medium">12 · 11 resolved</span>
+            </div>
+            <a class="section-link mt-4" style="display:block;text-align:center;padding:var(--s-2) 0;">View customer record →</a>
+          </div>
+
+          <div class="side-card">
+            <div class="side-card-title" data-i18n="cs.detail.tags">Tags</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <span class="badge">SSO</span>
+              <span class="badge">Login</span>
+              <span class="badge">Safari</span>
+              <span class="badge accent">Browser-specific</span>
+              <span class="badge danger">Outage-affecting</span>
+              <button class="badge" style="background:transparent;border:1px dashed var(--border-2);color:var(--fg-2);cursor:pointer;">+ Add</button>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-card-title">Related tickets</div>
+            <div class="related-ticket">
+              <span class="related-id">#4820</span>
+              <span class="related-subject">Export PDF missing chart…</span>
+              <span class="badge danger" style="font-size:10px;">U</span>
+            </div>
+            <div class="related-ticket">
+              <span class="related-id">#4787</span>
+              <span class="related-subject">SSO sign-in issue on Edge</span>
+              <span class="badge success" style="font-size:10px;">R</span>
+            </div>
+            <div class="related-ticket">
+              <span class="related-id">#4612</span>
+              <span class="related-subject">Cookie consent banner blocks…</span>
+              <span class="badge success" style="font-size:10px;">R</span>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-card-title">Activity</div>
+            <div class="activity-item" style="padding:var(--s-2) 0;">
+              <div class="avatar avatar-c5" style="width:22px;height:22px;font-size:9px;">LW</div>
+              <div class="activity-body">
+                <div class="activity-title text-sm"><strong>Lena</strong> sent reply</div>
+                <div class="activity-meta">2h 12m ago</div>
+              </div>
+            </div>
+            <div class="activity-item" style="padding:var(--s-2) 0;">
+              <div class="avatar avatar-c5" style="width:22px;height:22px;font-size:9px;">SY</div>
+              <div class="activity-body">
+                <div class="activity-title text-sm"><strong>Sasha</strong> added note</div>
+                <div class="activity-meta">2h 48m ago</div>
+              </div>
+            </div>
+            <div class="activity-item" style="padding:var(--s-2) 0;border:none;">
+              <div class="avatar avatar-c5" style="width:22px;height:22px;font-size:9px;">⚙</div>
+              <div class="activity-body">
+                <div class="activity-title text-sm">Auto-tagged <strong>Browser-specific</strong></div>
+                <div class="activity-meta">3h ago · ML routing</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="shared/i18n.js"></script>
+<script src="shared/region.js"></script>
+<script src="shared/shell.js"></script>
+<script>
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    const name = el.getAttribute('data-icon');
+    if (window.ICON[name]) el.innerHTML = window.ICON[name];
+  });
+  window.mountShell({
+    page: 'cs-tickets',
+    breadcrumb: [
+      { key: 'nav.cs' },
+      { key: 'nav.cs.tickets' },
+      { key: '', text: '#4821 · Login redirect loop' }
+    ]
+  });
+
+  // AI draft → composer
+  window.useAiDraft = function() {
+    const draftBody = document.querySelector('.ai-draft-body');
+    const textarea = document.getElementById('composer-textarea');
+    if (draftBody && textarea) {
+      textarea.value = draftBody.innerText;
+      document.getElementById('ai-draft').style.display = 'none';
+      textarea.focus();
+      // scroll into view
+      textarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+</script>
+
+</body>
+</html>

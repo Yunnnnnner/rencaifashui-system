@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Invoices · Finance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <link rel="stylesheet" href="shared/app.css" />
+  <style>
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      margin-bottom: var(--s-5);
+    }
+    .summary-cell {
+      padding: var(--s-5);
+      border-right: 1px solid var(--border-1);
+    }
+    .summary-cell:last-child { border-right: none; }
+    .summary-cell-label {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-3);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .summary-cell-value {
+      font-size: var(--fs-3xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.02em;
+      font-feature-settings: 'tnum';
+    }
+    .summary-cell-sub {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-top: var(--s-1);
+    }
+    .summary-cell-sub.danger { color: var(--red); }
+    .summary-cell-sub.success { color: var(--green); }
+
+    .aging-bars {
+      display: flex;
+      gap: 2px;
+      margin-top: var(--s-2);
+    }
+    .aging-bar {
+      height: 6px;
+      border-radius: 1px;
+    }
+    .aging-bar.current { background: var(--green); }
+    .aging-bar.b30 { background: var(--amber); }
+    .aging-bar.b60 { background: hsl(20, 80%, 55%); }
+    .aging-bar.b90 { background: var(--red); }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      margin-bottom: var(--s-5);
+      flex-wrap: wrap;
+    }
+    .toolbar-search {
+      flex: 1;
+      max-width: 320px;
+      min-width: 200px;
+      position: relative;
+    }
+    .toolbar-search input { padding-left: 30px; }
+    .toolbar-search-icon {
+      position: absolute;
+      left: 9px; top: 50%; transform: translateY(-50%);
+      width: 14px; height: 14px;
+      color: var(--fg-3);
+    }
+    .customer-cell {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .customer-name { font-weight: var(--fw-medium); color: var(--fg-0); }
+    .customer-id { color: var(--fg-2); font-size: var(--fs-xs); }
+    .invoice-num { font-family: var(--font-mono); font-feature-settings: 'tnum'; font-weight: var(--fw-medium); }
+    .overdue-days { font-size: var(--fs-xs); color: var(--red); margin-top: 2px; font-family: var(--font-mono); }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" data-i18n="finance.invoices.title">Invoices</h1>
+          <p class="page-subtitle" data-i18n="finance.invoices.subtitle">Track receivables and outstanding balances.</p>
+          <div class="tabs" style="margin-top:var(--s-4);margin-bottom:0;">
+            <div class="tab active">Invoices (AR)</div>
+            <a class="tab" href="finance-bills.html">Bills (AP)</a>
+            <a class="tab" href="finance-cashflow.html">Cash flow</a>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="download"></span>
+            <span data-i18n="common.export">Export</span>
+          </button>
+          <button class="btn btn-primary">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="plus"></span>
+            <span data-i18n="finance.invoices.action.new">New invoice</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="summary-bar">
+        <div class="summary-cell">
+          <div class="summary-cell-label">
+            <span style="color:var(--fg-2);">●</span>
+            <span>Outstanding</span>
+          </div>
+          <div class="summary-cell-value mono"><span data-amount="184200">$184,200</span></div>
+          <div class="summary-cell-sub">8 open invoices</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-cell-label">
+            <span style="color:var(--amber);">●</span>
+            <span data-i18n="modules.stat.dueSoon">Due soon</span>
+          </div>
+          <div class="summary-cell-value mono"><span data-amount="42800">$42,800</span></div>
+          <div class="summary-cell-sub">3 invoices · within 7 days</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-cell-label">
+            <span style="color:var(--red);">●</span>
+            <span data-i18n="modules.stat.overdue">Overdue</span>
+          </div>
+          <div class="summary-cell-value mono"><span data-amount="28400">$28,400</span></div>
+          <div class="summary-cell-sub danger">2 invoices · 14d avg.</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-cell-label">
+            <span style="color:var(--green);">●</span>
+            <span>Paid this month</span>
+          </div>
+          <div class="summary-cell-value mono"><span data-amount="247600">$247,600</span></div>
+          <div class="summary-cell-sub success">14 invoices · ↑ 22%</div>
+        </div>
+      </div>
+
+      <!-- Aging -->
+      <div class="card mb-6">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Receivables aging</div>
+            <div class="card-subtitle">All open invoices grouped by days past due</div>
+          </div>
+          <div class="text-sm muted">Total <span class="mono"><span data-amount="184200">$184,200</span></span></div>
+        </div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-6);">
+            <div>
+              <div class="text-xs muted mb-2">Current (0–30d)</div>
+              <div class="text-xl fw-semibold mono"><span data-amount="113000">$113,000</span></div>
+              <div class="aging-bars">
+                <div class="aging-bar current" style="width:100%;"></div>
+              </div>
+              <div class="text-xs muted mt-2">61% · 4 invoices</div>
+            </div>
+            <div>
+              <div class="text-xs muted mb-2">31–60 days</div>
+              <div class="text-xl fw-semibold mono"><span data-amount="42800">$42,800</span></div>
+              <div class="aging-bars">
+                <div class="aging-bar b30" style="width:100%;"></div>
+              </div>
+              <div class="text-xs muted mt-2">23% · 2 invoices</div>
+            </div>
+            <div>
+              <div class="text-xs muted mb-2">61–90 days</div>
+              <div class="text-xl fw-semibold mono"><span data-amount="18000">$18,000</span></div>
+              <div class="aging-bars">
+                <div class="aging-bar b60" style="width:100%;"></div>
+              </div>
+              <div class="text-xs muted mt-2">10% · 1 invoice</div>
+            </div>
+            <div>
+              <div class="text-xs muted mb-2" style="color:var(--red);">90+ days</div>
+              <div class="text-xl fw-semibold mono" style="color:var(--red);"><span data-amount="10400">$10,400</span></div>
+              <div class="aging-bars">
+                <div class="aging-bar b90" style="width:100%;"></div>
+              </div>
+              <div class="text-xs muted mt-2">6% · 1 invoice</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="toolbar">
+        <div class="toolbar-search">
+          <span class="toolbar-search-icon" data-icon="search"></span>
+          <input class="input" type="text" data-i18n-placeholder="common.search" placeholder="Search invoices, customers…" />
+        </div>
+        <div class="filters" style="margin:0;">
+          <button class="filter-chip active">All</button>
+          <button class="filter-chip" data-i18n="finance.status.draft">Draft</button>
+          <button class="filter-chip" data-i18n="finance.status.sent">Sent</button>
+          <button class="filter-chip" data-i18n="finance.status.partial">Partial</button>
+          <button class="filter-chip" data-i18n="finance.status.paid">Paid</button>
+          <button class="filter-chip" data-i18n="finance.status.overdue">Overdue</button>
+        </div>
+      </div>
+
+      <!-- Invoice table -->
+      <div class="card" style="padding:0;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th data-i18n="finance.invoices.col.number">Invoice #</th>
+              <th data-i18n="finance.invoices.col.customer">Customer</th>
+              <th data-i18n="finance.invoices.col.issued">Issued</th>
+              <th data-i18n="finance.invoices.col.due">Due</th>
+              <th data-i18n="finance.invoices.col.status">Status</th>
+              <th class="numeric" data-i18n="finance.invoices.col.amount">Amount</th>
+              <th style="width:32px;"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="invoice-num">INV-2026-0438</span></td>
+              <td>
+                <div class="customer-cell">
+                  <div class="avatar avatar-c2">GX</div>
+                  <div>
+                    <div class="customer-name">Globex Corp</div>
+                    <div class="customer-id">globex.com · NY, US</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted"><span data-date="2026-04-28">04/28</span></td>
+              <td class="muted"><span data-date="2026-05-28">05/28</span></td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="finance.status.paid">Paid</span></span></td>
+              <td class="numeric"><span data-amount="18400">$18,400</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td><span class="invoice-num">INV-2026-0437</span></td>
+              <td>
+                <div class="customer-cell">
+                  <div class="avatar avatar-c1">AC</div>
+                  <div>
+                    <div class="customer-name">Acme Corporation</div>
+                    <div class="customer-id">acme.com · SF, US</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted"><span data-date="2026-04-25">04/25</span></td>
+              <td class="muted"><span data-date="2026-05-25">05/25</span></td>
+              <td><span class="badge info"><span class="badge-dot"></span><span data-i18n="finance.status.sent">Sent</span></span></td>
+              <td class="numeric"><span data-amount="42800">$42,800</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr style="cursor:pointer;" onclick="location.href='finance-invoice-detail.html'">
+              <td><span class="invoice-num">INV-2026-0436</span></td>
+              <td>
+                <div class="customer-cell">
+                  <div class="avatar avatar-c4">IT</div>
+                  <div>
+                    <div class="customer-name">Initech Ltd</div>
+                    <div class="customer-id">initech.io · London, UK</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted"><span data-date="2026-04-15">04/15</span></td>
+              <td class="muted"><span data-date="2026-05-15">05/15</span></td>
+              <td>
+                <span class="badge danger"><span class="badge-dot"></span><span data-i18n="finance.status.overdue">Overdue</span></span>
+                <div class="overdue-days">15 days</div>
+              </td>
+              <td class="numeric"><span data-amount="18000">$18,000</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td><span class="invoice-num">INV-2026-0435</span></td>
+              <td>
+                <div class="customer-cell">
+                  <div class="avatar avatar-c5">WS</div>
+                  <div>
+                    <div class="customer-name">Wayne Studios</div>
+                    <div class="customer-id">wayne.studio · LA, US</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted"><span data-date="2026-05-01">05/01</span></td>
+              <td class="muted"><span data-date="2026-05-31">05/31</span></td>
+              <td><span class="badge warning"><span class="badge-dot"></span><span data-i18n="finance.status.partial">Partial</span></span></td>
+              <td class="numeric"><span data-amount="32500">$32,500</span><div class="text-xs muted">$16,250 received</div></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td><span class="invoice-num">INV-2026-0434</span></td>
+              <td>
+                <div class="customer-cell">
+                  <div class="avatar avatar-c3">SX</div>
+                  <div>
+                    <div class="customer-name">Stark Exchange</div>
+                    <div class="customer-id">stark.exchange · Berlin, DE</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted"><span data-date="2026-04-08">04/08</span></td>
+              <td class="muted"><span data-date="2026-05-08">05/08</span></td>
+              <td>
+                <span class="badge danger"><span class="badge-dot"></span><span data-i18n="finance.status.overdue">Overdue</span></span>
+                <div class="overdue-days">22 days</div>
+              </td>
+              <td class="numeric"><span data-amount="10400">$10,400</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td><span class="invoice-num">INV-2026-0433</span></td>
+              <td>
+                <div class="customer-cell">
+                  <div class="avatar avatar-c6">PT</div>
+                  <div>
+                    <div class="customer-name">Pied Piper Tech</div>
+                    <div class="customer-id">piedpiper.net · Palo Alto, US</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted"><span data-date="2026-05-10">05/10</span></td>
+              <td class="muted"><span data-date="2026-06-09">06/09</span></td>
+              <td><span class="badge info"><span class="badge-dot"></span><span data-i18n="finance.status.sent">Sent</span></span></td>
+              <td class="numeric"><span data-amount="24000">$24,000</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td><span class="invoice-num">INV-2026-0432</span></td>
+              <td>
+                <div class="customer-cell">
+                  <div class="avatar avatar-c2">UC</div>
+                  <div>
+                    <div class="customer-name">Umbrella Corp</div>
+                    <div class="customer-id">umbrella.co · Tokyo, JP</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted"><span data-date="2026-05-15">05/15</span></td>
+              <td class="muted"><span data-date="2026-06-14">06/14</span></td>
+              <td><span class="badge info"><span class="badge-dot"></span><span data-i18n="finance.status.sent">Sent</span></span></td>
+              <td class="numeric"><span data-amount="38100">$38,100</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td><span class="invoice-num">INV-2026-0431</span></td>
+              <td>
+                <div class="customer-cell">
+                  <div class="avatar avatar-c1">CM</div>
+                  <div>
+                    <div class="customer-name">Cyberdyne Media</div>
+                    <div class="customer-id">cyberdyne.media · Austin, US</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted"><span data-date="2026-05-20">05/20</span></td>
+              <td class="muted"><span data-date="2026-06-19">06/19</span></td>
+              <td><span class="badge"><span class="badge-dot" style="color:var(--fg-2);"></span><span data-i18n="finance.status.draft">Draft</span></span></td>
+              <td class="numeric"><span data-amount="15800">$15,800</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td><span class="invoice-num">INV-2026-0430</span></td>
+              <td>
+                <div class="customer-cell">
+                  <div class="avatar avatar-c4">SC</div>
+                  <div>
+                    <div class="customer-name">Soylent Co.</div>
+                    <div class="customer-id">soylent.co · Oslo, NO</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted"><span data-date="2026-03-30">03/30</span></td>
+              <td class="muted"><span data-date="2026-04-29">04/29</span></td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="finance.status.paid">Paid</span></span></td>
+              <td class="numeric"><span data-amount="9500">$9,500</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+            <tr>
+              <td><span class="invoice-num">INV-2026-0429</span></td>
+              <td>
+                <div class="customer-cell">
+                  <div class="avatar avatar-c5">GE</div>
+                  <div>
+                    <div class="customer-name">Gringotts Estate</div>
+                    <div class="customer-id">gringotts.uk · London, UK</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted"><span data-date="2026-04-02">04/02</span></td>
+              <td class="muted"><span data-date="2026-05-02">05/02</span></td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="finance.status.paid">Paid</span></span></td>
+              <td class="numeric"><span data-amount="56800">$56,800</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="shared/i18n.js"></script>
+<script src="shared/region.js"></script>
+<script src="shared/shell.js"></script>
+<script>
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    const name = el.getAttribute('data-icon');
+    if (window.ICON[name]) el.innerHTML = window.ICON[name];
+  });
+  window.mountShell({
+    page: 'finance-invoices',
+    breadcrumb: [
+      { key: 'nav.finance' },
+      { key: 'nav.finance.invoices' }
+    ]
+  });
+</script>
+
+</body>
+</html>

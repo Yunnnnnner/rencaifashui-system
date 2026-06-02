@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sign up · Northwind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--fs-md);
+      color: var(--fg-0);
+      background: var(--bg-0);
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: var(--tracking-tight);
+      min-height: 100vh;
+    }
+    button { font-family: inherit; cursor: pointer; }
+    input, select, textarea { font-family: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(900px circle at 30% 20%, hsla(248,75%,68%,0.07), transparent 50%),
+        radial-gradient(700px circle at 70% 80%, hsla(280,70%,60%,0.05), transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Two-column layout */
+    .auth-layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      position: relative;
+      z-index: 1;
+    }
+    @media (max-width: 960px) {
+      .auth-layout { grid-template-columns: 1fr; }
+      .auth-side { display: none; }
+    }
+
+    /* Left: Form */
+    .auth-form-side {
+      display: flex;
+      flex-direction: column;
+      padding: var(--s-8) var(--s-10);
+    }
+
+    .auth-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--s-16);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      font-weight: var(--fw-semibold);
+      font-size: var(--fs-lg);
+    }
+    .brand-mark {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, var(--accent), hsl(280, 70%, 60%));
+      border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: var(--fw-bold); font-size: 13px;
+    }
+    .auth-header-link {
+      font-size: var(--fs-sm);
+      color: var(--fg-2);
+    }
+    .auth-header-link a {
+      color: var(--accent);
+      font-weight: var(--fw-medium);
+    }
+
+    .auth-form-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-form {
+      max-width: 380px;
+      width: 100%;
+    }
+    .auth-title {
+      font-size: var(--fs-3xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin: 0 0 var(--s-3);
+    }
+    .auth-sub {
+      font-size: var(--fs-md);
+      color: var(--fg-2);
+      margin-bottom: var(--s-6);
+      line-height: 1.55;
+    }
+
+    .sso-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--s-2);
+      padding: 10px 16px;
+      background: var(--bg-1);
+      border: 1px solid var(--border-2);
+      border-radius: var(--r-md);
+      color: var(--fg-0);
+      font-size: var(--fs-md);
+      font-weight: var(--fw-medium);
+      cursor: pointer;
+      transition: all var(--t-fast);
+      margin-bottom: var(--s-3);
+    }
+    .sso-btn:hover { background: var(--bg-2); border-color: var(--border-3); }
+    .sso-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      margin: var(--s-5) 0;
+      font-size: var(--fs-xs);
+      color: var(--fg-3);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-1);
+    }
+
+    .field-group { margin-bottom: var(--s-4); }
+    .field-label {
+      display: block;
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-medium);
+      color: var(--fg-1);
+      margin-bottom: 6px;
+    }
+    .field-input {
+      width: 100%;
+      background: var(--bg-1);
+      border: 1px solid var(--border-2);
+      border-radius: var(--r-md);
+      padding: 10px 14px;
+      color: var(--fg-0);
+      font-size: var(--fs-md);
+      font-family: inherit;
+      outline: none;
+      transition: all var(--t-fast);
+    }
+    .field-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-bg);
+      background: var(--bg-1);
+    }
+    .field-input::placeholder { color: var(--fg-3); }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s-3);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 11px 16px;
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: var(--r-md);
+      color: white;
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+      cursor: pointer;
+      transition: all var(--t-fast);
+      margin-top: var(--s-2);
+    }
+    .submit-btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .form-fine {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-top: var(--s-4);
+      line-height: 1.5;
+      text-align: center;
+    }
+    .form-fine a { color: var(--accent); }
+
+    .auth-footer {
+      font-size: var(--fs-xs);
+      color: var(--fg-3);
+      display: flex;
+      gap: var(--s-4);
+      margin-top: var(--s-6);
+    }
+    .auth-footer a:hover { color: var(--fg-1); }
+
+    /* Right: Showcase */
+    .auth-side {
+      background: linear-gradient(135deg, hsla(248,75%,68%,0.08) 0%, hsla(280,70%,60%,0.04) 100%);
+      border-left: 1px solid var(--border-1);
+      padding: var(--s-12);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-side::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(600px circle at 80% 30%, hsla(248,75%,68%,0.12), transparent 50%),
+        radial-gradient(500px circle at 20% 80%, hsla(280,70%,60%,0.08), transparent 50%);
+    }
+    .auth-side-content {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+    }
+
+    .auth-quote-block {
+      margin-bottom: var(--s-8);
+    }
+    .auth-quote {
+      font-family: 'Tiempos Headline', Georgia, serif;
+      font-size: 30px;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      font-weight: 500;
+      color: var(--fg-0);
+      margin: 0 0 var(--s-5);
+    }
+    .auth-quote::before {
+      content: '"';
+      color: var(--accent);
+      font-size: 56px;
+      line-height: 0.3;
+      vertical-align: -10px;
+      margin-right: 4px;
+    }
+    .auth-quote-author {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+    }
+    .auth-quote-avatar {
+      width: 42px; height: 42px;
+      border-radius: var(--r-full);
+      background: linear-gradient(135deg, hsl(20, 70%, 55%), hsl(350, 70%, 55%));
+      display: flex; align-items: center; justify-content: center;
+      color: white;
+      font-weight: var(--fw-semibold);
+    }
+    .auth-quote-name { font-weight: var(--fw-semibold); }
+    .auth-quote-role { font-size: var(--fs-sm); color: var(--fg-2); margin-top: 2px; }
+
+    .auth-feature-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+    .auth-feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--s-3);
+      font-size: var(--fs-md);
+      color: var(--fg-1);
+      line-height: 1.55;
+    }
+    .auth-feature-check {
+      width: 20px; height: 20px;
+      border-radius: var(--r-full);
+      background: var(--accent-bg);
+      color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .auth-feature-check svg { width: 11px; height: 11px; }
+    .auth-feature-item strong { color: var(--fg-0); font-weight: var(--fw-semibold); }
+  </style>
+</head>
+<body>
+
+<div class="auth-layout">
+
+  <!-- LEFT: Form -->
+  <div class="auth-form-side">
+    <div class="auth-header">
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        <span>Northwind</span>
+      </div>
+      <div class="auth-header-link">
+        Already have an account? <a href="auth-login.html">Sign in</a>
+      </div>
+    </div>
+
+    <div class="auth-form-wrap">
+      <div class="auth-form">
+        <h1 class="auth-title">Start running your company in one place.</h1>
+        <p class="auth-sub">Free for 14 days. No credit card required.</p>
+
+        <button class="sso-btn">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M21.6 12.23c0-.68-.06-1.36-.18-2.02H12v3.83h5.4c-.23 1.27-.95 2.35-2.02 3.07v2.55h3.27c1.91-1.76 3.01-4.36 3.01-7.43z" fill="#4285F4"/>
+            <path d="M12 22c2.73 0 5.02-.91 6.7-2.45l-3.27-2.55c-.91.61-2.07.97-3.43.97-2.64 0-4.87-1.78-5.67-4.17H3l-.05.04C4.62 18.98 8.05 22 12 22z" fill="#34A853"/>
+            <path d="M6.33 13.8c-.2-.61-.32-1.27-.32-1.95s.12-1.34.31-1.95V7.36H3l-.05.04A9.97 9.97 0 002 11.85c0 1.61.39 3.14 1.05 4.49l3.28-2.54z" fill="#FBBC05"/>
+            <path d="M12 5.93c1.48 0 2.81.51 3.86 1.51l2.9-2.9C16.99 2.99 14.7 2 12 2 8.05 2 4.62 5.02 2.95 7.36l3.27 2.55C7.13 7.71 9.36 5.93 12 5.93z" fill="#EA4335"/>
+          </svg>
+          Continue with Google
+        </button>
+
+        <button class="sso-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.36 1c.07.83-.25 1.66-.74 2.27-.5.61-1.32 1.08-2.13 1.02-.08-.81.32-1.65.79-2.18.53-.6 1.41-1.05 2.08-1.11zm2.49 16.04c-.7 1.02-1.42 2.03-2.56 2.06-1.12.02-1.48-.66-2.76-.66-1.28 0-1.68.64-2.74.68-1.1.04-1.94-1.1-2.64-2.12-1.45-2.07-2.55-5.86-1.07-8.42.73-1.27 2.04-2.07 3.46-2.1 1.08-.02 2.1.73 2.76.73.66 0 1.9-.9 3.2-.77.55.02 2.08.22 3.07 1.66-.08.05-1.83 1.07-1.82 3.18.02 2.52 2.21 3.36 2.24 3.37-.03.07-.35 1.2-1.14 2.36z"/></svg>
+          Continue with Apple
+        </button>
+
+        <div class="divider">or sign up with email</div>
+
+        <form>
+          <div class="field-group">
+            <label class="field-label">Work email</label>
+            <input class="field-input" type="email" placeholder="alex@yourcompany.com" autofocus />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Password</label>
+            <input class="field-input" type="password" placeholder="At least 8 characters" />
+          </div>
+
+          <a class="submit-btn" href="onboarding-wizard.html" style="text-decoration:none;text-align:center;display:block;">
+            Create account →
+          </a>
+        </form>
+
+        <div class="form-fine">
+          By signing up, you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.
+        </div>
+
+        <div class="auth-footer" style="justify-content:center;">
+          <a href="#">Security</a>
+          <span style="color:var(--fg-4);">·</span>
+          <a href="#">SOC 2</a>
+          <span style="color:var(--fg-4);">·</span>
+          <a href="#">GDPR</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Showcase -->
+  <aside class="auth-side">
+    <div class="auth-side-content">
+
+      <div class="auth-quote-block">
+        <p class="auth-quote">Northwind replaced 6 SaaS subscriptions in our first month. Form 941 used to be a 3-day panic — now Concierge has it ready before I remember it's due.</p>
+        <div class="auth-quote-author">
+          <div class="auth-quote-avatar">SK</div>
+          <div>
+            <div class="auth-quote-name">Sara Kim</div>
+            <div class="auth-quote-role">Founder · Highbeam Studio · 12 people, Berlin</div>
+          </div>
+        </div>
+      </div>
+
+      <ul class="auth-feature-list">
+        <li class="auth-feature-item">
+          <span class="auth-feature-check">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3.5 3.5L13 5"/></svg>
+          </span>
+          <span><strong>6 modules, 1 workspace.</strong> HR, Finance, Tax, Legal, Sales, CS — your data flows across them so nothing falls through the cracks.</span>
+        </li>
+        <li class="auth-feature-item">
+          <span class="auth-feature-check">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3.5 3.5L13 5"/></svg>
+          </span>
+          <span><strong>Built for US, EU, and UK out of the box.</strong> Localized tax forms, contract templates, currency, and bank fields. Switch regions in one click.</span>
+        </li>
+        <li class="auth-feature-item">
+          <span class="auth-feature-check">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3.5 3.5L13 5"/></svg>
+          </span>
+          <span><strong>Concierge does the busy work.</strong> Drafts tax filings, customer replies, contract redlines — always citing the data. You sign off.</span>
+        </li>
+        <li class="auth-feature-item">
+          <span class="auth-feature-check">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3.5 3.5L13 5"/></svg>
+          </span>
+          <span><strong>Self-serve setup in 5 minutes.</strong> Connect your bank, add your team, switch regions — no implementation consultant required.</span>
+        </li>
+      </ul>
+
+    </div>
+  </aside>
+
+</div>
+
+</body>
+</html>

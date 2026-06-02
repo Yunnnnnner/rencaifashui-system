@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Acme Corporation · Sales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <link rel="stylesheet" href="shared/app.css" />
+  <style>
+    .customer-hero {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: var(--s-5);
+      padding: var(--s-6);
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      margin-bottom: var(--s-6);
+      align-items: center;
+    }
+    .customer-logo {
+      width: 72px; height: 72px;
+      border-radius: var(--r-xl);
+      background: linear-gradient(135deg, hsl(200, 60%, 45%), hsl(220, 70%, 55%));
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: var(--fw-bold); font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+    .customer-name {
+      font-size: var(--fs-3xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .customer-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      margin-top: var(--s-2);
+      font-size: var(--fs-sm);
+      color: var(--fg-2);
+    }
+    .customer-meta a { color: var(--accent); }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      margin-bottom: var(--s-6);
+    }
+    .stat-cell {
+      padding: var(--s-4) var(--s-5);
+      border-right: 1px solid var(--border-1);
+    }
+    .stat-cell:last-child { border-right: none; }
+    .stat-label {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-2);
+    }
+    .stat-value {
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.01em;
+      font-feature-settings: 'tnum';
+    }
+    .stat-sub { font-size: var(--fs-xs); color: var(--fg-2); margin-top: 2px; }
+    .stat-sub.up { color: var(--green); }
+
+    /* Layout */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: var(--s-6);
+    }
+
+    /* Deal timeline */
+    .deal-row {
+      display: grid;
+      grid-template-columns: 100px 1fr auto;
+      gap: var(--s-4);
+      padding: var(--s-4) 0;
+      border-bottom: 1px solid var(--border-1);
+      align-items: center;
+    }
+    .deal-row:last-child { border-bottom: none; }
+    .deal-stage-cell {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--fs-xs);
+      color: var(--fg-1);
+    }
+    .deal-stage-dot {
+      width: 8px; height: 8px;
+      border-radius: var(--r-full);
+    }
+    .deal-name { font-weight: var(--fw-medium); font-size: var(--fs-md); }
+    .deal-meta { font-size: var(--fs-xs); color: var(--fg-2); margin-top: 2px; }
+    .deal-amount {
+      font-family: var(--font-mono);
+      font-weight: var(--fw-semibold);
+      font-size: var(--fs-md);
+      text-align: right;
+    }
+    .deal-date { font-size: var(--fs-xs); color: var(--fg-2); margin-top: 2px; font-family: var(--font-mono); }
+
+    .contact-row {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      padding: var(--s-3) 0;
+      border-bottom: 1px solid var(--border-1);
+    }
+    .contact-row:last-child { border-bottom: none; }
+    .contact-meta { flex: 1; min-width: 0; }
+    .contact-name { font-weight: var(--fw-medium); font-size: var(--fs-md); }
+    .contact-role { font-size: var(--fs-xs); color: var(--fg-2); margin-top: 2px; }
+    .contact-action {
+      width: 28px; height: 28px;
+      border-radius: var(--r-md);
+      background: var(--bg-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fg-1);
+      cursor: pointer;
+    }
+    .contact-action:hover { background: var(--bg-3); color: var(--fg-0); }
+
+    .side-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      padding: var(--s-5);
+      margin-bottom: var(--s-4);
+    }
+    .side-card-title {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-3);
+    }
+    .side-info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--s-2) 0;
+      border-bottom: 1px solid var(--border-1);
+      font-size: var(--fs-sm);
+    }
+    .side-info-row:last-child { border-bottom: none; }
+    .side-info-row .label { color: var(--fg-2); }
+    .side-info-row .value { font-weight: var(--fw-medium); }
+
+    .activity-day {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: var(--s-4) 0 var(--s-2);
+      padding-bottom: var(--s-2);
+      border-bottom: 1px solid var(--border-1);
+    }
+    .activity-day:first-child { margin-top: 0; }
+
+    .health-bar {
+      display: flex;
+      gap: 2px;
+      margin-top: var(--s-2);
+    }
+    .health-pip {
+      flex: 1;
+      height: 5px;
+      background: var(--bg-3);
+      border-radius: 1px;
+    }
+    .health-pip.fill { background: var(--green); }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-header" style="padding-bottom:0;border-bottom:none;margin-bottom:var(--s-5);">
+        <div>
+          <div class="text-xs muted mono mb-2">CUST-2024-008</div>
+          <h1 class="page-title" data-i18n="sales.customer.title">Acme Corporation</h1>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="external"></span>
+            <span>acme.com</span>
+          </button>
+          <button class="btn btn-ghost">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="plus"></span>
+            <span>Add note</span>
+          </button>
+          <button class="btn btn-primary">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="plus"></span>
+            <span>New deal</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Customer hero -->
+      <div class="customer-hero">
+        <div class="customer-logo">A</div>
+        <div>
+          <div class="customer-name">Acme Corporation</div>
+          <div class="customer-meta">
+            <span class="badge success"><span class="badge-dot"></span>Customer</span>
+            <span>·</span>
+            <span>Industrial software</span>
+            <span>·</span>
+            <span>SF, US</span>
+            <span>·</span>
+            <a>acme.com</a>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div class="text-xs muted">Account owner</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:6px;justify-content:flex-end;">
+            <span class="avatar avatar-c4" style="width:22px;height:22px;font-size:9px;">RT</span>
+            <span class="fw-medium">Ramon Torres</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stat-row">
+        <div class="stat-cell">
+          <div class="stat-label" data-i18n="sales.customer.ltv">Lifetime value</div>
+          <div class="stat-value mono"><span data-amount="684000">$684K</span></div>
+          <div class="stat-sub">Since Sep 2024</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label" data-i18n="sales.customer.deals">Deals</div>
+          <div class="stat-value mono">8 <span style="font-size:var(--fs-md);font-weight:var(--fw-medium);color:var(--fg-2);">total</span></div>
+          <div class="stat-sub">6 won · 1 open · 1 lost</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Active contracts</div>
+          <div class="stat-value mono">3</div>
+          <div class="stat-sub">MSA + 2 SOWs</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Account health</div>
+          <div class="stat-value mono" style="color:var(--green);">Strong</div>
+          <div class="health-bar">
+            <div class="health-pip fill"></div>
+            <div class="health-pip fill"></div>
+            <div class="health-pip fill"></div>
+            <div class="health-pip fill"></div>
+            <div class="health-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+
+        <!-- Main column -->
+        <div>
+
+          <!-- Tabs -->
+          <div class="tabs">
+            <div class="tab active">Overview</div>
+            <div class="tab">Deals (8)</div>
+            <div class="tab">Contracts (3)</div>
+            <div class="tab">Invoices (12)</div>
+            <div class="tab">Tickets (4)</div>
+            <div class="tab">Files</div>
+          </div>
+
+          <!-- Deal timeline -->
+          <div class="card mb-6">
+            <div class="card-header">
+              <div>
+                <div class="card-title" data-i18n="sales.customer.deals">Deals</div>
+                <div class="card-subtitle">Lifetime deal history</div>
+              </div>
+              <a class="section-link">View all 8</a>
+            </div>
+            <div class="card-body" style="padding-top:0;padding-bottom:0;">
+
+              <div class="deal-row">
+                <div class="deal-stage-cell">
+                  <span class="deal-stage-dot" style="background:hsl(38,90%,60%);"></span>
+                  <span data-i18n="sales.stage.negotiation">Negotiation</span>
+                </div>
+                <div>
+                  <div class="deal-name">MSA expansion — 12 mo extension</div>
+                  <div class="deal-meta">Opened by Ramon · last activity 2d ago</div>
+                </div>
+                <div>
+                  <div class="deal-amount"><span data-amount="62000">$62,000</span></div>
+                  <div class="deal-date">Q2 2026</div>
+                </div>
+              </div>
+
+              <div class="deal-row">
+                <div class="deal-stage-cell">
+                  <span class="deal-stage-dot" style="background:var(--green);"></span>
+                  <span data-i18n="sales.stage.won">Won</span>
+                </div>
+                <div>
+                  <div class="deal-name">Q2 dashboard sprint</div>
+                  <div class="deal-meta">Closed in 24 days · invoice INV-2026-0438</div>
+                </div>
+                <div>
+                  <div class="deal-amount" style="color:var(--green);">+ <span data-amount="64000">$64,000</span></div>
+                  <div class="deal-date"><span data-date="2026-05-22">05/22/2026</span></div>
+                </div>
+              </div>
+
+              <div class="deal-row">
+                <div class="deal-stage-cell">
+                  <span class="deal-stage-dot" style="background:var(--green);"></span>
+                  <span data-i18n="sales.stage.won">Won</span>
+                </div>
+                <div>
+                  <div class="deal-name">Q1 design audit</div>
+                  <div class="deal-meta">Invoice INV-2026-0412</div>
+                </div>
+                <div>
+                  <div class="deal-amount" style="color:var(--green);">+ <span data-amount="38000">$38,000</span></div>
+                  <div class="deal-date"><span data-date="2026-02-18">02/18/2026</span></div>
+                </div>
+              </div>
+
+              <div class="deal-row">
+                <div class="deal-stage-cell">
+                  <span class="deal-stage-dot" style="background:var(--green);"></span>
+                  <span data-i18n="sales.stage.won">Won</span>
+                </div>
+                <div>
+                  <div class="deal-name">Annual MSA · year 2 renewal</div>
+                  <div class="deal-meta">Auto-renewed · 12-month term</div>
+                </div>
+                <div>
+                  <div class="deal-amount" style="color:var(--green);">+ <span data-amount="240000">$240,000</span></div>
+                  <div class="deal-date"><span data-date="2025-09-01">09/01/2025</span></div>
+                </div>
+              </div>
+
+              <div class="deal-row">
+                <div class="deal-stage-cell">
+                  <span class="deal-stage-dot" style="background:hsl(0,60%,55%);"></span>
+                  <span data-i18n="sales.stage.lost">Lost</span>
+                </div>
+                <div>
+                  <div class="deal-name">Mobile app concept</div>
+                  <div class="deal-meta">Budget reallocated to internal team</div>
+                </div>
+                <div>
+                  <div class="deal-amount muted">— <span data-amount="48000">$48,000</span></div>
+                  <div class="deal-date"><span data-date="2025-06-12">06/12/2025</span></div>
+                </div>
+              </div>
+
+              <div class="deal-row">
+                <div class="deal-stage-cell">
+                  <span class="deal-stage-dot" style="background:var(--green);"></span>
+                  <span data-i18n="sales.stage.won">Won</span>
+                </div>
+                <div>
+                  <div class="deal-name">Initial MSA · 12 mo</div>
+                  <div class="deal-meta">First contract · acquired via inbound</div>
+                </div>
+                <div>
+                  <div class="deal-amount" style="color:var(--green);">+ <span data-amount="180000">$180,000</span></div>
+                  <div class="deal-date"><span data-date="2024-09-15">09/15/2024</span></div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Activity -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" data-i18n="sales.customer.activity">Recent activity</div>
+                <div class="card-subtitle">Last 30 days</div>
+              </div>
+              <a class="section-link">View all</a>
+            </div>
+            <div class="card-body" style="padding-top:0;">
+
+              <div class="activity-day">May 28, 2026</div>
+              <div class="activity-item" style="padding:var(--s-3) 0;">
+                <div class="activity-icon" style="background:var(--violet-bg);color:var(--violet);">
+                  <span style="width:14px;height:14px;display:inline-flex;" data-icon="legal"></span>
+                </div>
+                <div class="activity-body">
+                  <div class="activity-title"><strong>MSA v2.1</strong> sent for signature — payment terms updated to Net 30</div>
+                  <div class="activity-meta">Jordan Kim · 14:42 PST</div>
+                </div>
+              </div>
+              <div class="activity-item" style="padding:var(--s-3) 0;">
+                <div class="activity-icon" style="background:var(--blue-bg);color:var(--blue);">
+                  <span style="width:14px;height:14px;display:inline-flex;" data-icon="sales"></span>
+                </div>
+                <div class="activity-body">
+                  <div class="activity-title">Deal <strong>MSA expansion</strong> moved to Negotiation</div>
+                  <div class="activity-meta">Ramon Torres · 11:08 PST</div>
+                </div>
+              </div>
+
+              <div class="activity-day">May 22, 2026</div>
+              <div class="activity-item" style="padding:var(--s-3) 0;">
+                <div class="activity-icon" style="background:var(--green-bg);color:var(--green);">
+                  <span style="width:14px;height:14px;display:inline-flex;" data-icon="check"></span>
+                </div>
+                <div class="activity-body">
+                  <div class="activity-title"><strong>Invoice INV-2026-0438</strong> paid — <span class="mono"><span data-amount="18400">$18,400</span></span></div>
+                  <div class="activity-meta">via Stripe · 16:24 PST</div>
+                </div>
+              </div>
+              <div class="activity-item" style="padding:var(--s-3) 0;">
+                <div class="activity-icon" style="background:var(--green-bg);color:var(--green);">
+                  <span style="width:14px;height:14px;display:inline-flex;" data-icon="sales"></span>
+                </div>
+                <div class="activity-body">
+                  <div class="activity-title">Deal <strong>Q2 dashboard sprint</strong> closed-won — <span class="mono"><span data-amount="64000">$64,000</span></span></div>
+                  <div class="activity-meta">Ramon Torres · 10:17 PST</div>
+                </div>
+              </div>
+
+              <div class="activity-day">May 18, 2026</div>
+              <div class="activity-item" style="padding:var(--s-3) 0;">
+                <div class="activity-icon" style="background:var(--bg-3);color:var(--fg-1);">
+                  <span style="width:14px;height:14px;display:inline-flex;" data-icon="inbox"></span>
+                </div>
+                <div class="activity-body">
+                  <div class="activity-title">Email from <strong>Jane Cooper</strong> re: expansion timing</div>
+                  <div class="activity-meta">"Confirming we'd like to extend through 2027..."</div>
+                </div>
+              </div>
+              <div class="activity-item" style="padding:var(--s-3) 0;border:none;">
+                <div class="activity-icon" style="background:var(--bg-3);color:var(--fg-1);">
+                  <span style="width:14px;height:14px;display:inline-flex;" data-icon="clock"></span>
+                </div>
+                <div class="activity-body">
+                  <div class="activity-title">Quarterly business review held — strong NPS feedback</div>
+                  <div class="activity-meta">Ramon + Alex · 60 min</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+          <div class="side-card">
+            <div class="side-card-title">Company info</div>
+            <div class="side-info-row">
+              <span class="label" data-i18n="sales.customer.industry">Industry</span>
+              <span class="value">Industrial SaaS</span>
+            </div>
+            <div class="side-info-row">
+              <span class="label" data-i18n="sales.customer.size">Company size</span>
+              <span class="value">1,200 — 5,000</span>
+            </div>
+            <div class="side-info-row">
+              <span class="label">Founded</span>
+              <span class="value">2012</span>
+            </div>
+            <div class="side-info-row">
+              <span class="label">Region</span>
+              <span class="value"><span data-region-text="label">United States</span></span>
+            </div>
+            <div class="side-info-row">
+              <span class="label">HQ</span>
+              <span class="value" style="text-align:right;">101 Embarcadero Rd<br>San Francisco, CA</span>
+            </div>
+            <div class="side-info-row">
+              <span class="label">Tax ID</span>
+              <span class="value mono">94-7651234</span>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-card-title" data-i18n="sales.customer.contacts">Contacts (4)</div>
+            <div class="contact-row">
+              <div class="avatar avatar-c2">JC</div>
+              <div class="contact-meta">
+                <div class="contact-name">Jane Cooper</div>
+                <div class="contact-role">VP Operations · primary</div>
+              </div>
+              <div class="contact-action" data-icon="inbox" style="width:24px;height:24px;"></div>
+            </div>
+            <div class="contact-row">
+              <div class="avatar avatar-c5">DK</div>
+              <div class="contact-meta">
+                <div class="contact-name">Daniel Kahn</div>
+                <div class="contact-role">Head of Design</div>
+              </div>
+              <div class="contact-action" data-icon="inbox" style="width:24px;height:24px;"></div>
+            </div>
+            <div class="contact-row">
+              <div class="avatar avatar-c1">SM</div>
+              <div class="contact-meta">
+                <div class="contact-name">Saul Morris</div>
+                <div class="contact-role">Procurement Manager</div>
+              </div>
+              <div class="contact-action" data-icon="inbox" style="width:24px;height:24px;"></div>
+            </div>
+            <div class="contact-row">
+              <div class="avatar avatar-c4">EL</div>
+              <div class="contact-meta">
+                <div class="contact-name">Emma Liu</div>
+                <div class="contact-role">Engineering Director</div>
+              </div>
+              <div class="contact-action" data-icon="inbox" style="width:24px;height:24px;"></div>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-card-title">Linked items</div>
+            <div class="side-info-row">
+              <span class="label" style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;display:inline-flex;color:var(--fg-2);" data-icon="legal"></span>Contracts</span>
+              <span class="value">3 active</span>
+            </div>
+            <div class="side-info-row">
+              <span class="label" style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;display:inline-flex;color:var(--fg-2);" data-icon="finance"></span>Invoices</span>
+              <span class="value">12 total · 1 open</span>
+            </div>
+            <div class="side-info-row">
+              <span class="label" style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;display:inline-flex;color:var(--fg-2);" data-icon="cs"></span>Tickets</span>
+              <span class="value">4 total · 0 open</span>
+            </div>
+            <div class="side-info-row">
+              <span class="label" style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;display:inline-flex;color:var(--fg-2);" data-icon="dashboard"></span>Files</span>
+              <span class="value">28 files</span>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-card-title">Tags</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <span class="badge">Enterprise</span>
+              <span class="badge">Annual contract</span>
+              <span class="badge">Strategic</span>
+              <span class="badge accent">Expansion</span>
+              <span class="badge violet">Reference customer</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="shared/i18n.js"></script>
+<script src="shared/region.js"></script>
+<script src="shared/shell.js"></script>
+<script>
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    const name = el.getAttribute('data-icon');
+    if (window.ICON[name]) el.innerHTML = window.ICON[name];
+  });
+  window.mountShell({
+    page: 'sales-customer',
+    breadcrumb: [
+      { key: 'nav.sales' },
+      { key: 'nav.sales.customers' },
+      { key: '', text: 'Acme Corporation' }
+    ]
+  });
+</script>
+
+</body>
+</html>

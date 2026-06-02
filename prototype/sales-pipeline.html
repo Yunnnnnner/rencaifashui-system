@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pipeline · Sales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <link rel="stylesheet" href="shared/app.css" />
+  <style>
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      margin-bottom: var(--s-5);
+    }
+    .stat-cell {
+      padding: var(--s-4) var(--s-5);
+      border-right: 1px solid var(--border-1);
+    }
+    .stat-cell:last-child { border-right: none; }
+    .stat-label {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-2);
+    }
+    .stat-value {
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.01em;
+      font-feature-settings: 'tnum';
+    }
+    .stat-sub { font-size: var(--fs-xs); color: var(--fg-2); margin-top: 2px; }
+    .stat-sub.up { color: var(--green); }
+    .stat-sub.down { color: var(--red); }
+
+    /* Kanban */
+    .kanban {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(264px, 1fr));
+      gap: var(--s-3);
+      overflow-x: auto;
+    }
+    .kanban-col {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      display: flex;
+      flex-direction: column;
+      min-height: 560px;
+    }
+    .kanban-col-header {
+      padding: var(--s-3) var(--s-4);
+      border-bottom: 1px solid var(--border-1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kanban-col-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+    }
+    .kanban-col-dot {
+      width: 8px; height: 8px;
+      border-radius: var(--r-full);
+    }
+    .kanban-col-count {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      background: var(--bg-3);
+      padding: 1px 6px;
+      border-radius: var(--r-sm);
+    }
+    .kanban-col-meta {
+      padding: var(--s-2) var(--s-4);
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      font-family: var(--font-mono);
+      border-bottom: 1px solid var(--border-1);
+    }
+    .kanban-cards {
+      padding: var(--s-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+      flex: 1;
+    }
+    .deal-card {
+      background: var(--bg-2);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-md);
+      padding: var(--s-3);
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+    .deal-card:hover {
+      border-color: var(--border-2);
+      transform: translateY(-1px);
+    }
+    .deal-customer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .deal-customer-name {
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+    }
+    .deal-title {
+      font-size: var(--fs-sm);
+      color: var(--fg-1);
+      line-height: 1.4;
+      margin-bottom: var(--s-2);
+    }
+    .deal-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+    }
+    .deal-value {
+      font-family: var(--font-mono);
+      font-weight: var(--fw-semibold);
+      color: var(--fg-0);
+      font-feature-settings: 'tnum';
+      font-size: var(--fs-md);
+    }
+    .deal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: var(--s-3);
+      padding-top: var(--s-2);
+      border-top: 1px solid var(--border-1);
+    }
+    .deal-stage-time {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      font-family: var(--font-mono);
+    }
+    .deal-stage-time.stale { color: var(--amber); }
+    .deal-next {
+      font-size: var(--fs-xs);
+      color: var(--fg-1);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stage-lead { background: hsl(0, 0%, 60%); }
+    .stage-qual { background: var(--blue); }
+    .stage-prop { background: var(--accent); }
+    .stage-nego { background: hsl(38, 90%, 60%); }
+    .stage-won { background: var(--green); }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content" style="overflow-x:auto;">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" data-i18n="sales.pipeline.title">Pipeline</h1>
+          <p class="page-subtitle" data-i18n="sales.pipeline.subtitle">Track deals from lead to close.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="download"></span>
+            <span data-i18n="common.export">Export</span>
+          </button>
+          <button class="btn btn-ghost">Q2 2026 <span style="width:10px;height:10px;display:inline-flex;" data-icon="chevronDown"></span></button>
+          <button class="btn btn-primary">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="plus"></span>
+            <span data-i18n="sales.pipeline.action.add">New deal</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stat-row">
+        <div class="stat-cell">
+          <div class="stat-label">Open pipeline</div>
+          <div class="stat-value mono"><span data-amount="847000">$847K</span></div>
+          <div class="stat-sub">31 active deals</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Weighted forecast</div>
+          <div class="stat-value mono"><span data-amount="284000">$284K</span></div>
+          <div class="stat-sub">Q2 close · 78% confidence</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Win rate</div>
+          <div class="stat-value mono">34%</div>
+          <div class="stat-sub up">↑ 4 pts vs Q1</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Avg deal size</div>
+          <div class="stat-value mono"><span data-amount="27000">$27K</span></div>
+          <div class="stat-sub up">↑ 12% YoY</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Won this month</div>
+          <div class="stat-value mono">7 deals</div>
+          <div class="stat-sub up"><span data-amount="184000">$184K</span> closed</div>
+        </div>
+      </div>
+
+      <!-- Kanban -->
+      <div class="kanban">
+
+        <!-- Lead -->
+        <div class="kanban-col">
+          <div class="kanban-col-header">
+            <div class="kanban-col-title">
+              <span class="kanban-col-dot stage-lead"></span>
+              <span data-i18n="sales.stage.lead">Lead</span>
+            </div>
+            <span class="kanban-col-count">9</span>
+          </div>
+          <div class="kanban-col-meta">$184K · 0% wp</div>
+          <div class="kanban-cards">
+
+            <div class="deal-card">
+              <div class="deal-customer">
+                <div class="avatar avatar-c2" style="width:18px;height:18px;font-size:8px;">VC</div>
+                <span class="deal-customer-name">Vandelay Co.</span>
+              </div>
+              <div class="deal-title">Marketing site redesign — multi-brand</div>
+              <div class="deal-meta">
+                <span class="deal-value"><span data-amount="38000">$38K</span></span>
+                <span>NY, US</span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">3d in stage</span>
+                <span class="deal-next">
+                  <span style="width:11px;height:11px;display:inline-flex;" data-icon="clock"></span>
+                  Discovery call
+                </span>
+              </div>
+            </div>
+
+            <div class="deal-card">
+              <div class="deal-customer">
+                <div class="avatar avatar-c4" style="width:18px;height:18px;font-size:8px;">SD</div>
+                <span class="deal-customer-name">Soylent Düssel</span>
+              </div>
+              <div class="deal-title">Brand identity refresh + design system</div>
+              <div class="deal-meta">
+                <span class="deal-value"><span data-amount="64000">$64K</span></span>
+                <span>Düsseldorf, DE</span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">5d in stage</span>
+                <span class="deal-next">Discovery</span>
+              </div>
+            </div>
+
+            <div class="deal-card">
+              <div class="deal-customer">
+                <div class="avatar avatar-c1" style="width:18px;height:18px;font-size:8px;">UN</div>
+                <span class="deal-customer-name">Umbrella North</span>
+              </div>
+              <div class="deal-title">Internal tools dashboard</div>
+              <div class="deal-meta">
+                <span class="deal-value"><span data-amount="22000">$22K</span></span>
+                <span>Toronto, CA</span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time stale">12d in stage</span>
+                <span class="deal-next muted">Awaiting reply</span>
+              </div>
+            </div>
+
+            <div class="deal-card">
+              <div class="deal-customer">
+                <div class="avatar avatar-c5" style="width:18px;height:18px;font-size:8px;">NW</div>
+                <span class="deal-customer-name">NewWave Records</span>
+              </div>
+              <div class="deal-title">Artist portal MVP</div>
+              <div class="deal-meta">
+                <span class="deal-value"><span data-amount="42000">$42K</span></span>
+                <span>LA, US</span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">2d in stage</span>
+                <span class="deal-next">Intro call</span>
+              </div>
+            </div>
+
+            <div class="deal-card">
+              <div class="deal-customer">
+                <div class="avatar avatar-c3" style="width:18px;height:18px;font-size:8px;">BT</div>
+                <span class="deal-customer-name">Bayer Tech</span>
+              </div>
+              <div class="deal-title">Internal design audit</div>
+              <div class="deal-meta">
+                <span class="deal-value"><span data-amount="18000">$18K</span></span>
+                <span>Munich, DE</span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">1d in stage</span>
+                <span class="deal-next">Cold inbound</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Qualified -->
+        <div class="kanban-col">
+          <div class="kanban-col-header">
+            <div class="kanban-col-title">
+              <span class="kanban-col-dot stage-qual"></span>
+              <span data-i18n="sales.stage.qualified">Qualified</span>
+            </div>
+            <span class="kanban-col-count">7</span>
+          </div>
+          <div class="kanban-col-meta">$215K · 24% wp</div>
+          <div class="kanban-cards">
+
+            <div class="deal-card">
+              <div class="deal-customer">
+                <div class="avatar avatar-c6" style="width:18px;height:18px;font-size:8px;">CM</div>
+                <span class="deal-customer-name">Cyberdyne Media</span>
+              </div>
+              <div class="deal-title">Quarterly design retainer</div>
+              <div class="deal-meta">
+                <span class="deal-value"><span data-amount="48000">$48K</span></span>
+                <span>Austin, US</span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">8d in stage</span>
+                <span class="deal-next">Needs analysis</span>
+              </div>
+            </div>
+
+            <div class="deal-card">
+              <div class="deal-customer">
+                <div class="avatar avatar-c2" style="width:18px;height:18px;font-size:8px;">HR</div>
+                <span class="deal-customer-name">Hooli Research</span>
+              </div>
+              <div class="deal-title">Conference booth + brand collateral</div>
+              <div class="deal-meta">
+                <span class="deal-value"><span data-amount="32000">$32K</span></span>
+                <span>SF, US</span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">4d in stage</span>
+                <span class="deal-next">Scope meeting</span>
+              </div>
+            </div>
+
+            <div class="deal-card">
+              <div class="deal-customer">
+                <div class="avatar avatar-c1" style="width:18px;height:18px;font-size:8px;">GG</div>
+                <span class="deal-customer-name">Grindle Group</span>
+              </div>
+              <div class="deal-title">Iconography system refresh</div>
+              <div class="deal-meta">
+                <span class="deal-value"><span data-amount="28000">$28K</span></span>
+                <span>London, UK</span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">6d in stage</span>
+                <span class="deal-next">Budget confirmed</span>
+              </div>
+            </div>
+
+            <div class="deal-card">
+              <div class="deal-customer">
+                <div class="avatar avatar-c4" style="width:18px;height:18px;font-size:8px;">SA</div>
+                <span class="deal-customer-name">Stark Aerospace</span>
+              </div>
+              <div class="deal-title">Pitch deck + investor site</div>
+              <div class="deal-meta">
+                <span class="deal-value"><span data-amount="56000">$56K</span></span>
+                <span>Stuttgart, DE</span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">3d in stage</span>
+                <span class="deal-next">Demo scheduled</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Proposal -->
+        <div class="kanban-col">
+          <div class="kanban-col-header">
+            <div class="kanban-col-title">
+              <span class="kanban-col-dot stage-prop"></span>
+              <span data-i18n="sales.stage.proposal">Proposal</span>
+            </div>
+            <span class="kanban-col-count">6</span>
+          </div>
+          <div class="kanban-col-meta">$268K · 52% wp</div>
+          <div class="kanban-cards">
+
+            <div class="deal-card" style="border-color:var(--accent-border);cursor:pointer;" onclick="location.href='sales-deal-detail.html'">
+              <div class="deal-customer">
+                <div class="avatar avatar-c4" style="width:18px;height:18px;font-size:8px;">IT</div>
+                <span class="deal-customer-name">Initech Ltd</span>
+              </div>
+              <div class="deal-title">Annual SaaS contract — Premium tier</div>
+              <div class="deal-meta">
+                <span class="deal-value"><span data-amount="84000">$84K</span></span>
+                <span>London, UK</span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">2d in stage</span>
+                <span class="deal-next" style="color:var(--accent);">Proposal sent</span>
+              </div>
+            </div>
+
+            <div class="deal-card">
+              <div class="deal-customer">
+                <div class="avatar avatar-c5" style="width:18px;height:18px;font-size:8px;">WS</div>
+                <span class="deal-customer-name">Wayne Studios</span>
+              </div>
+              <div class="deal-title">Spring campaign assets</div>
+              <div class="deal-meta">
+                <span class="deal-value"><span data-amount="38000">$38K</span></span>
+                <span>LA, US</span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">5d in stage</span>
+                <span class="deal-next">SOW draft</span>
+              </div>
+            </div>
+
+            <div class="deal-card">
+              <div class="deal-customer">
+                <div class="avatar avatar-c6" style="width:18px;height:18px;font-size:8px;">PP</div>
+                <span class="deal-customer-name">Pied Piper Tech</span>
+              </div>
+              <div class="deal-title">MSA + first SOW · 6 mo</div>
+              <div class="deal-meta">
+                <span class="deal-value"><span data-amount="180000">$180K</span></span>
+                <span>Palo Alto, US</span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">11d in stage</span>
+                <span class="deal-next">Pricing review</span>
+              </div>
+            </div>
+
+            <div class="deal-card">
+              <div class="deal-customer">
+                <div class="avatar avatar-c2" style="width:18px;height:18px;font-size:8px;">GX</div>
+                <span class="deal-customer-name">Globex Corp</span>
+              </div>
+              <div class="deal-title">Q3 design sprint extension</div>
+              <div class="deal-meta">
+                <span class="deal-value"><span data-amount="42000">$42K</span></span>
+                <span>NY, US</span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">4d in stage</span>
+                <span class="deal-next">Proposal v2</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Negotiation -->
+        <div class="kanban-col">
+          <div class="kanban-col-header">
+            <div class="kanban-col-title">
+              <span class="kanban-col-dot stage-nego"></span>
+              <span data-i18n="sales.stage.negotiation">Negotiation</span>
+            </div>
+            <span class="kanban-col-count">5</span>
+          </div>
+          <div class="kanban-col-meta">$180K · 74% wp</div>
+          <div class="kanban-cards">
+
+            <div class="deal-card">
+              <div class="deal-customer">
+                <div class="avatar avatar-c1" style="width:18px;height:18px;font-size:8px;">AC</div>
+                <span class="deal-customer-name">Acme Corporation</span>
+              </div>
+              <div class="deal-title">MSA expansion — 12 mo extension</div>
+              <div class="deal-meta">
+                <span class="deal-value"><span data-amount="62000">$62K</span></span>
+                <span>SF, US</span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">3d in stage</span>
+                <span class="deal-next" style="color:hsl(38,90%,65%);">Legal review</span>
+              </div>
+            </div>
+
+            <div class="deal-card">
+              <div class="deal-customer">
+                <div class="avatar avatar-c3" style="width:18px;height:18px;font-size:8px;">SX</div>
+                <span class="deal-customer-name">Stark Exchange</span>
+              </div>
+              <div class="deal-title">Trading dashboard redesign</div>
+              <div class="deal-meta">
+                <span class="deal-value"><span data-amount="58000">$58K</span></span>
+                <span>Berlin, DE</span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">6d in stage</span>
+                <span class="deal-next">Final terms</span>
+              </div>
+            </div>
+
+            <div class="deal-card">
+              <div class="deal-customer">
+                <div class="avatar avatar-c4" style="width:18px;height:18px;font-size:8px;">UC</div>
+                <span class="deal-customer-name">Umbrella Corp</span>
+              </div>
+              <div class="deal-title">Quarterly retainer renewal</div>
+              <div class="deal-meta">
+                <span class="deal-value"><span data-amount="38000">$38K</span></span>
+                <span>Tokyo, JP</span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">2d in stage</span>
+                <span class="deal-next">Price aligned</span>
+              </div>
+            </div>
+
+            <div class="deal-card">
+              <div class="deal-customer">
+                <div class="avatar avatar-c5" style="width:18px;height:18px;font-size:8px;">GE</div>
+                <span class="deal-customer-name">Gringotts Estate</span>
+              </div>
+              <div class="deal-title">Property platform refresh</div>
+              <div class="deal-meta">
+                <span class="deal-value"><span data-amount="22000">$22K</span></span>
+                <span>London, UK</span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">4d in stage</span>
+                <span class="deal-next">Awaiting sign</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Won -->
+        <div class="kanban-col">
+          <div class="kanban-col-header">
+            <div class="kanban-col-title">
+              <span class="kanban-col-dot stage-won"></span>
+              <span data-i18n="sales.stage.won">Won</span>
+            </div>
+            <span class="kanban-col-count">4</span>
+          </div>
+          <div class="kanban-col-meta" style="color:var(--green);">$184K · this month</div>
+          <div class="kanban-cards">
+
+            <div class="deal-card" style="opacity:0.85;">
+              <div class="deal-customer">
+                <div class="avatar avatar-c2" style="width:18px;height:18px;font-size:8px;">GX</div>
+                <span class="deal-customer-name">Globex Corp</span>
+              </div>
+              <div class="deal-title">Q2 dashboard sprint</div>
+              <div class="deal-meta">
+                <span class="deal-value" style="color:var(--green);">+ <span data-amount="64000">$64K</span></span>
+                <span><span data-date="2026-05-22">05/22</span></span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">Closed in 24d</span>
+                <span class="deal-next" style="color:var(--green);">
+                  <span style="width:11px;height:11px;display:inline-flex;" data-icon="check"></span>
+                  Won
+                </span>
+              </div>
+            </div>
+
+            <div class="deal-card" style="opacity:0.85;">
+              <div class="deal-customer">
+                <div class="avatar avatar-c1" style="width:18px;height:18px;font-size:8px;">SC</div>
+                <span class="deal-customer-name">Soylent Co.</span>
+              </div>
+              <div class="deal-title">Brand sprint Q2</div>
+              <div class="deal-meta">
+                <span class="deal-value" style="color:var(--green);">+ <span data-amount="32000">$32K</span></span>
+                <span><span data-date="2026-05-18">05/18</span></span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">Closed in 18d</span>
+                <span class="deal-next" style="color:var(--green);">Won</span>
+              </div>
+            </div>
+
+            <div class="deal-card" style="opacity:0.85;">
+              <div class="deal-customer">
+                <div class="avatar avatar-c4" style="width:18px;height:18px;font-size:8px;">FG</div>
+                <span class="deal-customer-name">Figma Inc.</span>
+              </div>
+              <div class="deal-title">Plugin partnership</div>
+              <div class="deal-meta">
+                <span class="deal-value" style="color:var(--green);">+ <span data-amount="48000">$48K</span></span>
+                <span><span data-date="2026-05-10">05/10</span></span>
+              </div>
+              <div class="deal-footer">
+                <span class="deal-stage-time">Closed in 32d</span>
+                <span class="deal-next" style="color:var(--green);">Won</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="shared/i18n.js"></script>
+<script src="shared/region.js"></script>
+<script src="shared/shell.js"></script>
+<script>
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    const name = el.getAttribute('data-icon');
+    if (window.ICON[name]) el.innerHTML = window.ICON[name];
+  });
+  window.mountShell({
+    page: 'sales-pipeline',
+    breadcrumb: [
+      { key: 'nav.sales' },
+      { key: 'nav.sales.pipeline' }
+    ]
+  });
+</script>
+
+</body>
+</html>

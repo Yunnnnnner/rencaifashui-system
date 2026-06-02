@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Filings · Tax</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <link rel="stylesheet" href="shared/app.css" />
+  <style>
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      margin-bottom: var(--s-5);
+      flex-wrap: wrap;
+    }
+    .toolbar-search {
+      flex: 1;
+      max-width: 320px;
+      min-width: 200px;
+      position: relative;
+    }
+    .toolbar-search input { padding-left: 30px; }
+    .toolbar-search-icon {
+      position: absolute;
+      left: 9px; top: 50%; transform: translateY(-50%);
+      width: 14px; height: 14px;
+      color: var(--fg-3);
+    }
+    .form-cell {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+    }
+    .form-icon {
+      width: 28px; height: 28px;
+      border-radius: var(--r-md);
+      background: var(--bg-3);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .form-name { font-weight: var(--fw-semibold); font-family: var(--font-mono); font-size: var(--fs-md); }
+    .form-tagline { font-size: var(--fs-xs); color: var(--fg-2); margin-top: 2px; }
+
+    .quarter-tabs {
+      display: flex;
+      gap: var(--s-2);
+      margin-bottom: var(--s-4);
+    }
+    .quarter-pill {
+      padding: 6px 14px;
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-md);
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-medium);
+      color: var(--fg-1);
+      cursor: pointer;
+      transition: all var(--t-fast);
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+    }
+    .quarter-pill:hover { border-color: var(--border-2); color: var(--fg-0); }
+    .quarter-pill.active {
+      background: var(--bg-2);
+      border-color: var(--border-3);
+      color: var(--fg-0);
+    }
+    .quarter-pill-count {
+      background: var(--bg-3);
+      padding: 1px 6px;
+      border-radius: var(--r-sm);
+      font-size: var(--fs-xs);
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" data-i18n="tax.filings.title">Filings</h1>
+          <p class="page-subtitle" data-i18n="tax.filings.subtitle">All historical and pending tax submissions.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="download"></span>
+            <span data-i18n="common.export">Export</span>
+          </button>
+          <button class="btn btn-primary">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="plus"></span>
+            <span>New filing</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Year tabs -->
+      <div class="quarter-tabs">
+        <button class="quarter-pill active">All 2026 <span class="quarter-pill-count">5</span></button>
+        <button class="quarter-pill">Q1 <span class="quarter-pill-count">3</span></button>
+        <button class="quarter-pill">Q2 <span class="quarter-pill-count">2</span></button>
+        <button class="quarter-pill">Q3</button>
+        <button class="quarter-pill">Q4</button>
+        <button class="quarter-pill" style="margin-left:var(--s-4);">2025 <span class="quarter-pill-count">14</span></button>
+        <button class="quarter-pill">2024 <span class="quarter-pill-count">12</span></button>
+      </div>
+
+      <!-- Filters -->
+      <div class="toolbar">
+        <div class="toolbar-search">
+          <span class="toolbar-search-icon" data-icon="search"></span>
+          <input class="input" type="text" placeholder="Search forms, periods…" />
+        </div>
+        <div class="filters" style="margin:0;">
+          <button class="filter-chip active">All</button>
+          <button class="filter-chip" data-i18n="tax.status.filed">Filed</button>
+          <button class="filter-chip" data-i18n="tax.status.scheduled">Scheduled</button>
+          <button class="filter-chip" data-i18n="tax.status.draft">Draft</button>
+          <button class="filter-chip" data-i18n="tax.status.late">Late</button>
+        </div>
+      </div>
+
+      <!-- Filings table -->
+      <div class="card" style="padding:0;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th data-i18n="tax.filings.col.form">Form</th>
+              <th data-i18n="tax.filings.col.period">Period</th>
+              <th>Jurisdiction</th>
+              <th data-i18n="tax.filings.col.due">Due</th>
+              <th data-i18n="tax.filings.col.submitted">Submitted</th>
+              <th>Filed by</th>
+              <th data-i18n="tax.filings.col.status">Status</th>
+              <th class="numeric" data-i18n="tax.filings.col.amount">Amount</th>
+              <th style="width:32px;"></th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <tr style="cursor:pointer;" onclick="location.href='tax-filing-detail.html'">
+              <td>
+                <div class="form-cell">
+                  <div class="form-icon" style="color:var(--accent);">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 5h4M6 8h4M6 11h2.5"/></svg>
+                  </div>
+                  <div>
+                    <div class="form-name"><span data-region-text="taxForms.quarterly">Form 941</span></div>
+                    <div class="form-tagline">Q2 quarterly employment tax</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">Apr – Jun 2026</td>
+              <td class="muted">Federal</td>
+              <td class="muted"><span data-date="2026-07-15">07/15</span></td>
+              <td class="muted">—</td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c1" style="width:20px;height:20px;font-size:9px;">SC</span>
+                  <span>Simone Carter</span>
+                </div>
+              </td>
+              <td><span class="badge warning"><span class="badge-dot"></span><span data-i18n="tax.status.draft">Draft</span></span></td>
+              <td class="numeric"><span data-amount="48200">$48,200</span><div class="text-xs muted">estimated</div></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="form-cell">
+                  <div class="form-icon" style="color:hsl(38,90%,65%);">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 5h4M6 8h4"/></svg>
+                  </div>
+                  <div>
+                    <div class="form-name"><span data-region-text="taxForms.sales">Sales Tax</span></div>
+                    <div class="form-tagline">May 2026 · multi-state</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">May 2026</td>
+              <td class="muted">CA, NY, TX</td>
+              <td class="muted"><span data-date="2026-06-20">06/20</span></td>
+              <td class="muted">—</td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c1" style="width:20px;height:20px;font-size:9px;">SC</span>
+                  <span>Simone Carter</span>
+                </div>
+              </td>
+              <td><span class="badge"><span class="badge-dot" style="color:var(--fg-2);"></span><span data-i18n="tax.status.scheduled">Scheduled</span></span></td>
+              <td class="numeric"><span data-amount="14400">$14,400</span><div class="text-xs muted">estimated</div></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="form-cell">
+                  <div class="form-icon" style="color:hsl(38,90%,65%);">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 5h4M6 8h4"/></svg>
+                  </div>
+                  <div>
+                    <div class="form-name"><span data-region-text="taxForms.sales">Sales Tax</span></div>
+                    <div class="form-tagline">April 2026 · multi-state</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">Apr 2026</td>
+              <td class="muted">CA, NY, TX</td>
+              <td class="muted"><span data-date="2026-05-20">05/20</span></td>
+              <td class="muted"><span data-date="2026-05-20">05/20</span></td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c1" style="width:20px;height:20px;font-size:9px;">SC</span>
+                  <span>Simone Carter</span>
+                </div>
+              </td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="tax.status.filed">Filed</span></span></td>
+              <td class="numeric"><span data-amount="12400">$12,400</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="form-cell">
+                  <div class="form-icon" style="color:var(--accent);">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 5h4M6 8h4M6 11h2.5"/></svg>
+                  </div>
+                  <div>
+                    <div class="form-name"><span data-region-text="taxForms.quarterly">Form 941</span></div>
+                    <div class="form-tagline">Q1 quarterly employment tax</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">Jan – Mar 2026</td>
+              <td class="muted">Federal</td>
+              <td class="muted"><span data-date="2026-04-30">04/30</span></td>
+              <td class="muted"><span data-date="2026-04-12">04/12</span></td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c1" style="width:20px;height:20px;font-size:9px;">SC</span>
+                  <span>Simone Carter</span>
+                </div>
+              </td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="tax.status.filed">Filed</span></span></td>
+              <td class="numeric"><span data-amount="44800">$44,800</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="form-cell">
+                  <div class="form-icon" style="color:hsl(38,90%,65%);">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 5h4M6 8h4"/></svg>
+                  </div>
+                  <div>
+                    <div class="form-name"><span data-region-text="taxForms.sales">Sales Tax</span></div>
+                    <div class="form-tagline">March 2026 · multi-state</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">Mar 2026</td>
+              <td class="muted">CA, NY, TX</td>
+              <td class="muted"><span data-date="2026-04-20">04/20</span></td>
+              <td class="muted"><span data-date="2026-04-18">04/18</span></td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c1" style="width:20px;height:20px;font-size:9px;">SC</span>
+                  <span>Simone Carter</span>
+                </div>
+              </td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="tax.status.filed">Filed</span></span></td>
+              <td class="numeric"><span data-amount="11800">$11,800</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="form-cell">
+                  <div class="form-icon" style="color:var(--violet);">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 5h4M6 8h4M6 11h2.5"/></svg>
+                  </div>
+                  <div>
+                    <div class="form-name"><span data-region-text="taxForms.contractor">1099-NEC</span></div>
+                    <div class="form-tagline">FY 2025 · contractor payments</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">Jan – Dec 2025</td>
+              <td class="muted">Federal</td>
+              <td class="muted"><span data-date="2026-01-31">01/31</span></td>
+              <td class="muted"><span data-date="2026-01-28">01/28</span></td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c1" style="width:20px;height:20px;font-size:9px;">SC</span>
+                  <span>Simone Carter</span>
+                </div>
+              </td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="tax.status.filed">Filed</span></span></td>
+              <td class="numeric"><span data-amount="0">$0</span><div class="text-xs muted">5 contractors</div></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="form-cell">
+                  <div class="form-icon" style="color:var(--blue);">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 5h4M6 8h4M6 11h2.5"/></svg>
+                  </div>
+                  <div>
+                    <div class="form-name"><span data-region-text="taxForms.corp">Form 1120</span></div>
+                    <div class="form-tagline">FY 2025 · corporate income tax</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">Jan – Dec 2025</td>
+              <td class="muted">Federal</td>
+              <td class="muted"><span data-date="2026-04-15">04/15</span></td>
+              <td class="muted"><span data-date="2026-04-10">04/10</span></td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c4" style="width:20px;height:20px;font-size:9px;">DK</span>
+                  <span>Deloitte (CPA)</span>
+                </div>
+              </td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="tax.status.filed">Filed</span></span></td>
+              <td class="numeric"><span data-amount="184600">$184,600</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="form-cell">
+                  <div class="form-icon" style="color:var(--accent);">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 5h4M6 8h4M6 11h2.5"/></svg>
+                  </div>
+                  <div>
+                    <div class="form-name"><span data-region-text="taxForms.quarterly">Form 941</span></div>
+                    <div class="form-tagline">Q4 2025 · employment tax</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">Oct – Dec 2025</td>
+              <td class="muted">Federal</td>
+              <td class="muted"><span data-date="2026-01-31">01/31</span></td>
+              <td class="muted"><span data-date="2026-01-29">01/29</span></td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c1" style="width:20px;height:20px;font-size:9px;">SC</span>
+                  <span>Simone Carter</span>
+                </div>
+              </td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="tax.status.filed">Filed</span></span></td>
+              <td class="numeric"><span data-amount="41200">$41,200</span></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="form-cell">
+                  <div class="form-icon" style="color:hsl(150,55%,60%);">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 5h4M6 8h4M6 11h2.5"/></svg>
+                  </div>
+                  <div>
+                    <div class="form-name"><span data-region-text="taxForms.payroll">W-2</span></div>
+                    <div class="form-tagline">FY 2025 · employee wages</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">Jan – Dec 2025</td>
+              <td class="muted">Federal + states</td>
+              <td class="muted"><span data-date="2026-01-31">01/31</span></td>
+              <td class="muted"><span data-date="2026-01-22">01/22</span></td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c1" style="width:20px;height:20px;font-size:9px;">SC</span>
+                  <span>Simone Carter</span>
+                </div>
+              </td>
+              <td><span class="badge success"><span class="badge-dot"></span><span data-i18n="tax.status.filed">Filed</span></span></td>
+              <td class="numeric"><span data-amount="0">$0</span><div class="text-xs muted">18 employees</div></td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="shared/i18n.js"></script>
+<script src="shared/region.js"></script>
+<script src="shared/shell.js"></script>
+<script>
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    const name = el.getAttribute('data-icon');
+    if (window.ICON[name]) el.innerHTML = window.ICON[name];
+  });
+  window.mountShell({
+    page: 'tax-filings',
+    breadcrumb: [
+      { key: 'nav.tax' },
+      { key: 'nav.tax.filings' }
+    ]
+  });
+</script>
+
+</body>
+</html>

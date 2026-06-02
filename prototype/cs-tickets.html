@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tickets · Customer Support</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <link rel="stylesheet" href="shared/app.css" />
+  <style>
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      margin-bottom: var(--s-5);
+    }
+    .stat-cell {
+      padding: var(--s-4) var(--s-5);
+      border-right: 1px solid var(--border-1);
+    }
+    .stat-cell:last-child { border-right: none; }
+    .stat-label {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-2);
+    }
+    .stat-value {
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.01em;
+      font-feature-settings: 'tnum';
+    }
+    .stat-sub { font-size: var(--fs-xs); color: var(--fg-2); margin-top: 2px; }
+    .stat-sub.up { color: var(--green); }
+    .stat-sub.down { color: var(--red); }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      margin-bottom: var(--s-4);
+      flex-wrap: wrap;
+    }
+    .toolbar-search {
+      flex: 1;
+      max-width: 320px;
+      min-width: 200px;
+      position: relative;
+    }
+    .toolbar-search input { padding-left: 30px; }
+    .toolbar-search-icon {
+      position: absolute;
+      left: 9px; top: 50%; transform: translateY(-50%);
+      width: 14px; height: 14px;
+      color: var(--fg-3);
+    }
+
+    .ticket-id {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      width: 56px;
+    }
+    .subject-cell {
+      max-width: 380px;
+    }
+    .subject-text {
+      font-weight: var(--fw-medium);
+      color: var(--fg-0);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .subject-preview {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .priority-cell {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--fs-sm);
+    }
+    .priority-icon {
+      width: 14px; height: 14px;
+    }
+
+    .sla-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sla-bar {
+      width: 80px; height: 4px;
+      background: var(--bg-3);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .sla-bar-fill { height: 100%; border-radius: 2px; }
+    .sla-bar-fill.ok { background: var(--green); }
+    .sla-bar-fill.warn { background: var(--amber); }
+    .sla-bar-fill.danger { background: var(--red); }
+    .sla-time {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+    }
+    .sla-time.ok { color: var(--green); }
+    .sla-time.warn { color: var(--amber); }
+    .sla-time.danger { color: var(--red); }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" data-i18n="cs.tickets.title">Tickets</h1>
+          <p class="page-subtitle" data-i18n="cs.tickets.subtitle">Open conversations across email, chat, and forms.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="external"></span>
+            <span>Inbox view</span>
+          </button>
+          <button class="btn btn-primary">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="plus"></span>
+            <span>New ticket</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stat-row">
+        <div class="stat-cell">
+          <div class="stat-label">Open</div>
+          <div class="stat-value mono">12</div>
+          <div class="stat-sub">3 urgent · 4 high</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Unassigned</div>
+          <div class="stat-value mono" style="color:var(--amber);">2</div>
+          <div class="stat-sub">Awaiting routing</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Avg. response</div>
+          <div class="stat-value mono">2h 14m</div>
+          <div class="stat-sub up">↓ 18% vs last week</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">SLA breached</div>
+          <div class="stat-value mono" style="color:var(--red);">1</div>
+          <div class="stat-sub">Recovery action open</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">CSAT (30d)</div>
+          <div class="stat-value mono">4.7<span style="color:var(--fg-2);font-size:var(--fs-md);font-weight:var(--fw-medium);">/5</span></div>
+          <div class="stat-sub">96 responses</div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="toolbar-search">
+          <span class="toolbar-search-icon" data-icon="search"></span>
+          <input class="input" type="text" placeholder="Search tickets, customers, content…" />
+        </div>
+        <div class="filters" style="margin:0;">
+          <button class="filter-chip active">Open <span style="margin-left:4px;font-family:var(--font-mono);color:var(--fg-2);">12</span></button>
+          <button class="filter-chip">Pending</button>
+          <button class="filter-chip">Resolved</button>
+          <button class="filter-chip">All</button>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:var(--s-2);">
+          <button class="btn btn-sm">Priority</button>
+          <button class="btn btn-sm">Assignee</button>
+          <button class="btn btn-sm">Channel</button>
+        </div>
+      </div>
+
+      <!-- Tickets table -->
+      <div class="card" style="padding:0;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width:60px;">#</th>
+              <th data-i18n="cs.tickets.col.subject">Subject</th>
+              <th data-i18n="cs.tickets.col.customer">Customer</th>
+              <th data-i18n="cs.tickets.col.priority">Priority</th>
+              <th data-i18n="cs.tickets.col.assignee">Assignee</th>
+              <th data-i18n="cs.tickets.col.sla">SLA</th>
+              <th data-i18n="cs.tickets.col.updated">Updated</th>
+              <th style="width:32px;"></th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <tr style="cursor:pointer;" onclick="location.href='cs-ticket-detail.html'">
+              <td><span class="ticket-id">#4821</span></td>
+              <td>
+                <div class="subject-cell">
+                  <div class="subject-text">Login redirect loop on Safari 17</div>
+                  <div class="subject-preview">After enabling SSO yesterday, anyone using Safari…</div>
+                </div>
+              </td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c2" style="width:22px;height:22px;font-size:9px;">GX</span>
+                  <span>Globex Corp</span>
+                </div>
+              </td>
+              <td>
+                <div class="priority-cell">
+                  <svg class="priority-icon" viewBox="0 0 16 16" fill="var(--red)"><path d="M8 1l7 14H1L8 1z"/></svg>
+                  <span style="color:var(--red);font-weight:var(--fw-medium);" data-i18n="cs.priority.urgent">Urgent</span>
+                </div>
+              </td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c5" style="width:22px;height:22px;font-size:9px;">LW</span>
+                  <span>Lena Wright</span>
+                </div>
+              </td>
+              <td>
+                <div class="sla-cell">
+                  <div class="sla-bar"><div class="sla-bar-fill danger" style="width:92%;"></div></div>
+                  <span class="sla-time danger">12m remaining</span>
+                </div>
+              </td>
+              <td class="muted">2 min ago</td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td><span class="ticket-id">#4820</span></td>
+              <td>
+                <div class="subject-cell">
+                  <div class="subject-text">Export PDF missing chart legends</div>
+                  <div class="subject-preview">When I export the monthly report, the right side legend…</div>
+                </div>
+              </td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c1" style="width:22px;height:22px;font-size:9px;">AC</span>
+                  <span>Acme Corp</span>
+                </div>
+              </td>
+              <td>
+                <div class="priority-cell">
+                  <svg class="priority-icon" viewBox="0 0 16 16" fill="var(--red)"><path d="M8 1l7 14H1L8 1z"/></svg>
+                  <span style="color:var(--red);font-weight:var(--fw-medium);" data-i18n="cs.priority.urgent">Urgent</span>
+                </div>
+              </td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c5" style="width:22px;height:22px;font-size:9px;">LW</span>
+                  <span>Lena Wright</span>
+                </div>
+              </td>
+              <td>
+                <div class="sla-cell">
+                  <div class="sla-bar"><div class="sla-bar-fill warn" style="width:68%;"></div></div>
+                  <span class="sla-time warn">1h 24m</span>
+                </div>
+              </td>
+              <td class="muted">38 min ago</td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td><span class="ticket-id">#4819</span></td>
+              <td>
+                <div class="subject-cell">
+                  <div class="subject-text">API rate limit hit unexpectedly</div>
+                  <div class="subject-preview">We started getting 429 errors on the /webhooks endpoint…</div>
+                </div>
+              </td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c3" style="width:22px;height:22px;font-size:9px;">SX</span>
+                  <span>Stark Exchange</span>
+                </div>
+              </td>
+              <td>
+                <div class="priority-cell">
+                  <svg class="priority-icon" viewBox="0 0 16 16" fill="var(--red)"><path d="M8 1l7 14H1L8 1z"/></svg>
+                  <span style="color:var(--red);font-weight:var(--fw-medium);" data-i18n="cs.priority.urgent">Urgent</span>
+                </div>
+              </td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c5" style="width:22px;height:22px;font-size:9px;">DV</span>
+                  <span>Diego V.</span>
+                </div>
+              </td>
+              <td>
+                <div class="sla-cell">
+                  <div class="sla-bar"><div class="sla-bar-fill ok" style="width:35%;"></div></div>
+                  <span class="sla-time ok">3h 12m</span>
+                </div>
+              </td>
+              <td class="muted">1h ago</td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td><span class="ticket-id">#4818</span></td>
+              <td>
+                <div class="subject-cell">
+                  <div class="subject-text">Billing question — VAT not applied on EU invoice</div>
+                  <div class="subject-preview">Hi, we received an invoice without the standard 19% VAT…</div>
+                </div>
+              </td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c4" style="width:22px;height:22px;font-size:9px;">SD</span>
+                  <span>Soylent Düssel</span>
+                </div>
+              </td>
+              <td>
+                <div class="priority-cell">
+                  <svg class="priority-icon" viewBox="0 0 16 16" fill="var(--amber)"><rect x="2" y="6" width="12" height="4" rx="1"/></svg>
+                  <span style="color:var(--amber);font-weight:var(--fw-medium);" data-i18n="cs.priority.high">High</span>
+                </div>
+              </td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c1" style="width:22px;height:22px;font-size:9px;">SC</span>
+                  <span>Simone C.</span>
+                </div>
+              </td>
+              <td>
+                <div class="sla-cell">
+                  <div class="sla-bar"><div class="sla-bar-fill ok" style="width:22%;"></div></div>
+                  <span class="sla-time ok">5h 48m</span>
+                </div>
+              </td>
+              <td class="muted">2h ago</td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td><span class="ticket-id">#4817</span></td>
+              <td>
+                <div class="subject-cell">
+                  <div class="subject-text">Two-factor codes not arriving</div>
+                  <div class="subject-preview">Our team in Berlin is not receiving SMS codes for 2FA…</div>
+                </div>
+              </td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c3" style="width:22px;height:22px;font-size:9px;">SX</span>
+                  <span>Stark Exchange</span>
+                </div>
+              </td>
+              <td>
+                <div class="priority-cell">
+                  <svg class="priority-icon" viewBox="0 0 16 16" fill="var(--amber)"><rect x="2" y="6" width="12" height="4" rx="1"/></svg>
+                  <span style="color:var(--amber);font-weight:var(--fw-medium);" data-i18n="cs.priority.high">High</span>
+                </div>
+              </td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c5" style="width:22px;height:22px;font-size:9px;">LW</span>
+                  <span>Lena Wright</span>
+                </div>
+              </td>
+              <td>
+                <div class="sla-cell">
+                  <div class="sla-bar"><div class="sla-bar-fill ok" style="width:42%;"></div></div>
+                  <span class="sla-time ok">4h 18m</span>
+                </div>
+              </td>
+              <td class="muted">3h ago</td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td><span class="ticket-id">#4816</span></td>
+              <td>
+                <div class="subject-cell">
+                  <div class="subject-text">How to add custom domain for invoicing</div>
+                  <div class="subject-preview">Wondering if we can set up invoicing@pied-piper.net…</div>
+                </div>
+              </td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c6" style="width:22px;height:22px;font-size:9px;">PP</span>
+                  <span>Pied Piper</span>
+                </div>
+              </td>
+              <td>
+                <div class="priority-cell">
+                  <svg class="priority-icon" viewBox="0 0 16 16" fill="var(--blue)"><circle cx="8" cy="8" r="5"/></svg>
+                  <span style="color:var(--blue);font-weight:var(--fw-medium);" data-i18n="cs.priority.normal">Normal</span>
+                </div>
+              </td>
+              <td class="muted">Unassigned</td>
+              <td>
+                <div class="sla-cell">
+                  <div class="sla-bar"><div class="sla-bar-fill ok" style="width:18%;"></div></div>
+                  <span class="sla-time ok">22h 14m</span>
+                </div>
+              </td>
+              <td class="muted">4h ago</td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td><span class="ticket-id">#4815</span></td>
+              <td>
+                <div class="subject-cell">
+                  <div class="subject-text">Feature request — Bulk export to CSV</div>
+                  <div class="subject-preview">Would love to see a "select all and export" option…</div>
+                </div>
+              </td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c5" style="width:22px;height:22px;font-size:9px;">WS</span>
+                  <span>Wayne Studios</span>
+                </div>
+              </td>
+              <td>
+                <div class="priority-cell">
+                  <svg class="priority-icon" viewBox="0 0 16 16" fill="var(--blue)"><circle cx="8" cy="8" r="5"/></svg>
+                  <span style="color:var(--blue);" data-i18n="cs.priority.normal">Normal</span>
+                </div>
+              </td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c3" style="width:22px;height:22px;font-size:9px;">MP</span>
+                  <span>Maya P.</span>
+                </div>
+              </td>
+              <td>
+                <div class="sla-cell">
+                  <div class="sla-bar"><div class="sla-bar-fill ok" style="width:8%;"></div></div>
+                  <span class="sla-time ok">2d 4h</span>
+                </div>
+              </td>
+              <td class="muted">8h ago</td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td><span class="ticket-id">#4814</span></td>
+              <td>
+                <div class="subject-cell">
+                  <div class="subject-text">Onboarding question — connecting Stripe</div>
+                  <div class="subject-preview">Hello, we're just starting our trial and have a quick question…</div>
+                </div>
+              </td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c1" style="width:22px;height:22px;font-size:9px;">VC</span>
+                  <span>Vandelay Co.</span>
+                </div>
+              </td>
+              <td>
+                <div class="priority-cell">
+                  <svg class="priority-icon" viewBox="0 0 16 16" fill="var(--blue)"><circle cx="8" cy="8" r="5"/></svg>
+                  <span style="color:var(--blue);" data-i18n="cs.priority.normal">Normal</span>
+                </div>
+              </td>
+              <td class="muted">Unassigned</td>
+              <td>
+                <div class="sla-cell">
+                  <div class="sla-bar"><div class="sla-bar-fill ok" style="width:24%;"></div></div>
+                  <span class="sla-time ok">18h 12m</span>
+                </div>
+              </td>
+              <td class="muted">12h ago</td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+            <tr>
+              <td><span class="ticket-id">#4813</span></td>
+              <td>
+                <div class="subject-cell">
+                  <div class="subject-text">Documentation typo — "recieve" → "receive"</div>
+                  <div class="subject-preview">Small one — there's a typo on the API reference page…</div>
+                </div>
+              </td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c2" style="width:22px;height:22px;font-size:9px;">HR</span>
+                  <span>Hooli Research</span>
+                </div>
+              </td>
+              <td>
+                <div class="priority-cell">
+                  <svg class="priority-icon" viewBox="0 0 16 16" fill="var(--fg-3)"><circle cx="8" cy="8" r="3"/></svg>
+                  <span class="muted" data-i18n="cs.priority.low">Low</span>
+                </div>
+              </td>
+              <td>
+                <div class="customer-cell" style="display:flex;align-items:center;gap:6px;">
+                  <span class="avatar avatar-c5" style="width:22px;height:22px;font-size:9px;">LW</span>
+                  <span>Lena Wright</span>
+                </div>
+              </td>
+              <td>
+                <div class="sla-cell">
+                  <div class="sla-bar"><div class="sla-bar-fill ok" style="width:5%;"></div></div>
+                  <span class="sla-time ok">4d 8h</span>
+                </div>
+              </td>
+              <td class="muted">1d ago</td>
+              <td><button class="btn btn-ghost btn-icon" data-icon="more" style="width:24px;height:24px;"></button></td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="shared/i18n.js"></script>
+<script src="shared/region.js"></script>
+<script src="shared/shell.js"></script>
+<script>
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    const name = el.getAttribute('data-icon');
+    if (window.ICON[name]) el.innerHTML = window.ICON[name];
+  });
+  window.mountShell({
+    page: 'cs-tickets',
+    breadcrumb: [
+      { key: 'nav.cs' },
+      { key: 'nav.cs.tickets' }
+    ]
+  });
+</script>
+
+</body>
+</html>

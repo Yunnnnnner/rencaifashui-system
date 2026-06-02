@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Master Services Agreement · Legal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <link rel="stylesheet" href="shared/app.css" />
+  <style>
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: var(--s-6);
+    }
+
+    .contract-header {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--s-4);
+      padding-bottom: var(--s-5);
+      border-bottom: 1px solid var(--border-1);
+      margin-bottom: var(--s-6);
+    }
+    .contract-title-block { flex: 1; }
+    .contract-name-big {
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .contract-meta-row {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      margin-top: var(--s-2);
+      font-size: var(--fs-sm);
+      color: var(--fg-2);
+    }
+    .contract-meta-row span { display: flex; align-items: center; gap: 4px; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--s-5);
+      padding: var(--s-5) 0;
+      border-top: 1px solid var(--border-1);
+      border-bottom: 1px solid var(--border-1);
+      margin-bottom: var(--s-6);
+    }
+    .info-label {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-2);
+    }
+    .info-value {
+      font-size: var(--fs-md);
+      font-weight: var(--fw-medium);
+    }
+    .info-value.mono { font-family: var(--font-mono); }
+    .info-value-sub {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-top: 2px;
+    }
+
+    /* Parties section */
+    .parties-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: var(--s-5);
+      align-items: stretch;
+      margin-bottom: var(--s-6);
+    }
+    .party-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      padding: var(--s-5);
+    }
+    .party-label {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-3);
+    }
+    .party-header {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      margin-bottom: var(--s-4);
+    }
+    .party-name { font-size: var(--fs-lg); font-weight: var(--fw-semibold); }
+    .party-meta { font-size: var(--fs-xs); color: var(--fg-2); margin-top: 2px; }
+    .party-detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--s-2) 0;
+      border-top: 1px solid var(--border-1);
+      font-size: var(--fs-sm);
+    }
+    .party-detail-row:first-of-type { border-top: none; }
+    .party-detail-row .label { color: var(--fg-2); }
+    .parties-sep {
+      display: flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* Signatures */
+    .signature-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s-4);
+      margin-top: var(--s-3);
+    }
+    .signature-box {
+      padding: var(--s-4);
+      background: var(--bg-2);
+      border: 1px dashed var(--border-2);
+      border-radius: var(--r-md);
+    }
+    .signature-box.signed {
+      background: var(--green-bg);
+      border: 1px solid hsla(150, 55%, 55%, 0.25);
+      border-style: solid;
+    }
+    .signature-box .label {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-bottom: var(--s-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .signature-name {
+      font-family: 'Tiempos Headline', Georgia, serif;
+      font-style: italic;
+      font-size: var(--fs-2xl);
+      color: var(--fg-0);
+      font-weight: 400;
+    }
+    .signature-meta { font-size: var(--fs-xs); color: var(--fg-2); margin-top: var(--s-2); }
+
+    /* Clauses */
+    .clause-item {
+      padding: var(--s-4) 0;
+      border-bottom: 1px solid var(--border-1);
+    }
+    .clause-item:last-child { border-bottom: none; }
+    .clause-header {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      margin-bottom: var(--s-2);
+    }
+    .clause-num {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      width: 28px;
+    }
+    .clause-title { font-weight: var(--fw-semibold); font-size: var(--fs-md); }
+    .clause-text {
+      font-size: var(--fs-sm);
+      color: var(--fg-1);
+      line-height: 1.55;
+      padding-left: 32px;
+    }
+    .clause-tag {
+      display: inline-block;
+      background: var(--bg-3);
+      color: var(--fg-1);
+      padding: 1px 6px;
+      border-radius: var(--r-sm);
+      font-size: var(--fs-xs);
+      margin-left: var(--s-2);
+    }
+    .clause-tag.region { background: var(--accent-bg); color: var(--accent); }
+
+    /* Sidebar cards */
+    .side-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      padding: var(--s-5);
+      margin-bottom: var(--s-4);
+    }
+    .side-card-title {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-3);
+    }
+    .action-list { display: flex; flex-direction: column; gap: var(--s-2); }
+    .action-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      padding: 8px var(--s-3);
+      background: var(--bg-2);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-md);
+      color: var(--fg-0);
+      font-size: var(--fs-md);
+      font-weight: var(--fw-medium);
+      cursor: pointer;
+      transition: all var(--t-fast);
+      font-family: inherit;
+    }
+    .action-btn:hover { background: var(--bg-3); border-color: var(--border-2); }
+    .action-btn-icon { width: 14px; height: 14px; color: var(--fg-1); }
+
+    /* Versions */
+    .version-item {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      padding: var(--s-2) 0;
+      border-bottom: 1px solid var(--border-1);
+      font-size: var(--fs-sm);
+    }
+    .version-item:last-child { border-bottom: none; }
+    .version-tag {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      background: var(--bg-2);
+      padding: 1px 6px;
+      border-radius: var(--r-sm);
+      color: var(--fg-1);
+    }
+    .version-tag.current { background: var(--accent-bg); color: var(--accent); }
+    .version-date { color: var(--fg-2); font-size: var(--fs-xs); margin-left: auto; font-family: var(--font-mono); }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-header" style="margin-bottom: var(--s-6);padding-bottom:0;border-bottom:none;">
+        <div>
+          <div class="text-xs muted mono mb-2">CT-2026-0042 · v2.1 · Current</div>
+          <h1 class="page-title" data-i18n="legal.detail.title">Master Services Agreement — Acme Corp</h1>
+          <div class="contract-meta-row" style="margin-top:var(--s-3);">
+            <span class="badge success"><span class="badge-dot"></span><span data-i18n="legal.status.active">Active</span></span>
+            <span>·</span>
+            <span>Effective <strong style="color:var(--fg-0);"><span data-date="2026-04-30">04/30/2026</span></strong></span>
+            <span>·</span>
+            <span>Term <strong style="color:var(--fg-0);">12 months auto-renew</strong></span>
+            <span>·</span>
+            <span>Region <strong style="color:var(--fg-0);"><span data-region-text="label">United States</span></strong></span>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="download"></span>
+            <span>PDF</span>
+          </button>
+          <button class="btn btn-ghost" data-i18n="common.edit">Edit</button>
+          <button class="btn btn-primary">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="external"></span>
+            <span>Open in DocuSign</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+
+        <div>
+          <!-- Info grid -->
+          <div class="info-grid">
+            <div>
+              <div class="info-label" data-i18n="legal.detail.value">Value</div>
+              <div class="info-value mono"><span data-amount="240000">$240,000</span></div>
+              <div class="info-value-sub">/yr · monthly billing</div>
+            </div>
+            <div>
+              <div class="info-label" data-i18n="legal.detail.term">Term</div>
+              <div class="info-value">12 months</div>
+              <div class="info-value-sub">Auto-renew · 60d notice</div>
+            </div>
+            <div>
+              <div class="info-label">Expires</div>
+              <div class="info-value mono"><span data-date="2027-04-30">04/30/2027</span></div>
+              <div class="info-value-sub">In 11 months</div>
+            </div>
+            <div>
+              <div class="info-label">Governing law</div>
+              <div class="info-value">Delaware</div>
+              <div class="info-value-sub"><span data-region-text="label">United States</span></div>
+            </div>
+          </div>
+
+          <!-- Parties -->
+          <div class="section-header">
+            <div class="section-title" data-i18n="legal.detail.parties">Parties</div>
+          </div>
+          <div class="parties-row">
+            <div class="party-card">
+              <div class="party-label">Provider</div>
+              <div class="party-header">
+                <div class="avatar avatar-c4 avatar-lg">NS</div>
+                <div>
+                  <div class="party-name">Northwind Studio Inc.</div>
+                  <div class="party-meta">Delaware C-Corp · founded 2023</div>
+                </div>
+              </div>
+              <div class="party-detail-row">
+                <span class="label">Signed by</span>
+                <span>Alex Morgan, CEO</span>
+              </div>
+              <div class="party-detail-row">
+                <span class="label">
+                  <span data-region-text="taxIdLabel">EIN</span>
+                </span>
+                <span class="mono"><span data-region-text="taxIdSample">88-1234567</span></span>
+              </div>
+              <div class="party-detail-row">
+                <span class="label">Address</span>
+                <span style="text-align:right;">2261 Market St #4012<br>San Francisco, CA 94114</span>
+              </div>
+            </div>
+            <div class="parties-sep">↔ between</div>
+            <div class="party-card">
+              <div class="party-label">Client</div>
+              <div class="party-header">
+                <div class="avatar avatar-c1 avatar-lg">AC</div>
+                <div>
+                  <div class="party-name">Acme Corporation</div>
+                  <div class="party-meta">Delaware C-Corp · public</div>
+                </div>
+              </div>
+              <div class="party-detail-row">
+                <span class="label">Signed by</span>
+                <span>Jane Cooper, VP Operations</span>
+              </div>
+              <div class="party-detail-row">
+                <span class="label">EIN</span>
+                <span class="mono">94-7651234</span>
+              </div>
+              <div class="party-detail-row">
+                <span class="label">Address</span>
+                <span style="text-align:right;">101 Embarcadero Rd<br>San Francisco, CA 94105</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Signatures -->
+          <div class="card mb-6">
+            <div class="card-header">
+              <div>
+                <div class="card-title" data-i18n="legal.detail.signatures">Signatures</div>
+                <div class="card-subtitle">Both parties signed · 2 of 2 complete</div>
+              </div>
+              <span class="badge success"><span data-icon="check" style="width:11px;height:11px;display:inline-flex;"></span>Fully executed</span>
+            </div>
+            <div class="card-body">
+              <div class="signature-row">
+                <div class="signature-box signed">
+                  <div class="label">Provider · Northwind Studio</div>
+                  <div class="signature-name">Alex Morgan</div>
+                  <div class="signature-meta">CEO · signed <span data-date="2026-04-28">04/28/2026 14:42 PST</span> · IP 73.224.•••</div>
+                </div>
+                <div class="signature-box signed">
+                  <div class="label">Client · Acme Corporation</div>
+                  <div class="signature-name">Jane Cooper</div>
+                  <div class="signature-meta">VP Operations · signed <span data-date="2026-04-30">04/30/2026 09:14 PST</span> · IP 209.18.•••</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Key clauses -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" data-i18n="legal.detail.clauses">Key clauses</div>
+                <div class="card-subtitle">Localized for <span data-region-text="legalClauses">At-will employment, Delaware LLC defaults</span></div>
+              </div>
+              <a class="section-link">View full document</a>
+            </div>
+            <div class="card-body" style="padding-top:0;padding-bottom:var(--s-2);">
+
+              <div class="clause-item">
+                <div class="clause-header">
+                  <div class="clause-num">§ 1</div>
+                  <div class="clause-title">Scope of services <span class="clause-tag">Standard</span></div>
+                </div>
+                <div class="clause-text">Provider shall perform the services specified in individual Statements of Work (SOWs) executed under this Agreement. Each SOW is incorporated by reference and governed by these terms.</div>
+              </div>
+
+              <div class="clause-item">
+                <div class="clause-header">
+                  <div class="clause-num">§ 4</div>
+                  <div class="clause-title">Payment terms <span class="clause-tag">Negotiated</span></div>
+                </div>
+                <div class="clause-text">Net 30 from invoice date. Late payments accrue interest at 1.5% per month or the maximum rate permitted by law, whichever is lower. Client shall reimburse all pre-approved travel and out-of-pocket expenses.</div>
+              </div>
+
+              <div class="clause-item">
+                <div class="clause-header">
+                  <div class="clause-num">§ 7</div>
+                  <div class="clause-title">Intellectual property <span class="clause-tag">Standard</span></div>
+                </div>
+                <div class="clause-text">Work product created specifically under any SOW shall be assigned to Client upon full payment. Provider retains all pre-existing intellectual property and grants Client a non-exclusive license to use it within delivered work product.</div>
+              </div>
+
+              <div class="clause-item">
+                <div class="clause-header">
+                  <div class="clause-num">§ 9</div>
+                  <div class="clause-title">Confidentiality <span class="clause-tag">Standard</span></div>
+                </div>
+                <div class="clause-text">Each party shall maintain in confidence the other party's Confidential Information for a period of five (5) years from the date of disclosure. Exceptions for publicly available, independently developed, or legally compelled disclosure apply.</div>
+              </div>
+
+              <div class="clause-item">
+                <div class="clause-header">
+                  <div class="clause-num">§ 12</div>
+                  <div class="clause-title">Limitation of liability <span class="clause-tag">Negotiated</span></div>
+                </div>
+                <div class="clause-text">Aggregate liability of either party shall not exceed the fees paid in the twelve (12) months preceding the claim. Neither party shall be liable for indirect, consequential, special, or punitive damages.</div>
+              </div>
+
+              <div class="clause-item">
+                <div class="clause-header">
+                  <div class="clause-num">§ 15</div>
+                  <div class="clause-title">Governing law & venue <span class="clause-tag region"><span data-region-text="label">United States</span> default</span></div>
+                </div>
+                <div class="clause-text">This Agreement shall be governed by the laws of the State of Delaware without regard to its conflict-of-laws principles. Disputes shall be resolved exclusively in the state or federal courts located in Wilmington, Delaware.</div>
+              </div>
+
+              <div class="clause-item">
+                <div class="clause-header">
+                  <div class="clause-num">§ 17</div>
+                  <div class="clause-title">Termination <span class="clause-tag">Standard</span></div>
+                </div>
+                <div class="clause-text">Either party may terminate this Agreement for convenience upon sixty (60) days written notice. For material breach, the non-breaching party may terminate upon thirty (30) days notice if breach remains uncured.</div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+          <div class="side-card">
+            <div class="side-card-title">Quick actions</div>
+            <div class="action-list">
+              <button class="action-btn">
+                <span class="action-btn-icon" data-icon="download"></span>
+                <span>Download signed PDF</span>
+              </button>
+              <button class="action-btn">
+                <span class="action-btn-icon" data-icon="external"></span>
+                <span>Open in DocuSign</span>
+              </button>
+              <button class="action-btn">
+                <span class="action-btn-icon" data-icon="plus"></span>
+                <span>Create SOW under this MSA</span>
+              </button>
+              <button class="action-btn">
+                <span class="action-btn-icon" data-icon="clock"></span>
+                <span>Schedule renewal reminder</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-card-title" data-i18n="legal.detail.versions">Versions</div>
+            <div class="version-item">
+              <span class="version-tag current">v2.1</span>
+              <span>Current · payment terms updated</span>
+              <span class="version-date"><span data-date="2026-04-30">04/30</span></span>
+            </div>
+            <div class="version-item">
+              <span class="version-tag">v2.0</span>
+              <span>SLA section added</span>
+              <span class="version-date"><span data-date="2025-08-12">08/12</span></span>
+            </div>
+            <div class="version-item">
+              <span class="version-tag">v1.0</span>
+              <span>Initial executed version</span>
+              <span class="version-date"><span data-date="2024-09-15">09/15</span></span>
+            </div>
+            <div class="version-item">
+              <span class="version-tag">draft</span>
+              <span>Original draft from counsel</span>
+              <span class="version-date"><span data-date="2024-08-22">08/22</span></span>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-card-title">Linked items</div>
+            <div class="version-item" style="padding-top:var(--s-3);">
+              <span style="width:18px;height:18px;display:inline-flex;color:var(--fg-2);" data-icon="finance"></span>
+              <span>3 invoices · <span class="mono"><span data-amount="60000">$60,000</span></span></span>
+            </div>
+            <div class="version-item">
+              <span style="width:18px;height:18px;display:inline-flex;color:var(--fg-2);" data-icon="sales"></span>
+              <span>Linked deal — Acme expansion</span>
+            </div>
+            <div class="version-item">
+              <span style="width:18px;height:18px;display:inline-flex;color:var(--fg-2);" data-icon="legal"></span>
+              <span>2 SOWs · SOW-2025-0089, 0098</span>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-card-title">Activity</div>
+            <div class="activity-item" style="padding:var(--s-2) 0;">
+              <div class="avatar avatar-c2" style="width:22px;height:22px;font-size:9px;">JC</div>
+              <div class="activity-body">
+                <div class="activity-title text-sm"><strong>Jane Cooper</strong> signed</div>
+                <div class="activity-meta"><span data-date="2026-04-30">04/30</span> · 09:14 PST</div>
+              </div>
+            </div>
+            <div class="activity-item" style="padding:var(--s-2) 0;">
+              <div class="avatar avatar-c1" style="width:22px;height:22px;font-size:9px;">AM</div>
+              <div class="activity-body">
+                <div class="activity-title text-sm"><strong>Alex</strong> signed</div>
+                <div class="activity-meta"><span data-date="2026-04-28">04/28</span> · 14:42 PST</div>
+              </div>
+            </div>
+            <div class="activity-item" style="padding:var(--s-2) 0;border:none;">
+              <div class="avatar avatar-c2" style="width:22px;height:22px;font-size:9px;">JK</div>
+              <div class="activity-body">
+                <div class="activity-title text-sm"><strong>Jordan</strong> sent for signature</div>
+                <div class="activity-meta"><span data-date="2026-04-27">04/27</span></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="shared/i18n.js"></script>
+<script src="shared/region.js"></script>
+<script src="shared/shell.js"></script>
+<script>
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    const name = el.getAttribute('data-icon');
+    if (window.ICON[name]) el.innerHTML = window.ICON[name];
+  });
+  window.mountShell({
+    page: 'legal-contracts',
+    breadcrumb: [
+      { key: 'nav.legal' },
+      { key: 'nav.legal.contracts' },
+      { key: '', text: 'CT-2026-0042 · MSA' }
+    ]
+  });
+</script>
+
+</body>
+</html>

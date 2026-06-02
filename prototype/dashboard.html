@@ -1,0 +1,1665 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard · Northwind Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <link rel="stylesheet" href="shared/app.css" />
+  <style>
+    /* Dashboard-specific */
+    .greeting { font-size: var(--fs-4xl); font-weight: var(--fw-semibold); letter-spacing: -0.025em; line-height: 1.05; margin: 0; }
+    .greeting-sub { font-size: var(--fs-lg); color: var(--fg-2); margin-top: var(--s-2); }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: var(--s-6);
+      margin-top: var(--s-8);
+    }
+
+    /* Sparkline */
+    .spark-area { fill: var(--accent); opacity: 0.12; }
+    .spark-line { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+
+    /* ============================================================
+       Concierge Briefing
+       ============================================================ */
+    .concierge {
+      background: linear-gradient(135deg, hsla(248,75%,68%,0.07) 0%, hsla(280,70%,60%,0.03) 100%);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--r-lg);
+      margin-bottom: var(--s-8);
+      position: relative;
+      overflow: hidden;
+    }
+    .concierge::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), hsl(280,70%,65%), var(--accent), transparent);
+      background-size: 200% 100%;
+      animation: shimmer 4s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      0%, 100% { background-position: 0% 0%; }
+      50% { background-position: 200% 0%; }
+    }
+    .concierge-head {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      padding: var(--s-4) var(--s-5);
+      border-bottom: 1px solid var(--accent-border);
+    }
+    .concierge-spark {
+      width: 28px; height: 28px;
+      border-radius: var(--r-md);
+      background: linear-gradient(135deg, var(--accent), hsl(280,70%,60%));
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px hsla(248,75%,68%,0.4);
+    }
+    .concierge-spark svg { width: 15px; height: 15px; color: white; }
+    .concierge-title {
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+    }
+    .concierge-title em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .concierge-meta {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .concierge-meta .pulse {
+      width: 6px; height: 6px;
+      border-radius: var(--r-full);
+      background: var(--green);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .briefing-items {
+      padding: var(--s-3) var(--s-5);
+    }
+    .briefing-item {
+      display: grid;
+      grid-template-columns: 24px 1fr auto;
+      gap: var(--s-3);
+      padding: var(--s-3) 0;
+      border-bottom: 1px dashed var(--accent-border);
+      align-items: center;
+    }
+    .briefing-item:last-child { border-bottom: none; }
+    .briefing-icon {
+      width: 24px; height: 24px;
+      border-radius: var(--r-md);
+      background: var(--bg-2);
+      color: var(--fg-1);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .briefing-icon svg { width: 13px; height: 13px; }
+    .briefing-icon.urgent { background: var(--red-bg); color: var(--red); }
+    .briefing-icon.success { background: var(--green-bg); color: var(--green); }
+    .briefing-icon.info { background: var(--blue-bg); color: var(--blue); }
+    .briefing-icon.warning { background: var(--amber-bg); color: var(--amber); }
+
+    .briefing-body { min-width: 0; }
+    .briefing-text {
+      font-size: var(--fs-md);
+      color: var(--fg-0);
+      line-height: 1.45;
+    }
+    .briefing-text strong { color: var(--fg-0); font-weight: var(--fw-semibold); }
+    .briefing-text a { color: var(--accent); text-decoration: none; }
+    .briefing-text a:hover { text-decoration: underline; }
+    .briefing-cite {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .briefing-cite-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-sm);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--fg-1);
+    }
+    .briefing-action {
+      font-size: var(--fs-xs);
+      color: var(--accent);
+      font-weight: var(--fw-medium);
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: var(--r-sm);
+      background: transparent;
+      border: 1px solid var(--accent-border);
+      white-space: nowrap;
+      transition: all var(--t-fast);
+    }
+    .briefing-action:hover { background: var(--accent); color: white; }
+
+    .concierge-ask {
+      padding: var(--s-3) var(--s-4) var(--s-4);
+      border-top: 1px solid var(--accent-border);
+      background: hsla(248,75%,68%,0.04);
+    }
+    .ask-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      background: var(--bg-1);
+      border: 1px solid var(--border-2);
+      border-radius: var(--r-md);
+      padding: 4px 4px 4px 12px;
+      transition: border-color var(--t-fast);
+    }
+    .ask-input-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-bg);
+    }
+    .ask-input-icon {
+      color: var(--accent);
+      flex-shrink: 0;
+      display: flex;
+      width: 14px; height: 14px;
+    }
+    .ask-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--fg-0);
+      font-size: var(--fs-md);
+      font-family: inherit;
+      padding: 6px 0;
+    }
+    .ask-input::placeholder { color: var(--fg-3); }
+    .ask-send {
+      width: 28px; height: 28px;
+      border-radius: var(--r-md);
+      background: var(--accent);
+      color: white;
+      border: none;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ask-send:hover { background: var(--accent-hover); }
+    .ask-send svg { width: 12px; height: 12px; }
+    .ask-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: var(--s-3);
+    }
+    .ask-suggestion {
+      font-size: var(--fs-xs);
+      color: var(--fg-1);
+      padding: 4px 10px;
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-full);
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+    .ask-suggestion:hover { border-color: var(--accent-border); color: var(--fg-0); }
+
+    /* ============================================================
+       Floating Action Button + Concierge Chat Panel
+       ============================================================ */
+    .concierge-fab {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px 12px 14px;
+      background: linear-gradient(135deg, var(--accent), hsl(280,70%,60%));
+      border-radius: var(--r-full);
+      color: white;
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 6px 24px hsla(248,75%,68%,0.4), 0 2px 8px rgba(0,0,0,0.3);
+      transition: all var(--t-normal) var(--ease-out);
+    }
+    .concierge-fab:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 10px 32px hsla(248,75%,68%,0.5), 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .concierge-fab-icon {
+      width: 24px; height: 24px;
+      border-radius: var(--r-full);
+      background: rgba(255,255,255,0.18);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .concierge-fab-icon svg { width: 13px; height: 13px; }
+    .concierge-fab-kbd {
+      background: rgba(0,0,0,0.2);
+      padding: 2px 6px;
+      border-radius: var(--r-sm);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: var(--fw-medium);
+      letter-spacing: 0;
+      margin-left: 4px;
+    }
+    .concierge-fab-pulse {
+      position: absolute;
+      top: -2px; right: -2px;
+      width: 10px; height: 10px;
+      background: var(--green);
+      border: 2px solid var(--bg-0);
+      border-radius: var(--r-full);
+      animation: pulse 2s infinite;
+    }
+
+    /* Backdrop */
+    .chat-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--t-normal);
+    }
+    .chat-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Chat Panel */
+    .chat-panel {
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: 480px;
+      max-width: 90vw;
+      background: var(--bg-1);
+      border-left: 1px solid var(--border-2);
+      z-index: 101;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform var(--t-normal) var(--ease-out);
+      box-shadow: -16px 0 48px rgba(0,0,0,0.4);
+    }
+    .chat-panel.open { transform: translateX(0); }
+
+    .chat-head {
+      padding: var(--s-4) var(--s-5);
+      border-bottom: 1px solid var(--border-1);
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+      position: relative;
+    }
+    .chat-head::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), hsl(280,70%,65%), var(--accent));
+      background-size: 200% 100%;
+      animation: shimmer 4s ease-in-out infinite;
+    }
+    .chat-head-icon {
+      width: 32px; height: 32px;
+      border-radius: var(--r-md);
+      background: linear-gradient(135deg, var(--accent), hsl(280,70%,60%));
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 16px hsla(248,75%,68%,0.4);
+      flex-shrink: 0;
+    }
+    .chat-head-icon svg { width: 16px; height: 16px; color: white; }
+    .chat-head-meta { flex: 1; }
+    .chat-head-title {
+      font-size: var(--fs-lg);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.01em;
+    }
+    .chat-head-title em { font-style: normal; color: var(--accent); }
+    .chat-head-sub {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chat-head-sub .pulse {
+      width: 6px; height: 6px;
+      border-radius: var(--r-full);
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+    .chat-close {
+      width: 30px; height: 30px;
+      border-radius: var(--r-md);
+      background: transparent;
+      color: var(--fg-1);
+      border: none;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .chat-close:hover { background: var(--bg-3); color: var(--fg-0); }
+    .chat-close svg { width: 14px; height: 14px; }
+
+    .chat-quick-chips {
+      padding: var(--s-3) var(--s-4);
+      border-bottom: 1px solid var(--border-1);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chat-quick-chip {
+      padding: 5px 10px;
+      background: var(--bg-2);
+      border: 1px solid var(--border-1);
+      color: var(--fg-1);
+      border-radius: var(--r-full);
+      font-size: var(--fs-xs);
+      cursor: pointer;
+      transition: all var(--t-fast);
+      font-family: inherit;
+    }
+    .chat-quick-chip:hover {
+      background: var(--accent-bg);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    /* Messages */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--s-4) var(--s-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-5);
+    }
+    .chat-messages::-webkit-scrollbar { width: 6px; }
+    .chat-messages::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 3px; }
+
+    .msg {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+      animation: msgIn 0.3s var(--ease-out);
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-user {
+      align-items: flex-end;
+    }
+    .msg-user .msg-bubble {
+      background: var(--accent);
+      color: white;
+      border-radius: 14px 14px 4px 14px;
+      max-width: 85%;
+      padding: 9px 14px;
+      font-size: var(--fs-md);
+      line-height: 1.45;
+    }
+    .msg-assistant .msg-head-mini {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-bottom: 4px;
+    }
+    .msg-head-mini .spark {
+      width: 14px; height: 14px;
+      border-radius: var(--r-xs);
+      background: linear-gradient(135deg, var(--accent), hsl(280,70%,60%));
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .msg-head-mini .spark svg { width: 8px; height: 8px; color: white; }
+    .msg-head-mini strong { color: var(--accent); font-weight: var(--fw-semibold); }
+
+    .msg-assistant .msg-bubble {
+      background: var(--bg-2);
+      color: var(--fg-0);
+      border: 1px solid var(--border-1);
+      border-radius: 4px 14px 14px 14px;
+      padding: var(--s-3) var(--s-4);
+      font-size: var(--fs-md);
+      line-height: 1.55;
+    }
+    .msg-bubble p { margin: 0 0 var(--s-3); }
+    .msg-bubble p:last-child { margin: 0; }
+    .msg-bubble strong { font-weight: var(--fw-semibold); color: var(--fg-0); }
+    .msg-bubble code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--bg-3);
+      padding: 1px 5px;
+      border-radius: var(--r-xs);
+      font-feature-settings: 'tnum';
+    }
+
+    /* Answer table */
+    .answer-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--fs-sm);
+      margin: var(--s-2) 0;
+      background: var(--bg-1);
+      border-radius: var(--r-md);
+      overflow: hidden;
+    }
+    .answer-table th {
+      text-align: left;
+      font-size: 10px;
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: var(--fw-medium);
+      padding: 6px 10px;
+      background: var(--bg-3);
+      border-bottom: 1px solid var(--border-1);
+    }
+    .answer-table th.right { text-align: right; }
+    .answer-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-1);
+    }
+    .answer-table td.right { text-align: right; font-family: var(--font-mono); font-feature-settings: 'tnum'; }
+    .answer-table tr:last-child td { border-bottom: none; }
+
+    .risk-line {
+      padding: 8px 12px;
+      background: var(--bg-1);
+      border-left: 3px solid var(--fg-3);
+      border-radius: 0 var(--r-sm) var(--r-sm) 0;
+      margin-bottom: 6px;
+      font-size: var(--fs-sm);
+    }
+    .risk-line.high { border-left-color: var(--red); background: hsla(0,70%,62%,0.05); }
+    .risk-line.med { border-left-color: var(--amber); background: hsla(38,90%,60%,0.05); }
+    .risk-line.low { border-left-color: var(--green); background: hsla(150,55%,55%,0.04); }
+    .risk-line strong { display: inline-block; margin-right: 4px; }
+
+    /* Citations */
+    .msg-citations {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: var(--s-3);
+      padding-top: var(--s-3);
+      border-top: 1px dashed var(--border-1);
+    }
+    .cite-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-sm);
+      font-size: 10px;
+      color: var(--fg-2);
+      font-family: var(--font-mono);
+    }
+    .cite-chip svg { width: 9px; height: 9px; color: var(--accent); }
+
+    /* Action buttons */
+    .msg-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: var(--s-3);
+    }
+    .msg-action-btn {
+      padding: 5px 10px;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      border-radius: var(--r-sm);
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-medium);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      transition: all var(--t-fast);
+    }
+    .msg-action-btn:hover { background: var(--accent); color: white; }
+    .msg-action-btn svg { width: 10px; height: 10px; }
+
+    /* Composer */
+    .chat-composer {
+      padding: var(--s-3) var(--s-4);
+      border-top: 1px solid var(--border-1);
+      background: var(--bg-2);
+    }
+    .composer-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-1);
+      border: 1px solid var(--border-2);
+      border-radius: var(--r-md);
+      padding: 4px 4px 4px 12px;
+      transition: border-color var(--t-fast);
+    }
+    .composer-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-bg);
+    }
+    .composer-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--fg-0);
+      font-size: var(--fs-md);
+      font-family: inherit;
+      padding: 7px 0;
+    }
+    .composer-input::placeholder { color: var(--fg-3); }
+    .composer-send {
+      width: 30px; height: 30px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: var(--r-md);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .composer-send:hover { background: var(--accent-hover); }
+    .composer-send svg { width: 13px; height: 13px; }
+    .composer-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 10px;
+      color: var(--fg-3);
+    }
+    .composer-meta .kbd {
+      font-family: var(--font-mono);
+      background: var(--bg-3);
+      padding: 1px 5px;
+      border-radius: var(--r-xs);
+      color: var(--fg-2);
+    }
+
+    /* Typing indicator */
+    .typing-bubble {
+      background: var(--bg-2);
+      border: 1px solid var(--border-1);
+      border-radius: 4px 14px 14px 14px;
+      padding: 12px 16px;
+      width: fit-content;
+      display: flex;
+      gap: 4px;
+    }
+    .typing-dot {
+      width: 6px; height: 6px;
+      border-radius: var(--r-full);
+      background: var(--accent);
+      animation: typing 1.4s ease-in-out infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing {
+      0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+      30% { opacity: 1; transform: translateY(-3px); }
+    }
+
+    /* Tasks list */
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--s-3);
+      padding: var(--s-3) 0;
+      border-bottom: 1px solid var(--border-1);
+      cursor: pointer;
+    }
+    .task-item:last-child { border-bottom: none; }
+    .task-check {
+      width: 16px; height: 16px;
+      border: 1.5px solid var(--border-3);
+      border-radius: 3px;
+      margin-top: 1px;
+      flex-shrink: 0;
+      transition: all var(--t-fast);
+    }
+    .task-check:hover { border-color: var(--fg-1); }
+    .task-content { flex: 1; min-width: 0; }
+    .task-title { font-size: var(--fs-md); color: var(--fg-0); line-height: 1.4; }
+    .task-meta {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+    }
+    .task-due-soon { color: var(--amber); }
+    .task-overdue { color: var(--red); }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+
+    <main class="content">
+
+      <!-- Greeting -->
+      <div class="flex justify-between items-center mb-6" style="align-items: flex-end;">
+        <div>
+          <h1 class="greeting" data-i18n="dashboard.title">Good morning, Alex</h1>
+          <p class="greeting-sub" data-i18n="dashboard.subtitle">Here's what's happening across your company today.</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-ghost">
+            <span data-i18n="dashboard.action.invite">Invite teammate</span>
+          </button>
+          <button class="btn btn-ghost">
+            <span style="width:14px;height:14px;display:inline-flex;color:var(--accent);"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg></span>
+            <span data-i18n="dash.action.genMonthly">Generate monthly update</span>
+          </button>
+          <button class="btn btn-primary">
+            <span style="width:14px;height:14px;display:inline-flex;" id="plus-icon"></span>
+            <span data-i18n="dashboard.action.new">New</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Concierge Briefing -->
+      <div class="concierge">
+        <div class="concierge-head">
+          <div class="concierge-spark">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2zm6 14l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3z"/></svg>
+          </div>
+          <div>
+            <div class="concierge-title"><em>Northwind Concierge</em> · <span data-i18n="dash.brief.title">morning briefing</span></div>
+            <div style="font-size:var(--fs-xs);color:var(--fg-2);margin-top:2px;" data-i18n="dash.brief.sub">Synthesized from 6 modules · last refreshed 07:42 AM</div>
+          </div>
+          <div class="concierge-meta">
+            <span class="pulse"></span>
+            <span data-i18n="dash.brief.live">Live</span>
+          </div>
+        </div>
+
+        <div class="briefing-items">
+
+          <div class="briefing-item">
+            <div class="briefing-icon urgent">
+              <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l7 14H1L8 1z"/></svg>
+            </div>
+            <div class="briefing-body">
+              <div class="briefing-text" data-i18n-html="dash.brief.1.combined"><strong>3 things need you today.</strong> Acme MSA v2.1 signature (4h SLA), <a href="tax-overview.html">Form 941 Q2 review</a>, and Globex urgent ticket — I've already drafted replies where I could.</div>
+              <div class="briefing-cite">
+                <span data-i18n="dash.brief.sources">Sources</span>
+                <span class="briefing-cite-pill">CT-2026-0042</span>
+                <span class="briefing-cite-pill">Form 941 Q2 Draft</span>
+                <span class="briefing-cite-pill">Ticket #4821</span>
+              </div>
+            </div>
+            <button class="briefing-action" data-i18n="dash.brief.openQueue">Open queue →</button>
+          </div>
+
+          <div class="briefing-item">
+            <div class="briefing-icon info">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12V4M2 12h12M5 9l3-3 2 2 4-4"/></svg>
+            </div>
+            <div class="briefing-body">
+              <div class="briefing-text"><strong data-i18n="dash.brief.2.title">Pipeline forecast updated.</strong> <span data-i18n="dash.brief.2.body">Initech moved to Negotiation last night — Q2 weighted forecast now</span> <strong class="mono"><span data-amount="284000">$284K</span></strong> (+<span class="mono"><span data-amount="62000">$62K</span></span> <span data-i18n="dash.brief.2.delta">from yesterday</span>)<span data-i18n="dash.brief.2.body2">. Ramon's win rate held at 34%.</span></div>
+              <div class="briefing-cite">
+                <span data-i18n="dash.brief.sources">Sources</span>
+                <span class="briefing-cite-pill">deal · Initech</span>
+                <span class="briefing-cite-pill">Sales pipeline</span>
+                <span class="briefing-cite-pill">Q1 baseline</span>
+              </div>
+            </div>
+            <button class="briefing-action" data-i18n="dash.brief.viewPipeline">View pipeline</button>
+          </div>
+
+          <div class="briefing-item">
+            <div class="briefing-icon success">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8l3.5 3.5L13 5"/></svg>
+            </div>
+            <div class="briefing-body">
+              <div class="briefing-text"><strong data-i18n="dash.brief.3.title">I drafted Form 941 for Simone.</strong> <span data-i18n="dash.brief.3.body">Filled 4 of 6 sections from payroll data, flagged 1 anomaly (Q2 payroll +18% vs Q1 — matches the 2 new hires). 46 days to deadline.</span></div>
+              <div class="briefing-cite">
+                <span data-i18n="dash.brief.sources">Sources</span>
+                <span class="briefing-cite-pill">Payroll Apr–Jun</span>
+                <span class="briefing-cite-pill">IRS Pub 15 § 3</span>
+                <span class="briefing-cite-pill">Q1 Form 941 baseline</span>
+              </div>
+            </div>
+            <button class="briefing-action" data-i18n="dash.brief.reviewDraft">Review draft</button>
+          </div>
+
+          <div class="briefing-item">
+            <div class="briefing-icon warning">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+            </div>
+            <div class="briefing-body">
+              <div class="briefing-text"><strong data-i18n="dash.brief.4.title">WeWork lease renewal window opens in 62 days.</strong> <span data-i18n="dash.brief.4.body">Your Berlin HQ contract is up</span> <strong class="mono"><span data-date="2026-07-31">07/31/2026</span></strong><span data-i18n="dash.brief.4.body2">. Based on Berlin co-working market rates, you could likely negotiate –8% (~</span><span class="mono"><span data-amount="7900">$7,900</span></span><span data-i18n="dash.brief.4.body3">/yr savings).</span></div>
+              <div class="briefing-cite">
+                <span data-i18n="dash.brief.sources">Sources</span>
+                <span class="briefing-cite-pill">LEA-2024-0008</span>
+                <span class="briefing-cite-pill">Berlin market index</span>
+              </div>
+            </div>
+            <button class="briefing-action" data-i18n="dash.brief.startPrep">Start prep</button>
+          </div>
+
+        </div>
+
+        <div class="concierge-ask">
+          <div class="ask-input-wrap">
+            <span class="ask-input-icon">
+              <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2l1.6 4.8L14 8l-4.4 1.2L8 14l-1.6-4.8L2 8l4.4-1.2L8 2z"/></svg>
+            </span>
+            <input class="ask-input" type="text" data-i18n-placeholder="dash.brief.ask.placeholder" placeholder="Ask Concierge anything about your company — runway, hiring plan, customer health..." />
+            <button class="ask-send" title="Send">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+            </button>
+          </div>
+          <div class="ask-suggestions">
+            <span class="ask-suggestion" data-i18n="dash.brief.ask.sug1">"How much runway do I have if I hire 3 engineers?"</span>
+            <span class="ask-suggestion" data-i18n="dash.brief.ask.sug2">"Which customers are at churn risk?"</span>
+            <span class="ask-suggestion" data-i18n="dash.brief.ask.sug3">"Draft this month's investor update"</span>
+            <span class="ask-suggestion" data-i18n="dash.brief.ask.sug4">"What's overdue across all modules?"</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="kpi-grid mb-8">
+        <div class="kpi">
+          <div class="kpi-label">
+            <span style="width:10px;height:10px;display:inline-flex;color:var(--green);">●</span>
+            <span data-i18n="kpi.revenue">Monthly revenue</span>
+          </div>
+          <div class="kpi-value mono"><span data-amount="284750">$284,750</span></div>
+          <div class="kpi-delta up">
+            <span>↑ 12.4%</span>
+            <span style="color:var(--fg-3);" data-i18n="common.vs.month">vs last month</span>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 80 32" preserveAspectRatio="none">
+            <path class="spark-area" d="M0,24 L10,20 L20,22 L30,15 L40,18 L50,10 L60,12 L70,6 L80,8 L80,32 L0,32 Z"/>
+            <path class="spark-line" d="M0,24 L10,20 L20,22 L30,15 L40,18 L50,10 L60,12 L70,6 L80,8"/>
+          </svg>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-label">
+            <span style="width:10px;height:10px;display:inline-flex;color:var(--blue);">●</span>
+            <span data-i18n="kpi.runway">Runway</span>
+          </div>
+          <div class="kpi-value mono">14.2 <span style="font-size:var(--fs-md);font-weight:var(--fw-medium);color:var(--fg-2);letter-spacing:0;" data-i18n="kpi.delta.unit.months">months</span></div>
+          <div class="kpi-delta up">
+            <span>↑ 0.8 mo</span>
+            <span style="color:var(--fg-3);" data-i18n="common.vs.month">vs last month</span>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 80 32" preserveAspectRatio="none">
+            <path class="spark-area" style="fill:var(--blue);opacity:0.12;" d="M0,26 L10,24 L20,20 L30,21 L40,15 L50,14 L60,10 L70,9 L80,6 L80,32 L0,32 Z"/>
+            <path class="spark-line" style="stroke:var(--blue);" d="M0,26 L10,24 L20,20 L30,21 L40,15 L50,14 L60,10 L70,9 L80,6"/>
+          </svg>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-label">
+            <span style="width:10px;height:10px;display:inline-flex;color:var(--violet);">●</span>
+            <span data-i18n="kpi.headcount">Headcount</span>
+          </div>
+          <div class="kpi-value mono">23 <span style="font-size:var(--fs-md);font-weight:var(--fw-medium);color:var(--fg-2);letter-spacing:0;">+ 2</span></div>
+          <div class="kpi-delta up">
+            <span>2 <span data-i18n="common.onboarding">onboarding</span></span>
+            <span style="color:var(--fg-3);" data-i18n="common.thisMo">this month</span>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 80 32" preserveAspectRatio="none">
+            <path class="spark-area" style="fill:var(--violet);opacity:0.12;" d="M0,22 L10,22 L20,22 L30,18 L40,18 L50,18 L60,14 L70,14 L80,10 L80,32 L0,32 Z"/>
+            <path class="spark-line" style="stroke:var(--violet);" d="M0,22 L10,22 L20,22 L30,18 L40,18 L50,18 L60,14 L70,14 L80,10"/>
+          </svg>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-label">
+            <span style="width:10px;height:10px;display:inline-flex;color:var(--amber);">●</span>
+            <span data-i18n="kpi.openTickets">Open tickets</span>
+          </div>
+          <div class="kpi-value mono">12 <span style="font-size:var(--fs-md);font-weight:var(--fw-medium);color:var(--red);letter-spacing:0;">3 <span data-i18n="common.urgent">urgent</span></span></div>
+          <div class="kpi-delta down">
+            <span>↓ 8.2%</span>
+            <span style="color:var(--fg-3);" data-i18n="common.vs.month">vs last month</span>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 80 32" preserveAspectRatio="none">
+            <path class="spark-area" style="fill:var(--amber);opacity:0.12;" d="M0,8 L10,10 L20,12 L30,16 L40,14 L50,18 L60,20 L70,18 L80,22 L80,32 L0,32 Z"/>
+            <path class="spark-line" style="stroke:var(--amber);" d="M0,8 L10,10 L20,12 L30,16 L40,14 L50,18 L60,20 L70,18 L80,22"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 6 Module Entry Cards -->
+      <div class="section-header">
+        <div class="section-title" data-i18n="common.modules">Modules</div>
+        <div class="section-link" data-i18n="common.allSystemsOk">All systems operational</div>
+      </div>
+
+      <div class="module-grid mb-8">
+        <a class="module-card" href="hr-employees.html">
+          <div class="module-card-head">
+            <div class="module-icon" style="background: hsla(200, 60%, 50%, 0.15); color: hsl(200, 60%, 65%);">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 14c0-2.5 2.2-4.5 5-4.5s5 2 5 4.5"/></svg>
+            </div>
+            <div>
+              <div class="module-name" data-i18n="nav.hr">HR</div>
+              <div class="module-tagline" data-i18n="modules.hr.tagline">Roster, payroll, time-off</div>
+            </div>
+          </div>
+          <div class="module-stats">
+            <div>
+              <div class="module-stat-label" data-i18n="modules.stat.employees">Employees</div>
+              <div class="module-stat-value mono">23</div>
+            </div>
+            <div>
+              <div class="module-stat-label" data-i18n="modules.stat.payroll">Next payroll</div>
+              <div class="module-stat-value mono"><span data-date="2026-06-15">06/15</span></div>
+            </div>
+            <div>
+              <div class="module-stat-label" data-i18n="hr.status.onboarding">Onboarding</div>
+              <div class="module-stat-value mono" style="color:var(--accent);">2</div>
+            </div>
+          </div>
+        </a>
+
+        <a class="module-card" href="finance-invoices.html">
+          <div class="module-card-head">
+            <div class="module-icon" style="background: hsla(150, 55%, 45%, 0.15); color: hsl(150, 55%, 60%);">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5l5-2.5L13 5v6L8 13.5 3 11V5z"/><path d="M8 8v5.5M3 5l5 3 5-3"/></svg>
+            </div>
+            <div>
+              <div class="module-name" data-i18n="nav.finance">Finance</div>
+              <div class="module-tagline" data-i18n="modules.finance.tagline">Invoices, bills, cash flow</div>
+            </div>
+          </div>
+          <div class="module-stats">
+            <div>
+              <div class="module-stat-label" data-i18n="modules.stat.invoices">Open invoices</div>
+              <div class="module-stat-value mono">8</div>
+            </div>
+            <div>
+              <div class="module-stat-label" data-i18n="modules.stat.dueSoon">Due soon</div>
+              <div class="module-stat-value mono"><span data-amount="42800">$42,800</span></div>
+            </div>
+            <div>
+              <div class="module-stat-label" data-i18n="modules.stat.overdue">Overdue</div>
+              <div class="module-stat-value mono" style="color:var(--red);">2</div>
+            </div>
+          </div>
+        </a>
+
+        <a class="module-card" href="tax-overview.html">
+          <div class="module-card-head">
+            <div class="module-icon" style="background: hsla(38, 90%, 55%, 0.15); color: hsl(38, 90%, 65%);">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 5h4M6 8h4M6 11h2.5"/></svg>
+            </div>
+            <div>
+              <div class="module-name" data-i18n="nav.tax">Tax</div>
+              <div class="module-tagline" data-i18n="modules.tax.tagline">Filings, compliance, year-end</div>
+            </div>
+          </div>
+          <div class="module-stats">
+            <div>
+              <div class="module-stat-label" data-i18n="tax.overview.nextDeadline">Next deadline</div>
+              <div class="module-stat-value mono"><span data-date="2026-07-15">07/15</span></div>
+            </div>
+            <div>
+              <div class="module-stat-label">
+                <span data-region-text="taxForms.quarterly">Form 941</span>
+              </div>
+              <div class="module-stat-value mono" style="font-size:var(--fs-md);">
+                <span class="badge warning"><span data-i18n="tax.status.draft">Draft</span></span>
+              </div>
+            </div>
+            <div>
+              <div class="module-stat-label">YTD</div>
+              <div class="module-stat-value mono"><span data-amount="48200">$48,200</span></div>
+            </div>
+          </div>
+        </a>
+
+        <a class="module-card" href="legal-contracts.html">
+          <div class="module-card-head">
+            <div class="module-icon" style="background: hsla(270, 60%, 60%, 0.15); color: hsl(270, 70%, 75%);">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v12M3 5h10M4 5l-1 4a2 2 0 004 0L6 5M12 5l-1 4a2 2 0 004 0l-1-4"/></svg>
+            </div>
+            <div>
+              <div class="module-name" data-i18n="nav.legal">Legal</div>
+              <div class="module-tagline" data-i18n="modules.legal.tagline">Contracts, NDAs, signatures</div>
+            </div>
+          </div>
+          <div class="module-stats">
+            <div>
+              <div class="module-stat-label" data-i18n="modules.stat.contracts">Active</div>
+              <div class="module-stat-value mono">47</div>
+            </div>
+            <div>
+              <div class="module-stat-label" data-i18n="legal.status.pending">Pending signature</div>
+              <div class="module-stat-value mono" style="color:var(--accent);">5</div>
+            </div>
+            <div>
+              <div class="module-stat-label" data-i18n="modules.stat.expiring">Expiring</div>
+              <div class="module-stat-value mono" style="color:var(--amber);">3</div>
+            </div>
+          </div>
+        </a>
+
+        <a class="module-card" href="sales-pipeline.html">
+          <div class="module-card-head">
+            <div class="module-icon" style="background: hsla(220, 50%, 55%, 0.15); color: hsl(220, 70%, 70%);">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12V4M2 12h12M5 9l3-3 2 2 4-4"/></svg>
+            </div>
+            <div>
+              <div class="module-name" data-i18n="nav.sales">Sales</div>
+              <div class="module-tagline" data-i18n="modules.sales.tagline">Pipeline, customers, deals</div>
+            </div>
+          </div>
+          <div class="module-stats">
+            <div>
+              <div class="module-stat-label" data-i18n="modules.stat.openDeals">Open deals</div>
+              <div class="module-stat-value mono">31</div>
+            </div>
+            <div>
+              <div class="module-stat-label">Pipeline</div>
+              <div class="module-stat-value mono"><span data-amount="847000">$847K</span></div>
+            </div>
+            <div>
+              <div class="module-stat-label" data-i18n="modules.stat.wonMo">Won this mo</div>
+              <div class="module-stat-value mono" style="color:var(--green);">7</div>
+            </div>
+          </div>
+        </a>
+
+        <a class="module-card" href="cs-tickets.html">
+          <div class="module-card-head">
+            <div class="module-icon" style="background: hsla(0, 70%, 60%, 0.15); color: hsl(0, 70%, 70%);">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 8a6 6 0 10-12 0v3a1 1 0 001 1h2v-4H3M14 8v3a1 1 0 01-1 1h-2v-4h2"/></svg>
+            </div>
+            <div>
+              <div class="module-name" data-i18n="nav.cs">Customer Support</div>
+              <div class="module-tagline" data-i18n="modules.cs.tagline">Tickets, conversations, SLA</div>
+            </div>
+          </div>
+          <div class="module-stats">
+            <div>
+              <div class="module-stat-label" data-i18n="modules.stat.openTickets">Open</div>
+              <div class="module-stat-value mono">12</div>
+            </div>
+            <div>
+              <div class="module-stat-label" data-i18n="modules.stat.urgent">Urgent</div>
+              <div class="module-stat-value mono" style="color:var(--red);">3</div>
+            </div>
+            <div>
+              <div class="module-stat-label" data-i18n="common.avgResponse">Avg. response</div>
+              <div class="module-stat-value mono" style="font-size:var(--fs-md);">2h 14m</div>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Activity + Todos two-col -->
+      <div class="col-2">
+        <!-- Activity Feed -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" data-i18n="activity.title">Recent activity</div>
+              <div class="card-subtitle" data-i18n="common.activityFeed.sub">Last 24 hours across all modules</div>
+            </div>
+            <a class="section-link" data-i18n="activity.viewAll">View all</a>
+          </div>
+          <div class="card-body" style="padding-top:0;padding-bottom:var(--s-2);">
+            <div class="activity-item">
+              <div class="avatar avatar-c2">JK</div>
+              <div class="activity-body">
+                <div class="activity-title" data-i18n-html="dash.act.1"><strong>Jordan Kim</strong> signed contract <strong>Acme MSA v2.1</strong></div>
+                <div class="activity-meta">
+                  <span class="badge violet"><span data-i18n="nav.legal">Legal</span></span>
+                  <span data-i18n="dash.act.1.time">14 min ago</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="activity-item">
+              <div class="avatar avatar-c3">MP</div>
+              <div class="activity-body">
+                <div class="activity-title" data-i18n-html="dash.act.2"><strong>Maya Patel</strong> completed paperwork — onboarding 60% done</div>
+                <div class="activity-meta">
+                  <span class="badge info"><span data-i18n="nav.hr">HR</span></span>
+                  <span data-i18n="dash.act.2.time">42 min ago</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="activity-item">
+              <div class="avatar avatar-c4">SC</div>
+              <div class="activity-body">
+                <div class="activity-title"><span data-i18n-html="dash.act.3">Invoice <strong>INV-2026-0438</strong> paid by Globex</span> (<span data-amount="18400">$18,400</span>)</div>
+                <div class="activity-meta">
+                  <span class="badge success"><span data-i18n="nav.finance">Finance</span></span>
+                  <span data-i18n="dash.act.3.time">1h ago</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="activity-item">
+              <div class="avatar avatar-c1">RT</div>
+              <div class="activity-body">
+                <div class="activity-title" data-i18n-html="dash.act.4"><strong>Ramon Torres</strong> moved <strong>Initech Ltd</strong> deal to Proposal stage</div>
+                <div class="activity-meta">
+                  <span class="badge info"><span data-i18n="nav.sales">Sales</span></span>
+                  <span data-i18n="dash.act.4.time">2h ago</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="activity-item">
+              <div class="avatar avatar-c5">LW</div>
+              <div class="activity-body">
+                <div class="activity-title" data-i18n-html="dash.act.5">New urgent ticket <strong>#4821</strong> — Login redirect loop on Safari 17</div>
+                <div class="activity-meta">
+                  <span class="badge danger"><span data-i18n="nav.cs">CS</span></span>
+                  <span data-i18n="dash.act.5.time">3h ago</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="activity-item">
+              <div class="avatar avatar-c6">SY</div>
+              <div class="activity-body">
+                <div class="activity-title">
+                  <span data-region-text="taxForms.quarterly">Form 941</span> <span data-i18n="dash.act.6.suffix">draft saved — Q2 filing</span>
+                </div>
+                <div class="activity-meta">
+                  <span class="badge warning"><span data-i18n="nav.tax">Tax</span></span>
+                  <span data-i18n="dash.act.6.time">5h ago</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tasks Today -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" data-i18n="todos.title">Your tasks today</div>
+              <div class="card-subtitle" data-i18n="common.tasks.sub">5 open · 2 due today</div>
+            </div>
+            <a class="section-link" data-i18n="todos.viewAll">View all</a>
+          </div>
+          <div class="card-body" style="padding-top:var(--s-2);padding-bottom:var(--s-2);">
+            <div class="task-item">
+              <div class="task-check"></div>
+              <div class="task-content">
+                <div class="task-title" data-i18n="dash.task.1">Approve Maya's offer letter</div>
+                <div class="task-meta">
+                  <span class="badge info"><span data-i18n="nav.hr">HR</span></span>
+                  <span class="task-due-soon" data-i18n="dash.task.1.due">Due in 4h</span>
+                </div>
+              </div>
+            </div>
+            <div class="task-item">
+              <div class="task-check"></div>
+              <div class="task-content">
+                <div class="task-title" data-i18n="dash.task.2">Review Acme MSA v2.1 amendments</div>
+                <div class="task-meta">
+                  <span class="badge violet"><span data-i18n="nav.legal">Legal</span></span>
+                  <span class="task-due-soon" data-i18n="dash.task.2.due">Due today</span>
+                </div>
+              </div>
+            </div>
+            <div class="task-item">
+              <div class="task-check"></div>
+              <div class="task-content">
+                <div class="task-title"><span data-i18n="dash.task.3.prefix">File</span> <span data-region-text="taxForms.quarterly">Form 941</span> <span data-i18n="dash.task.3.suffix">for Q2</span></div>
+                <div class="task-meta">
+                  <span class="badge warning"><span data-i18n="nav.tax">Tax</span></span>
+                  <span><span data-i18n="common.due">Due</span> <span data-date="2026-07-15">07/15</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="task-item">
+              <div class="task-check"></div>
+              <div class="task-content">
+                <div class="task-title" data-i18n="dash.task.4">Reply to Globex contract renewal email</div>
+                <div class="task-meta">
+                  <span class="badge violet"><span data-i18n="nav.legal">Legal</span></span>
+                  <span data-i18n="common.tomorrow">Tomorrow</span>
+                </div>
+              </div>
+            </div>
+            <div class="task-item">
+              <div class="task-check"></div>
+              <div class="task-content">
+                <div class="task-title" data-i18n="dash.task.5">Q2 board update — pull metrics from dashboard</div>
+                <div class="task-meta">
+                  <span class="badge"><span data-i18n="common.personal">Personal</span></span>
+                  <span data-i18n="common.friday">Friday</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============================================================
+     Concierge Chat Assistant
+     ============================================================ -->
+<button class="concierge-fab" id="concierge-fab" title="Ask Concierge (⌘K)">
+  <span class="concierge-fab-icon">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2zm6 14l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3z"/></svg>
+  </span>
+  <span data-i18n="chat.use">Ask Concierge</span>
+  <span class="concierge-fab-kbd">⌘K</span>
+  <span class="concierge-fab-pulse"></span>
+</button>
+
+<div class="chat-backdrop" id="chat-backdrop"></div>
+
+<aside class="chat-panel" id="chat-panel">
+  <div class="chat-head">
+    <div class="chat-head-icon">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2zm6 14l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3z"/></svg>
+    </div>
+    <div class="chat-head-meta">
+      <div class="chat-head-title"><em>Northwind Concierge</em></div>
+      <div class="chat-head-sub">
+        <span class="pulse"></span>
+        <span data-i18n="chat.sub">Connected to 6 modules · Opus 4.7 · 0 ms latency</span>
+      </div>
+    </div>
+    <button class="chat-close" id="chat-close" title="Close (Esc)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </button>
+  </div>
+
+  <div class="chat-quick-chips">
+    <button class="chat-quick-chip" data-ask="runway" data-i18n="chat.chip.runway">Runway · hiring scenarios</button>
+    <button class="chat-quick-chip" data-ask="churn" data-i18n="chat.chip.churn">Customers at risk</button>
+    <button class="chat-quick-chip" data-ask="overdue" data-i18n="chat.chip.overdue">What's overdue everywhere</button>
+    <button class="chat-quick-chip" data-ask="maya" data-i18n="chat.chip.maya">Maya's onboarding status</button>
+    <button class="chat-quick-chip" data-ask="update" data-i18n="chat.chip.update">Draft investor update</button>
+  </div>
+
+  <div class="chat-messages" id="chat-messages">
+
+    <!-- Q1 · Welcome -->
+    <div class="msg msg-assistant">
+      <div class="msg-head-mini">
+        <span class="spark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg></span>
+        <strong>Concierge</strong> · <span data-i18n="chat.welcome.head">today 9:14 AM</span>
+      </div>
+      <div class="msg-bubble">
+        <p data-i18n="chat.welcome.body">Morning, Alex. I'm caught up on everything across your 6 modules. Ask me anything — runway scenarios, churn risk, what's overdue, anyone's status. I'll cite my sources so you can verify.</p>
+        <p data-i18n="chat.welcome.list.title">Some things on my mind for you today:</p>
+        <ul style="margin:0;padding-left:18px;line-height:1.7;">
+          <li data-i18n-html="chat.welcome.list.1">Initech deal is stalling (11d silent), <strong>and</strong> they have an invoice 15d overdue</li>
+          <li data-i18n-html="chat.welcome.list.2">Form 941 Q2 — I've drafted 4/6 sections, waiting on you</li>
+          <li data-i18n="chat.welcome.list.3">Globex urgent ticket at 12m to SLA breach</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="chat-composer">
+    <div class="composer-wrap">
+      <input class="composer-input" id="composer-input" type="text" data-i18n-placeholder="chat.composer.placeholder" placeholder="Ask anything about your company…" />
+      <button class="composer-send" id="composer-send" title="Send (Enter)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+      </button>
+    </div>
+    <div class="composer-meta">
+      <span data-i18n-html="chat.composer.meta">Concierge is grounded in your data only · <strong style="color:var(--fg-2);">not legal/tax advice</strong></span>
+      <span><span class="kbd">↵</span> <span data-i18n="chat.composer.meta.send">to send</span> · <span class="kbd">Esc</span> <span data-i18n="chat.composer.meta.close">to close</span></span>
+    </div>
+  </div>
+</aside>
+
+<script src="shared/i18n.js"></script>
+<script src="shared/region.js"></script>
+<script src="shared/shell.js"></script>
+<script>
+  // Inject plus icon into the New button (since it's static markup)
+  document.getElementById('plus-icon').innerHTML = window.ICON.plus;
+
+  window.mountShell({
+    page: 'dashboard',
+    breadcrumb: [{ key: 'nav.dashboard' }]
+  });
+
+  /* ============================================================
+     Concierge Chat Assistant — pre-baked Q&A demo
+     ============================================================ */
+  const SPARK_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/></svg>';
+
+  function citeChip(label) {
+    return `<span class="cite-chip">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2l1.6 4.8L14 8l-4.4 1.2L8 14l-1.6-4.8L2 8l4.4-1.2L8 2z"/></svg>
+      ${label}
+    </span>`;
+  }
+
+  const QA_EN = {
+    runway: {
+      q: "How much runway do I have if I hire 3 senior engineers?",
+      a: `<p>At current burn (<strong>$142K/mo</strong>) you have <strong>14.2 months</strong> runway with <strong>$1.28M</strong> cash.</p>
+        <p>3 senior engineers at $135K base × <strong>1.22 loaded factor</strong> (Gusto payroll + benefits + FICA) adds:</p>
+        <ul style="margin:0 0 var(--s-3);padding-left:18px;line-height:1.65;">
+          <li>Monthly burn: <code>+$41.1K</code></li>
+          <li>New burn rate: <code>$183.1K/mo</code></li>
+          <li>New runway: <strong style="color:var(--amber);">9.7 months</strong> (lose 4.5 months)</li>
+        </ul>
+        <p>To keep <strong>12+ months</strong> runway, two paths:</p>
+        <table class="answer-table">
+          <tr><th>Option</th><th class="right">Runway</th><th>What it costs</th></tr>
+          <tr><td><strong>A.</strong> Phase over 6 mo</td><td class="right" style="color:var(--green);">11.8 mo</td><td>Slower team growth</td></tr>
+          <tr><td><strong>B.</strong> Close $180K Q2 pipeline</td><td class="right" style="color:var(--green);">13.4 mo</td><td>Sales pressure (Pied Piper deal at 52%)</td></tr>
+        </table>`,
+      cites: ['Cash · Mercury+Stripe+N26+Brex', 'Burn · last 90d', 'Comp · Sasha+Diego baseline', 'Gusto load factor', 'Sales pipeline · weighted'],
+      actions: [
+        { label: 'Open Cash flow', href: 'finance-cashflow.html' },
+        { label: 'View pipeline', href: 'sales-pipeline.html' },
+        { label: 'Compare scenarios →', href: '#' },
+      ],
+    },
+    churn: {
+      q: "Which customers are at churn risk?",
+      a: `<p>3 customers showing signal — sorted by risk:</p>
+        <div class="risk-line high">
+          <strong style="color:var(--red);">● Initech Ltd</strong>
+          $84K open deal stalled <strong>11d</strong> + invoice <strong>15d overdue</strong>. Bill (champion) silent 15d. Peter has Q1 review wrap-up.
+          <div style="font-size:11px;color:var(--fg-2);margin-top:4px;">Recommended: soft check-in to Bill on TPS integration angle, don't push Peter.</div>
+        </div>
+        <div class="risk-line med">
+          <strong style="color:var(--amber);">● Stark Exchange</strong>
+          Urgent ticket #4819 (API 429s). Past tickets show fast-escalation pattern. Active retainer but no new deals 6 months.
+          <div style="font-size:11px;color:var(--fg-2);margin-top:4px;">Recommended: Diego owns this ticket — keep visible to Alex.</div>
+        </div>
+        <div class="risk-line low">
+          <strong style="color:var(--green);">● Globex Corp</strong>
+          High SLA pressure right now (#4821 urgent) but historically solid. Healthy MRR $14.2K. Lena is on it.
+          <div style="font-size:11px;color:var(--fg-2);margin-top:4px;">Not at risk — flagged for awareness.</div>
+        </div>`,
+      cites: ['Sales · 31 deals', 'CS · 9 open tickets', 'Finance · invoice history', 'Customer profiles · 12 mo'],
+      actions: [
+        { label: 'Open Initech deal', href: 'sales-deal-detail.html' },
+        { label: 'Stark Exchange ticket', href: 'cs-tickets.html' },
+        { label: 'Full health report →', href: '#' },
+      ],
+    },
+    overdue: {
+      q: "What's overdue across all modules?",
+      a: `<p>4 things overdue or about to break SLA — across modules:</p>
+        <table class="answer-table">
+          <tr><th>Module</th><th>Item</th><th>Status</th><th class="right">Impact</th></tr>
+          <tr><td>🔴 CS</td><td>Ticket #4821</td><td><strong style="color:var(--red);">12m to SLA breach</strong></td><td class="right">Enterprise</td></tr>
+          <tr><td>🟡 Finance · AR</td><td>INV-2026-0436 Initech</td><td><strong>15d late</strong></td><td class="right">$18,000</td></tr>
+          <tr><td>🟡 Finance · AR</td><td>INV-2026-0434 Stark</td><td><strong>22d late</strong></td><td class="right">$10,400</td></tr>
+          <tr><td>🟡 Finance · AP</td><td>BL-2026-0137 Deel</td><td><strong>8d late</strong> on payment</td><td class="right">−$3,800</td></tr>
+        </table>
+        <p style="margin-top:var(--s-3);"><strong>All-clear elsewhere:</strong> Tax filings on track (Form 941 Q2 still 46d out). Contracts all current. HR onboarding: Maya at 61%, on schedule for Day 1.</p>`,
+      cites: ['CS tickets · live', 'AR aging · 30/60/90', 'AP queue · approved', 'Tax calendar · 6 forms'],
+      actions: [
+        { label: 'Open ticket queue', href: 'cs-tickets.html' },
+        { label: 'Send bulk reminder', href: 'finance-invoices.html' },
+        { label: 'Pay Deel', href: 'finance-bills.html' },
+      ],
+    },
+    maya: {
+      q: "Show me Maya's onboarding status",
+      a: `<p><strong>Maya Patel</strong> — Senior Designer, starts in <strong>3 days</strong>. Onboarding is <strong>61% done</strong> (14 of 23 tasks).</p>
+        <table class="answer-table">
+          <tr><th>Section</th><th class="right">Progress</th><th>What's pending</th></tr>
+          <tr><td>Paperwork</td><td class="right" style="color:var(--green);">5 / 5</td><td>Done · W-2, NDA, 401k</td></tr>
+          <tr><td>Equipment & access</td><td class="right" style="color:var(--amber);">4 / 6</td><td>Laptop shipping · Figma seat</td></tr>
+          <tr><td>Introductions</td><td class="right">2 / 6</td><td>1:1 with Alex · cross-functional</td></tr>
+          <tr><td>First week plan</td><td class="right">3 / 6</td><td>Icon refresh project · first review</td></tr>
+        </table>
+        <p>I've already <strong>auto-added Maya to Form 941 Q2</strong> (partial pay run on 06/15) and her <strong>employment contract is countersigned</strong>. She's on track for a smooth Day 1.</p>`,
+      cites: ['HR · onboarding checklist', 'Legal · EMP-2026-0017', 'Finance · Gusto pay run', 'Tax · Form 941 Q2 draft'],
+      actions: [
+        { label: 'View onboarding', href: 'hr-onboarding.html' },
+        { label: 'Maya\'s profile', href: 'hr-employee-detail.html' },
+      ],
+    },
+    update: {
+      q: "Draft this month's investor update",
+      a: `<p>Drafted from the last 30 days across all modules. Edit before sending.</p>
+        <div style="background:var(--bg-1);border:1px solid var(--border-1);border-radius:var(--r-md);padding:var(--s-4);font-size:var(--fs-sm);line-height:1.65;margin-top:var(--s-2);">
+          <p style="margin-bottom:var(--s-3);"><strong>Subject:</strong> Northwind · May 2026 Update — solid quarter shaping up</p>
+          <p>Hi everyone,</p>
+          <p>Quick May rundown ahead of our June board:</p>
+          <p><strong>📈 Revenue.</strong> MRR up <strong>12.4%</strong> MoM to <code>$284,750</code>. We won 4 deals this month for <code>$184K</code> closed (Globex Q2 sprint, Soylent brand sprint, Figma partnership, Wayne Q2). Q2 weighted forecast now <code>$284K</code>, up <code>$84K</code> from April.</p>
+          <p><strong>💼 Hiring.</strong> Maya Patel (Senior Designer) starts June 3 — design team now 3 people. Recruiting paused on engineering through Q3 to preserve runway.</p>
+          <p><strong>🏃 Runway.</strong> <code>14.2 months</code> at <code>$142K</code>/month burn. Improving — we're net-positive on the month.</p>
+          <p><strong>⚠️ Watch.</strong> Initech deal ($84K) is stalling — they have an overdue invoice that may be related. Working it. CS load up but recoverable, hire CS lead in Q3.</p>
+          <p>Asks: intros to <strong>Series A SaaS PMs</strong>, and anyone using <strong>SOC 2 Type II</strong> consultants we should talk to.</p>
+          <p>Best,<br>Alex</p>
+        </div>`,
+      cites: ['Finance · MRR trend', 'Sales · won deals', 'HR · roster Δ', 'Burn rate · 90d', 'CS · queue stats'],
+      actions: [
+        { label: 'Open in editor', href: '#' },
+        { label: 'Send via Gmail', href: '#' },
+        { label: 'Save as draft', href: '#' },
+      ],
+    },
+  };
+
+  const QA_ZH = {
+    runway: {
+      q: "如果我招 3 个 senior 工程师，runway 还剩多久？",
+      a: `<p>当前 burn rate（<strong>$142K / 月</strong>），现金 <strong>$1.28M</strong>，<strong>14.2 个月</strong> runway。</p>
+        <p>3 个 senior 工程师按 $135K base × <strong>1.22 loaded 系数</strong>（Gusto 工资税 + 福利 + FICA）：</p>
+        <ul style="margin:0 0 var(--s-3);padding-left:18px;line-height:1.65;">
+          <li>月度 burn：<code>+$41.1K</code></li>
+          <li>新 burn rate：<code>$183.1K / 月</code></li>
+          <li>新 runway：<strong style="color:var(--amber);">9.7 个月</strong>（少了 4.5 个月）</li>
+        </ul>
+        <p>想保持 <strong>12+ 个月</strong> runway，两条路：</p>
+        <table class="answer-table">
+          <tr><th>方案</th><th class="right">Runway</th><th>代价</th></tr>
+          <tr><td><strong>A.</strong> 分 6 个月分批招</td><td class="right" style="color:var(--green);">11.8 月</td><td>团队增长慢</td></tr>
+          <tr><td><strong>B.</strong> 关掉 $180K Q2 管道</td><td class="right" style="color:var(--green);">13.4 月</td><td>销售压力（Pied Piper deal 52%）</td></tr>
+        </table>`,
+      cites: ['现金 · Mercury+Stripe+N26+Brex', 'Burn · 过去 90 天', '薪酬 · Sasha+Diego 基线', 'Gusto 加载系数', '销售管道 · 加权'],
+      actions: [
+        { label: '打开现金流', href: 'finance-cashflow.html' },
+        { label: '查看管道', href: 'sales-pipeline.html' },
+        { label: '对比场景 →', href: '#' },
+      ],
+    },
+    churn: {
+      q: "哪些客户有 churn 风险？",
+      a: `<p>3 个客户出现风险信号——按风险高低排序：</p>
+        <div class="risk-line high">
+          <strong style="color:var(--red);">● Initech Ltd</strong>
+          $84K 开口 deal 停滞 <strong>11 天</strong> + 发票逾期 <strong>15 天</strong>。Bill（champion）沉默 15 天。Peter 还在做 Q1 review 收尾。
+          <div style="font-size:11px;color:var(--fg-2);margin-top:4px;">建议：和 Bill 软性 check-in 谈 TPS 集成，别推 Peter。</div>
+        </div>
+        <div class="risk-line med">
+          <strong style="color:var(--amber);">● Stark Exchange</strong>
+          紧急工单 #4819（API 429）。过往工单显示他们升级很快。retainer 还在但 6 个月没新 deal。
+          <div style="font-size:11px;color:var(--fg-2);margin-top:4px;">建议：Diego 跟这个工单——让 Alex 知情。</div>
+        </div>
+        <div class="risk-line low">
+          <strong style="color:var(--green);">● Globex Corp</strong>
+          今天 SLA 紧张（#4821 紧急），但历史一直很好。MRR $14.2K 健康。Lena 在处理。
+          <div style="font-size:11px;color:var(--fg-2);margin-top:4px;">不是风险——只是 flag 提醒一下。</div>
+        </div>`,
+      cites: ['销售 · 31 个 deal', '客服 · 9 个开放工单', '财务 · 发票历史', '客户档案 · 过去 12 月'],
+      actions: [
+        { label: '打开 Initech deal', href: 'sales-deal-detail.html' },
+        { label: 'Stark Exchange 工单', href: 'cs-tickets.html' },
+        { label: '完整健康度报告 →', href: '#' },
+      ],
+    },
+    overdue: {
+      q: "全模块有哪些事情逾期？",
+      a: `<p>4 项正在逾期或即将 SLA 临界——分布在不同模块：</p>
+        <table class="answer-table">
+          <tr><th>模块</th><th>事项</th><th>状态</th><th class="right">影响</th></tr>
+          <tr><td>🔴 客服</td><td>工单 #4821</td><td><strong style="color:var(--red);">12 分钟到 SLA 临界</strong></td><td class="right">企业客户</td></tr>
+          <tr><td>🟡 财务 · 应收</td><td>INV-2026-0436 Initech</td><td><strong>逾期 15 天</strong></td><td class="right">$18,000</td></tr>
+          <tr><td>🟡 财务 · 应收</td><td>INV-2026-0434 Stark</td><td><strong>逾期 22 天</strong></td><td class="right">$10,400</td></tr>
+          <tr><td>🟡 财务 · 应付</td><td>BL-2026-0137 Deel</td><td><strong>付款逾期 8 天</strong></td><td class="right">−$3,800</td></tr>
+        </table>
+        <p style="margin-top:var(--s-3);"><strong>其他都没事：</strong>税务申报正常（Form 941 Q2 还有 46 天）。合同全部生效中。HR 入职：Maya 进度 61%，按 Day 1 节奏走。</p>`,
+      cites: ['客服工单 · 实时', '应收账龄 · 30/60/90', '应付队列 · 已审批', '税务日历 · 6 张表单'],
+      actions: [
+        { label: '打开工单队列', href: 'cs-tickets.html' },
+        { label: '批量催收', href: 'finance-invoices.html' },
+        { label: '支付 Deel', href: 'finance-bills.html' },
+      ],
+    },
+    maya: {
+      q: "Maya 的入职进度怎么样？",
+      a: `<p><strong>Maya Patel</strong>——Senior Designer，<strong>3 天后</strong>入职。当前进度 <strong>61%</strong>（14 / 23 项任务完成）。</p>
+        <table class="answer-table">
+          <tr><th>分类</th><th class="right">进度</th><th>未完成项</th></tr>
+          <tr><td>文件资料</td><td class="right" style="color:var(--green);">5 / 5</td><td>已完成 · W-2、NDA、401k</td></tr>
+          <tr><td>设备与权限</td><td class="right" style="color:var(--amber);">4 / 6</td><td>笔电运输中 · Figma 席位</td></tr>
+          <tr><td>团队介绍</td><td class="right">2 / 6</td><td>与 Alex 1:1 · 跨职能介绍</td></tr>
+          <tr><td>首周计划</td><td class="right">3 / 6</td><td>图标重做项目 · 第一次 review</td></tr>
+        </table>
+        <p>我已经<strong>自动把 Maya 加进了 Form 941 Q2</strong>（06/15 的工资单按比例计算），<strong>她的雇佣合同双方已签</strong>。Day 1 应该顺利。</p>`,
+      cites: ['HR · 入职清单', '法务 · EMP-2026-0017', '财务 · Gusto 工资单', '税务 · Form 941 Q2 草稿'],
+      actions: [
+        { label: '查看入职流程', href: 'hr-onboarding.html' },
+        { label: 'Maya 档案', href: 'hr-employee-detail.html' },
+      ],
+    },
+    update: {
+      q: "起草这个月的投资人月报",
+      a: `<p>基于过去 30 天的跨模块数据起草。发送前请编辑。</p>
+        <div style="background:var(--bg-1);border:1px solid var(--border-1);border-radius:var(--r-md);padding:var(--s-4);font-size:var(--fs-sm);line-height:1.65;margin-top:var(--s-2);">
+          <p style="margin-bottom:var(--s-3);"><strong>主题：</strong>Northwind · 2026 年 5 月更新——一个稳健的季度</p>
+          <p>各位好，</p>
+          <p>5 月简报，准备 6 月董事会前同步给大家：</p>
+          <p><strong>📈 收入。</strong>MRR 环比 +<strong>12.4%</strong> 到 <code>$284,750</code>。本月成交 4 笔共 <code>$184K</code>（Globex Q2 sprint、Soylent brand sprint、Figma 合作、Wayne Q2）。Q2 加权预测 <code>$284K</code>，比 4 月多 <code>$84K</code>。</p>
+          <p><strong>💼 招聘。</strong>Maya Patel（Senior Designer）6 月 3 日入职——设计团队达 3 人。Q3 前暂停工程招聘以维持 runway。</p>
+          <p><strong>🏃 Runway。</strong><code>14.2 个月</code>（按 <code>$142K</code>/月 burn）。改善中——本月净正向。</p>
+          <p><strong>⚠️ 关注项。</strong>Initech deal（$84K）在停滞——他们有逾期发票可能是原因。在处理。客服压力上升但可控，Q3 招 CS lead。</p>
+          <p>请求：引荐 <strong>Series A SaaS PM</strong>，以及合适的 <strong>SOC 2 Type II</strong> 顾问。</p>
+          <p>Best,<br>Alex</p>
+        </div>`,
+      cites: ['财务 · MRR 趋势', '销售 · 成交 deal', 'HR · 名册变化', 'Burn rate · 90 天', '客服 · 队列统计'],
+      actions: [
+        { label: '在编辑器打开', href: '#' },
+        { label: '通过 Gmail 发送', href: '#' },
+        { label: '保存为草稿', href: '#' },
+      ],
+    },
+  };
+
+  function getQA() { return (window.getLang && window.getLang() === 'zh') ? QA_ZH : QA_EN; }
+
+  function renderUserMsg(text) {
+    return `<div class="msg msg-user">
+      <div class="msg-bubble">${text}</div>
+    </div>`;
+  }
+
+  function renderAssistantMsg(qaItem) {
+    const cites = qaItem.cites.map(citeChip).join('');
+    const actions = qaItem.actions.map(a => `
+      <a class="msg-action-btn" href="${a.href}">
+        ${a.label}
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M10 4l4 4-4 4"/></svg>
+      </a>
+    `).join('');
+    const isZh = window.getLang && window.getLang() === 'zh';
+    const syntLabel = isZh ? '1.4 秒合成' : 'synthesized in 1.4s';
+    return `<div class="msg msg-assistant">
+      <div class="msg-head-mini">
+        <span class="spark">${SPARK_SVG}</span>
+        <strong>Concierge</strong> · ${syntLabel}
+      </div>
+      <div class="msg-bubble">
+        ${qaItem.a}
+        <div class="msg-citations">${cites}</div>
+        <div class="msg-actions">${actions}</div>
+      </div>
+    </div>`;
+  }
+
+  function renderTyping() {
+    const isZh = window.getLang && window.getLang() === 'zh';
+    const thinkLabel = isZh ? '思考中…' : 'thinking…';
+    return `<div class="msg msg-assistant" id="typing-msg">
+      <div class="msg-head-mini">
+        <span class="spark">${SPARK_SVG}</span>
+        <strong>Concierge</strong> · ${thinkLabel}
+      </div>
+      <div class="typing-bubble">
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+      </div>
+    </div>`;
+  }
+
+  const chatPanel = document.getElementById('chat-panel');
+  const chatBackdrop = document.getElementById('chat-backdrop');
+  const chatFab = document.getElementById('concierge-fab');
+  const chatClose = document.getElementById('chat-close');
+  const chatMessages = document.getElementById('chat-messages');
+  const composerInput = document.getElementById('composer-input');
+  const composerSend = document.getElementById('composer-send');
+
+  function openChat() {
+    chatPanel.classList.add('open');
+    chatBackdrop.classList.add('open');
+    setTimeout(() => composerInput?.focus(), 320);
+  }
+  function closeChat() {
+    chatPanel.classList.remove('open');
+    chatBackdrop.classList.remove('open');
+  }
+  function scrollToBottom() {
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function askQuestion(qKey) {
+    const qa = getQA()[qKey];
+    if (!qa) return;
+    if (!chatPanel.classList.contains('open')) openChat();
+
+    // Append user msg
+    chatMessages.insertAdjacentHTML('beforeend', renderUserMsg(qa.q));
+    scrollToBottom();
+
+    // Append typing
+    setTimeout(() => {
+      chatMessages.insertAdjacentHTML('beforeend', renderTyping());
+      scrollToBottom();
+
+      // Replace with answer
+      setTimeout(() => {
+        document.getElementById('typing-msg')?.remove();
+        chatMessages.insertAdjacentHTML('beforeend', renderAssistantMsg(qa));
+        scrollToBottom();
+      }, 900);
+    }, 220);
+  }
+
+  // Wire up FAB + close
+  chatFab.addEventListener('click', openChat);
+  chatClose.addEventListener('click', closeChat);
+  chatBackdrop.addEventListener('click', closeChat);
+
+  // Quick chips
+  document.querySelectorAll('.chat-quick-chip').forEach(chip => {
+    chip.addEventListener('click', () => askQuestion(chip.getAttribute('data-ask')));
+  });
+
+  // Suggested questions in the briefing → open chat
+  document.querySelectorAll('.ask-suggestion').forEach((s, i) => {
+    const keys = ['runway', 'churn', 'update', 'overdue'];
+    s.style.cursor = 'pointer';
+    s.addEventListener('click', () => askQuestion(keys[i] || 'overdue'));
+  });
+
+  // The briefing's own input → open chat
+  const briefingAskInput = document.querySelector('.ask-input');
+  if (briefingAskInput) {
+    briefingAskInput.addEventListener('focus', e => { e.target.blur(); openChat(); });
+    briefingAskInput.addEventListener('click', openChat);
+  }
+  const briefingAskSend = document.querySelector('.ask-send');
+  if (briefingAskSend) briefingAskSend.addEventListener('click', openChat);
+
+  // Composer send (any input opens with a synthetic answer)
+  function sendComposer() {
+    const text = composerInput.value.trim();
+    if (!text) return;
+    composerInput.value = '';
+    // Pick the closest pre-baked answer by keyword (EN + ZH)
+    const lower = text.toLowerCase();
+    let key = 'overdue';
+    if (/runway|hire|hiring|cash|burn|招|工程师|现金|资金/i.test(lower)) key = 'runway';
+    else if (/churn|at risk|retention|customer.*risk|流失|风险|churn/i.test(lower)) key = 'churn';
+    else if (/maya|onboard|入职/i.test(lower)) key = 'maya';
+    else if (/investor|update|board|report|投资|月报|更新/i.test(lower)) key = 'update';
+    // Use user's exact text for the question bubble
+    chatMessages.insertAdjacentHTML('beforeend', renderUserMsg(text));
+    scrollToBottom();
+    setTimeout(() => {
+      chatMessages.insertAdjacentHTML('beforeend', renderTyping());
+      scrollToBottom();
+      setTimeout(() => {
+        document.getElementById('typing-msg')?.remove();
+        chatMessages.insertAdjacentHTML('beforeend', renderAssistantMsg(getQA()[key]));
+        scrollToBottom();
+      }, 900);
+    }, 220);
+  }
+  composerSend.addEventListener('click', sendComposer);
+  composerInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') sendComposer();
+  });
+
+  // Keyboard: ⌘K / Ctrl+K to open · Esc to close
+  document.addEventListener('keydown', e => {
+    const meta = e.metaKey || e.ctrlKey;
+    if (meta && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (chatPanel.classList.contains('open')) closeChat(); else openChat();
+    }
+    if (e.key === 'Escape' && chatPanel.classList.contains('open')) closeChat();
+  });
+</script>
+
+</body>
+</html>

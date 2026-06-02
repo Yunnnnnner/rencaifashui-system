@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tax Overview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <link rel="stylesheet" href="shared/app.css" />
+  <style>
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: var(--s-4);
+      margin-bottom: var(--s-6);
+    }
+    .hero-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-lg);
+      padding: var(--s-5);
+    }
+    .hero-deadline {
+      background: linear-gradient(135deg, hsla(248, 75%, 68%, 0.08), hsla(280, 70%, 60%, 0.04));
+      border-color: var(--accent-border);
+    }
+    .hero-label {
+      font-size: var(--fs-xs);
+      color: var(--fg-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--s-3);
+    }
+    .hero-deadline-row {
+      display: flex;
+      align-items: baseline;
+      gap: var(--s-4);
+      flex-wrap: wrap;
+    }
+    .hero-deadline-name {
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.02em;
+    }
+    .hero-deadline-date {
+      font-family: var(--font-mono);
+      color: var(--fg-1);
+      font-size: var(--fs-lg);
+    }
+    .hero-countdown {
+      font-size: var(--fs-4xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--accent);
+      font-family: var(--font-sans);
+      font-feature-settings: 'tnum';
+      margin-top: var(--s-3);
+    }
+    .hero-countdown small { font-size: var(--fs-lg); color: var(--fg-1); font-weight: var(--fw-medium); letter-spacing: 0; margin-left: 6px; }
+    .hero-value {
+      font-size: var(--fs-3xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.02em;
+      font-feature-settings: 'tnum';
+    }
+    .hero-sub { font-size: var(--fs-xs); color: var(--fg-2); margin-top: var(--s-1); }
+
+    .timeline {
+      position: relative;
+      padding-left: var(--s-5);
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 6px; top: 0; bottom: 0;
+      width: 2px;
+      background: var(--border-2);
+    }
+    .timeline-item {
+      position: relative;
+      padding-bottom: var(--s-5);
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -22px; top: 8px;
+      width: 10px; height: 10px;
+      border-radius: var(--r-full);
+      background: var(--bg-1);
+      border: 2px solid var(--border-3);
+    }
+    .timeline-item.done::before { background: var(--green); border-color: var(--green); }
+    .timeline-item.upcoming::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+    .timeline-item.upcoming::after {
+      content: '';
+      position: absolute;
+      left: -19px; top: 11px;
+      width: 4px; height: 4px;
+      border-radius: var(--r-full);
+      background: white;
+    }
+
+    .timeline-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border-1);
+      border-radius: var(--r-md);
+      padding: var(--s-4);
+    }
+    .timeline-item.upcoming .timeline-card {
+      border-color: var(--accent-border);
+      background: linear-gradient(135deg, hsla(248,75%,68%,0.05), transparent);
+    }
+    .timeline-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: var(--s-3);
+      margin-bottom: var(--s-2);
+    }
+    .timeline-form { font-size: var(--fs-md); font-weight: var(--fw-semibold); }
+    .timeline-period { font-size: var(--fs-xs); color: var(--fg-2); margin-top: 2px; }
+    .timeline-date {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      color: var(--fg-1);
+    }
+    .timeline-stats {
+      display: flex;
+      gap: var(--s-5);
+      margin-top: var(--s-3);
+      padding-top: var(--s-3);
+      border-top: 1px solid var(--border-1);
+      font-size: var(--fs-xs);
+    }
+    .timeline-stat-label { color: var(--fg-2); margin-right: 4px; }
+    .timeline-stat-value { font-family: var(--font-mono); color: var(--fg-0); font-weight: var(--fw-medium); }
+
+    .compliance-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s-3);
+    }
+    .compliance-item {
+      display: flex;
+      gap: var(--s-3);
+      padding: var(--s-3);
+      background: var(--bg-2);
+      border-radius: var(--r-md);
+      align-items: center;
+    }
+    .compliance-check {
+      width: 22px; height: 22px;
+      border-radius: var(--r-full);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .compliance-check.ok { background: var(--green-bg); color: var(--green); }
+    .compliance-check.warn { background: var(--amber-bg); color: var(--amber); }
+    .compliance-text { font-size: var(--fs-sm); }
+    .compliance-meta { font-size: var(--fs-xs); color: var(--fg-2); margin-top: 2px; }
+
+    .region-banner {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      padding: var(--s-3) var(--s-4);
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--r-md);
+      margin-bottom: var(--s-5);
+      font-size: var(--fs-sm);
+    }
+    .region-banner-icon {
+      width: 24px; height: 24px;
+      border-radius: var(--r-full);
+      background: var(--accent);
+      color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: var(--fw-bold);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" data-i18n="tax.overview.title">Tax overview</h1>
+          <p class="page-subtitle" data-i18n="tax.overview.subtitle">Year-to-date filings, deadlines, and compliance status.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="external"></span>
+            <span>Sync with accountant</span>
+          </button>
+          <button class="btn btn-primary">
+            <span style="width:14px;height:14px;display:inline-flex;" data-icon="plus"></span>
+            <span>New filing</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Region banner -->
+      <div class="region-banner">
+        <div class="region-banner-icon">i</div>
+        <div style="flex:1;">
+          Filing rules localized for <strong><span data-region-text="label">United States</span></strong>.
+          Forms use <strong><span data-region-text="taxForms.quarterly">Form 941</span></strong> (quarterly) and <strong><span data-region-text="taxForms.corp">Form 1120</span></strong> (annual).
+          Tax ID label: <strong><span data-region-text="taxIdLabel">EIN</span></strong>.
+        </div>
+        <a class="section-link">Change region in settings</a>
+      </div>
+
+      <!-- Hero stats -->
+      <div class="hero-grid">
+        <div class="hero-card hero-deadline">
+          <div class="hero-label" data-i18n="tax.overview.nextDeadline">Next deadline</div>
+          <div class="hero-deadline-row">
+            <div class="hero-deadline-name"><span data-region-text="taxForms.quarterly">Form 941</span> · Q2</div>
+            <div class="hero-deadline-date"><span data-date="2026-07-15">07/15/2026</span></div>
+          </div>
+          <div class="hero-countdown">46<small>days</small></div>
+          <div class="hero-sub">Quarterly employment tax · estimated <span class="mono"><span data-amount="48200">$48,200</span></span></div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-label" data-i18n="tax.overview.taxYear">Tax year</div>
+          <div class="hero-value">2026 <span style="font-size:var(--fs-lg);color:var(--fg-2);font-weight:var(--fw-medium);letter-spacing:0;">YTD</span></div>
+          <div class="hero-sub">Calendar year · Jan – Dec</div>
+          <div style="margin-top:var(--s-4);">
+            <div class="flex justify-between text-xs muted mb-2">
+              <span>5 / 12 filings</span>
+              <span>42%</span>
+            </div>
+            <div class="checklist-mini-bar" style="width:100%;height:6px;background:var(--bg-3);border-radius:3px;overflow:hidden;">
+              <div style="width:42%;height:100%;background:var(--accent);border-radius:3px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-label">Tax paid YTD</div>
+          <div class="hero-value mono"><span data-amount="142400">$142,400</span></div>
+          <div class="hero-sub">Across 5 filings · <span style="color:var(--green);">all on time</span></div>
+          <div style="margin-top:var(--s-3);font-size:var(--fs-xs);color:var(--fg-2);">
+            <div class="flex justify-between" style="padding:4px 0;">
+              <span>Payroll tax</span>
+              <span class="mono"><span data-amount="84200">$84,200</span></span>
+            </div>
+            <div class="flex justify-between" style="padding:4px 0;">
+              <span>Sales tax</span>
+              <span class="mono"><span data-amount="38800">$38,800</span></span>
+            </div>
+            <div class="flex justify-between" style="padding:4px 0;">
+              <span>Income tax (est.)</span>
+              <span class="mono"><span data-amount="19400">$19,400</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filing timeline + compliance -->
+      <div class="col-2">
+        <!-- Timeline -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" data-i18n="tax.timeline.title">Filing calendar</div>
+              <div class="card-subtitle">2026 tax year · localized for <span data-region-text="label">United States</span></div>
+            </div>
+            <a class="section-link">All filings</a>
+          </div>
+          <div class="card-body">
+
+            <div class="timeline">
+
+              <div class="timeline-item done">
+                <div class="timeline-card">
+                  <div class="timeline-head">
+                    <div>
+                      <div class="timeline-form"><span data-region-text="taxForms.quarterly">Form 941</span> · Q1</div>
+                      <div class="timeline-period">Period: Jan – Mar 2026</div>
+                    </div>
+                    <div>
+                      <span class="badge success"><span data-i18n="tax.status.filed">Filed</span></span>
+                      <div class="timeline-date" style="text-align:right;margin-top:4px;"><span data-date="2026-04-12">04/12</span></div>
+                    </div>
+                  </div>
+                  <div class="timeline-stats">
+                    <div><span class="timeline-stat-label">Amount</span><span class="timeline-stat-value"><span data-amount="44800">$44,800</span></span></div>
+                    <div><span class="timeline-stat-label">Filed by</span><span class="timeline-stat-value">Simone Carter</span></div>
+                    <div><span class="timeline-stat-label">Provider</span><span class="timeline-stat-value">Gusto</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="timeline-item done">
+                <div class="timeline-card">
+                  <div class="timeline-head">
+                    <div>
+                      <div class="timeline-form"><span data-region-text="taxForms.sales">Sales Tax</span> · April</div>
+                      <div class="timeline-period">Period: April 2026 · multi-state</div>
+                    </div>
+                    <div>
+                      <span class="badge success"><span data-i18n="tax.status.filed">Filed</span></span>
+                      <div class="timeline-date" style="text-align:right;margin-top:4px;"><span data-date="2026-05-20">05/20</span></div>
+                    </div>
+                  </div>
+                  <div class="timeline-stats">
+                    <div><span class="timeline-stat-label">Amount</span><span class="timeline-stat-value"><span data-amount="12400">$12,400</span></span></div>
+                    <div><span class="timeline-stat-label">States</span><span class="timeline-stat-value">CA, NY, TX</span></div>
+                    <div><span class="timeline-stat-label">Provider</span><span class="timeline-stat-value">Avalara</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="timeline-item upcoming" style="cursor:pointer;" onclick="location.href='tax-filing-detail.html'">
+                <div class="timeline-card">
+                  <div class="timeline-head">
+                    <div>
+                      <div class="timeline-form"><span data-region-text="taxForms.quarterly">Form 941</span> · Q2</div>
+                      <div class="timeline-period">Period: Apr – Jun 2026 · in 46 days</div>
+                    </div>
+                    <div>
+                      <span class="badge warning"><span data-i18n="tax.status.draft">Draft</span></span>
+                      <div class="timeline-date" style="text-align:right;margin-top:4px;">Due <span data-date="2026-07-15">07/15</span></div>
+                    </div>
+                  </div>
+                  <div class="timeline-stats">
+                    <div><span class="timeline-stat-label">Est. amount</span><span class="timeline-stat-value"><span data-amount="48200">$48,200</span></span></div>
+                    <div><span class="timeline-stat-label">Assigned</span><span class="timeline-stat-value">Simone Carter</span></div>
+                    <div><span class="timeline-stat-label">Status</span><span class="timeline-stat-value">2 of 6 sections</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="timeline-item">
+                <div class="timeline-card">
+                  <div class="timeline-head">
+                    <div>
+                      <div class="timeline-form"><span data-region-text="taxForms.sales">Sales Tax</span> · May</div>
+                      <div class="timeline-period">Period: May 2026</div>
+                    </div>
+                    <div>
+                      <span class="badge"><span data-i18n="tax.status.scheduled">Scheduled</span></span>
+                      <div class="timeline-date" style="text-align:right;margin-top:4px;">Due <span data-date="2026-06-20">06/20</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="timeline-item">
+                <div class="timeline-card">
+                  <div class="timeline-head">
+                    <div>
+                      <div class="timeline-form"><span data-region-text="taxForms.quarterly">Form 941</span> · Q3</div>
+                      <div class="timeline-period">Period: Jul – Sep 2026</div>
+                    </div>
+                    <div>
+                      <span class="badge"><span data-i18n="tax.status.scheduled">Scheduled</span></span>
+                      <div class="timeline-date" style="text-align:right;margin-top:4px;">Due <span data-date="2026-10-31">10/31</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="timeline-item">
+                <div class="timeline-card">
+                  <div class="timeline-head">
+                    <div>
+                      <div class="timeline-form"><span data-region-text="taxForms.corp">Form 1120</span> · Annual</div>
+                      <div class="timeline-period">Period: FY 2026 · corporate income tax</div>
+                    </div>
+                    <div>
+                      <span class="badge"><span data-i18n="tax.status.scheduled">Scheduled</span></span>
+                      <div class="timeline-date" style="text-align:right;margin-top:4px;">Due <span data-date="2027-04-15">04/15/27</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Compliance & breakdown -->
+        <div>
+          <div class="card mb-4">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Compliance check</div>
+                <div class="card-subtitle">As of today</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="compliance-grid">
+                <div class="compliance-item">
+                  <div class="compliance-check ok"><span data-icon="check" style="width:14px;height:14px;display:inline-flex;"></span></div>
+                  <div>
+                    <div class="compliance-text">Payroll tax current</div>
+                    <div class="compliance-meta">No outstanding</div>
+                  </div>
+                </div>
+                <div class="compliance-item">
+                  <div class="compliance-check ok"><span data-icon="check" style="width:14px;height:14px;display:inline-flex;"></span></div>
+                  <div>
+                    <div class="compliance-text">Sales tax registered</div>
+                    <div class="compliance-meta">3 states active</div>
+                  </div>
+                </div>
+                <div class="compliance-item">
+                  <div class="compliance-check ok"><span data-icon="check" style="width:14px;height:14px;display:inline-flex;"></span></div>
+                  <div>
+                    <div class="compliance-text"><span data-region-text="taxIdLabel">EIN</span> verified</div>
+                    <div class="compliance-meta" style="font-family:var(--font-mono);"><span data-region-text="taxIdSample">88-1234567</span></div>
+                  </div>
+                </div>
+                <div class="compliance-item">
+                  <div class="compliance-check warn">!</div>
+                  <div>
+                    <div class="compliance-text">1099-NEC review</div>
+                    <div class="compliance-meta">5 contractors · year-end</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Year-to-date by jurisdiction</div>
+              </div>
+            </div>
+            <div class="card-body" style="padding-top:0;">
+              <div class="info-row" style="display:flex;justify-content:space-between;padding:var(--s-3) 0;border-bottom:1px solid var(--border-1);">
+                <div>
+                  <div class="fw-medium">Federal · IRS</div>
+                  <div class="text-xs muted mt-2">Payroll + corporate income</div>
+                </div>
+                <div class="mono fw-semibold" style="text-align:right;">
+                  <span data-amount="98400">$98,400</span>
+                  <div class="text-xs muted">3 filings</div>
+                </div>
+              </div>
+              <div class="info-row" style="display:flex;justify-content:space-between;padding:var(--s-3) 0;border-bottom:1px solid var(--border-1);">
+                <div>
+                  <div class="fw-medium">California</div>
+                  <div class="text-xs muted mt-2">Sales + state income</div>
+                </div>
+                <div class="mono fw-semibold" style="text-align:right;">
+                  <span data-amount="22600">$22,600</span>
+                  <div class="text-xs muted">2 filings</div>
+                </div>
+              </div>
+              <div class="info-row" style="display:flex;justify-content:space-between;padding:var(--s-3) 0;border-bottom:1px solid var(--border-1);">
+                <div>
+                  <div class="fw-medium">New York</div>
+                  <div class="text-xs muted mt-2">Sales + state income</div>
+                </div>
+                <div class="mono fw-semibold" style="text-align:right;">
+                  <span data-amount="14800">$14,800</span>
+                  <div class="text-xs muted">2 filings</div>
+                </div>
+              </div>
+              <div class="info-row" style="display:flex;justify-content:space-between;padding:var(--s-3) 0;">
+                <div>
+                  <div class="fw-medium">Texas</div>
+                  <div class="text-xs muted mt-2">Sales tax only</div>
+                </div>
+                <div class="mono fw-semibold" style="text-align:right;">
+                  <span data-amount="6600">$6,600</span>
+                  <div class="text-xs muted">1 filing</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="shared/i18n.js"></script>
+<script src="shared/region.js"></script>
+<script src="shared/shell.js"></script>
+<script>
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    const name = el.getAttribute('data-icon');
+    if (window.ICON[name]) el.innerHTML = window.ICON[name];
+  });
+  window.mountShell({
+    page: 'tax-overview',
+    breadcrumb: [
+      { key: 'nav.tax' },
+      { key: 'nav.tax.overview' }
+    ]
+  });
+</script>
+
+</body>
+</html>
